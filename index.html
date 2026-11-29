@@ -227,7 +227,11 @@ main { padding-block: 18px 56px; min-width: 0; }
 /* Suggested tracks */
 .ride { padding: 14px 16px 0; margin-bottom: 14px; }
 .ride .chart-head { margin-bottom: 16px; }
-.ride .chart-head > span { display: inline-flex; align-items: center; gap: 6px; }
+.ride-goals { display: grid; justify-items: end; gap: 6px; color: var(--muted); font-size: 13px; }
+.ride-goals > span { display: inline-flex; align-items: center; gap: 6px; }
+.ride-goals b { font-family: var(--font-data); color: var(--fg); }
+/* Rank and gem chips up here are one size, whichever rank it is */
+.ride-goals :is(.rank, .gem) { height: 24px; box-sizing: border-box; padding-block: 0; }
 .ride-goal { margin: 0 0 14px; line-height: 2.1; }
 .ride-goal b { font-family: var(--font-data); color: var(--accent); }
 .ride-sub { margin: 4px 0 10px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -238,7 +242,9 @@ main { padding-block: 18px 56px; min-width: 0; }
 .ride-elo small { display: block; font-weight: 500; font-size: 11px; color: var(--muted); }
 .ride-none { color: var(--muted); font-weight: 500; }
 .ride-up { margin-left: 8px; display: inline-block; vertical-align: middle; transform: scale(.85); transform-origin: left center; }
-.ride-try { font-size: 13px; color: var(--accent); }
+.ride-try { font-size: 13px; color: var(--accent); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.ride-try .arr { width: 13px; height: 10px; flex: none; transition: transform .15s; }
+.ride-try:hover .arr { transform: translateX(2px); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Points calculator */
@@ -283,19 +289,28 @@ main { padding-block: 18px 56px; min-width: 0; }
 .g-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 2px 10px; }
 .g-more { margin-left: auto; color: var(--muted); font-size: 13px; }
 .g-legend { margin: 0; }
-.g-nav { display: flex; gap: 6px; }
-.g-nav .chipbtn:disabled { opacity: .4; cursor: default; }
+/* Back / Next: a pill the same size as the List / Pass grid switch (back as wide as List, Next as wide as Pass grid) */
+.g-nav button {
+  border: 0; background: none; cursor: pointer; border-radius: 999px; padding: 2px 0; line-height: 18px;
+  font-size: 13px; font-weight: 600; color: var(--muted); text-align: center;
+}
+.g-nav button:hover:not(:disabled) { color: var(--fg); }
+.g-nav button.on { background: var(--fg); color: var(--bg); }
+.g-nav button:disabled { opacity: .4; cursor: default; }
+.chip-seg > :first-child { width: 44px; text-align: center; } .chip-seg > :last-child { width: 75px; text-align: center; }
+.chip-seg > a, .chip-seg > button { display: inline-flex; align-items: center; justify-content: center; height: 23px; padding: 0; }
 /* The whole pass grid view (title, chips and grid) is 80% of the window wide when that's wider than the page, centred on it */
 .g-full { width: max(100%, 80vw); margin-inline: min(0px, calc(50% - 40vw)); }
 .g-th { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .g-th-c { justify-content: center; }
-.g-sorts { display: inline-flex; gap: 3px; flex: none; }
 .g-sortbtn {
-  display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border-radius: 999px; cursor: pointer;
-  border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 13px; font-weight: 700; line-height: 1;
+  flex: none; display: inline-flex; align-items: center; gap: 1px; height: 22px; padding: 0 7px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 11px; font-weight: 700; line-height: 1;
 }
+.g-sortbtn i { font-style: normal; opacity: .55; }
+.g-sortbtn i.lit { opacity: 1; color: var(--accent); }
 .g-sortbtn:hover { color: var(--fg); border-color: var(--muted); }
-.g-sortbtn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.g-sortbtn.on { border-color: var(--accent); background: var(--accent-soft); }
 .sw.g-zero { background: var(--accent); } .sw.g-good { background: color-mix(in srgb, var(--accent) 38%, var(--surface)); } .sw.g-pass { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); border: 1px solid var(--line); }
 .g-wrap {
   overflow: hidden auto; max-height: calc(100vh - 140px);
@@ -305,9 +320,9 @@ main { padding-block: 18px 56px; min-width: 0; }
 .g-wrap::-webkit-scrollbar-track { background: var(--surface-2); }
 .g-wrap::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--accent) 55%, var(--surface-2)); border-radius: 999px; border: 2px solid var(--surface-2); }
 .g-wrap::-webkit-scrollbar-thumb:hover { background: var(--accent); }
-table.t-grid { width: 100%; border-collapse: separate; border-spacing: 0; }
+table.t-grid { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
 .t-grid thead th { position: sticky; top: 0; z-index: 2; }
-.t-grid .g-t { position: sticky; left: 0; z-index: 1; background: var(--surface); min-width: 240px; max-width: 280px; overflow: hidden; text-overflow: ellipsis; border-right: 1px solid var(--line); }
+.t-grid .g-t { position: sticky; left: 0; z-index: 1; background: var(--surface); width: 260px; overflow: hidden; text-overflow: ellipsis; border-right: 1px solid var(--line); }
 .t-grid thead .g-t { z-index: 3; background: var(--surface-2); vertical-align: bottom; }
 .t-grid thead .g-n { vertical-align: middle; }
 .g-rt { font-family: var(--font-data); font-size: 13px; color: var(--muted); }
@@ -323,11 +338,11 @@ table.t-grid { width: 100%; border-collapse: separate; border-spacing: 0; }
 .t-grid tbody tr:hover td.g:not(.pass, .good, .zero) { background: color-mix(in srgb, var(--accent) 5%, var(--surface-2)); }
 .t-grid tbody tr:hover td:first-child { box-shadow: none; }
 .t-grid tbody tr:hover th.g-t { box-shadow: inset 3px 0 0 var(--accent); }
-.t-grid .g-n { color: var(--muted); padding: 0 10px; font-size: 13px; width: 118px; min-width: 118px; text-align: center; }
+.t-grid .g-n { color: var(--muted); padding: 0 6px; font-size: 13px; min-width: 112px; max-width: 160px; text-align: center; }
 .t-grid .g-n { border-left: 1px solid var(--line); }
 .t-grid tbody th.g-t { font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--fg); padding-top: 0; padding-bottom: 0; }
 .t-grid tbody th, .t-grid tbody td { border-bottom: 1px solid var(--line); }
-@media (max-width: 640px) { .t-grid .g-t { min-width: 170px; max-width: 190px; } .t-grid th.g-p, .t-grid td.g { min-width: 96px; max-width: 130px; } }
+@media (max-width: 640px) { .t-grid .g-t { width: 170px; } .t-grid th.g-p, .t-grid td.g, .t-grid .g-n { min-width: 96px; max-width: 130px; } }
 
 /* Compare */
 a.chipbtn { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
@@ -1306,7 +1321,7 @@ var NinjaScore = (() => {
   const gridFit = () => {
     const vw = document.documentElement.clientWidth, narrow = vw <= 640;
     const card = Math.max(Math.min(vw, 1240) - 32, vw * 0.8) - 2;
-    return Math.max(1, Math.floor((card - (narrow ? 170 : 240) - 118) / (narrow ? 96 : 112)));
+    return Math.max(1, Math.floor((card - (narrow ? 170 : 260)) / (narrow ? 96 : 112)) - 1);   // Less one column for Passes
   };
   const tracksSeg = grid => `<nav class="seg board-seg chip-seg zero-end" aria-label="Track view">
           <a href="#tracks" aria-current="${grid ? "false" : "page"}">List</a><a href="#grid" aria-current="${grid ? "page" : "false"}">Pass grid</a></nav>`;
@@ -1316,8 +1331,11 @@ var NinjaScore = (() => {
     // Track order: by rating (hardest first to start with) or by how many players have passed it, either way round
     const gs = state.gridSort, val = t => gs.key === "passes" ? t.runs.length : t.Rating;
     let rows = trackList.filter(t => t.Level === L).sort((a, b) => gs.dir * (val(a) - val(b)) || b.Rating - a.Rating || a.Track.localeCompare(b.Track));
-    const sorter = (key, what) => `<span class="g-sorts" role="group" aria-label="Sort by ${what}">${[[-1, "&darr;", "highest first"], [1, "&uarr;", "lowest first"]].map(([d, icon, how]) =>
-      `<button class="g-sortbtn" data-gsort="${key}:${d}" aria-pressed="${gs.key === key && gs.dir === d}" title="Sort by ${what}, ${how}">${icon}</button>`).join("")}</span>`;
+    // One button per header: first click sorts by it highest first, the next flips it. The lit arrow shows the current direction
+    const sorter = (key, what) => {
+      const on = gs.key === key, next = on ? -gs.dir : -1;
+      return `<button class="g-sortbtn${on ? " on" : ""}" data-gsort="${key}:${next}" title="Sort by ${what}, ${next < 0 ? "highest" : "lowest"} first"><i class="${on && gs.dir < 0 ? "lit" : ""}">&darr;</i><i class="${on && gs.dir > 0 ? "lit" : ""}">&uarr;</i></button>`;
+    };
     const ariaSort = key => gs.key === key ? ` aria-sort="${gs.dir < 0 ? "descending" : "ascending"}"` : "";
     const count = new Map();
     players.forEach(p => { const n = p.runs.filter(r => r.Level === L).length; if (n) count.set(p, n); });
@@ -1336,7 +1354,7 @@ var NinjaScore = (() => {
     if (state.gridKey !== key) { state.gridKey = key; state.gridOff = 0; }
     const fit = gridFit(), off = Math.min(state.gridOff, Math.max(0, cols.length - fit));
     state.gridOff = off;
-    const nav = `<div class="g-nav">${off > 0 ? `<button class="chipbtn" data-gnav="-1" aria-label="Back one player" title="Back one player">&larr;</button>` : ""}<button class="chipbtn" data-gnav="1" aria-label="Next player" title="Next player"${off + fit >= cols.length ? " disabled" : ""}>Next player &rarr;</button></div>`;
+    const nav = `<div class="seg chip-seg g-nav" role="group" aria-label="Move along the players"><button data-gnav="-1" aria-label="Back one player" title="Back one player"${off > 0 ? "" : " disabled"}>&larr;</button><button class="on" data-gnav="1" aria-label="Next player" title="Next player"${off + fit >= cols.length ? " disabled" : ""}>Next &rarr;</button></div>`;
     const shownFrom = off + 1, shownTo = Math.min(off + fit, cols.length);
     cols = cols.slice(off, off + fit);
     const runOf = new Map();
@@ -1579,7 +1597,7 @@ var NinjaScore = (() => {
       const have = new Set(p.runs.map(r => r.t));
       const list = trackList.filter(t => t.Level === state.missing && !have.has(t));
       if (list.length) miss = `<div class="missing">
-        <div class="missing-head"><b>Missing level ${state.missing}s</b><span>${list.length} tracks, hardest first</span></div>
+        <div class="missing-head"><b>Missing level ${state.missing}s</b></div>
         <ul>${list.map(t => `<li><a class="lnk" href="#${t.slug}">${esc(t.Track)}</a><span>${t.Rating.toFixed(2)}</span></li>`).join("")}</ul>
       </div>`;
     }
@@ -1592,11 +1610,12 @@ var NinjaScore = (() => {
   //    depends on how far the track's rating is from the rider's effective level (G, fitted once from every run), plus the rider's
   //    own lean: how much better or worse than that they ride, measured on their runs near this track's rating (closer ones count
   //    more), shrunk towards nothing when they have few runs there. Never below 1f: a 0f is never assumed.
-  //  - Elo. Only this player is rescored, with the track medians as they are now, so it's a close estimate; the calculator (the Try
+  //  - Elo. Only this player is rescored, with the track medians as they are now, so it's a close estimate; the calculator (the Calculator
   //    link) gives the exact number for any one run.
   //  - Order: the Elo gain, weighted by "peers", the players near the same effective level: a track few of them have passed drops down.
-  //    The page shows the track medians, not the likely faults (the Try link opens the likely run in the calculator).
+  //    The page shows the track medians, not the likely faults (the Calculator link opens the likely run in the calculator).
   //  - The route: these runs picked best first (by the same weighted gain), until the next rank division or RIDE.routeMax runs
+  const ARROW = `<svg class="arr" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h11M8 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const RIDE = { binWidth: 0.25, binFrom: -5, binTo: 2, leanShrink: 3, leanWidth: 0.6, step: 0.6,
     peersWithin: 0.25, peersMin: 25, shown: 8, routeMax: 10, routeNamed: 5 };
   const summarise = NinjaScore.playerScorer(S);
@@ -1679,7 +1698,8 @@ var NinjaScore = (() => {
       const after = tryRuns([{ t, pts }]);
       const share = (peerPasses.get(t) || 0) / Math.max(1, peers.length);
       const gain = gainOf(after, t);
-      if (gain < 0.5) return;   // Under 1 Elo isn't worth listing (it still adds to total points, but every pass does)
+      // Under 1 Elo is only listed for tracks near the rider's level (their level and the one below, like every 8 and 9 for a 9.5)
+      if (gain < 0.5 && t.Rating < Math.floor(L) - 1) return;
       const weight = 0.4 + 0.6 * Math.min(1, share / 0.5);   // Towards tracks more peers have passed
       all.push({ t, f, tm, pts, after, share, gain, weight, sortKey: gain * weight, place: placeOf(after) });
     });
@@ -1726,20 +1746,21 @@ var NinjaScore = (() => {
         <td class="num">${Math.round(rideModel.medF[x.t.ti])}</td>
         <td class="num ride-elo">${eloText(x)}${placeText(x)}</td>
         <td class="num pts hide-sm">+${fmtInt(Math.round(x.after.TotalPoints - p.TotalPoints))}</td>
-        <td class="num"><a class="lnk ride-try" href="#calc:${x.t.slug}:${p.slug}:${x.f}" title="Open this run in the calculator">Try</a></td>
+        <td class="num"><a class="lnk ride-try" href="#calc:${x.t.slug}:${p.slug}:${x.f}" title="Open this run in the calculator">Calculator${ARROW}</a></td>
       </tr>`).join("");
     // Headline: the next rank and how to get there
     let goal;
     if (!R.next) goal = `<p class="ride-goal">${rankChip(p.Rank)} is the top rank. Every run here still adds to your Elo.</p>`;
     else if (R.gated && R.next) goal = `<p class="ride-goal">Your Elo is held at the top of ${rankChip(p.Rank)} until you pass a level ${R.needLevel} track. Any level ${R.needLevel} pass below unlocks ${rankChip(R.next.name)}.</p>`;
-    else goal = `<p class="ride-goal"><b>${fmtInt(R.eloToNext)} Elo</b> to ${rankChip(R.next.name)}.${R.route
-      ? ` ${R.route.picks.length === 1 ? "One run" : `About ${R.route.picks.length} runs`} away: ${R.route.picks.slice(0, RIDE.routeNamed).map(x => `<a class="lnk" href="#${x.t.slug}">${esc(x.t.Track)}</a>`).join(", ")}${R.route.picks.length > RIDE.routeNamed ? ` and ${R.route.picks.length - RIDE.routeNamed} more like them` : ""}, for ${fmtInt(R.route.after.Elo)} Elo${R.route.place && p.Place && R.route.place < p.Place ? ` and ${ord(R.route.place)} place` : ""}.`
-      : ` The runs below don't get there on their own; it'll take ${p.runs.length ? "cleaner runs than you usually ride, or a harder pass" : "more passes"}.`}</p>`;
+    else goal = R.route
+      ? `<p class="ride-goal">${R.route.picks.length === 1 ? "One run" : `About ${R.route.picks.length} runs`} away: ${R.route.picks.slice(0, RIDE.routeNamed).map(x => `<a class="lnk" href="#${x.t.slug}">${esc(x.t.Track)}</a>`).join(", ")}${R.route.picks.length > RIDE.routeNamed ? ` and ${R.route.picks.length - RIDE.routeNamed} more like them` : ""}, for ${fmtInt(R.route.after.Elo)} Elo${R.route.place && p.Place && R.route.place < p.Place ? ` and ${ord(R.route.place)} place` : ""}.</p>`
+      : "";
     if (!p.Ranked) goal += `<p class="ride-goal">${S.min_runs - p.Runs} more run${S.min_runs - p.Runs === 1 ? "" : "s"} for a place on the board.</p>`;
-    const gem = R.nextGem ? `<span>${fmtInt(Math.ceil(R.nextGem[1] - p.TotalPoints))} points to ${gemChip(R.nextGem[0])}</span>` : "";
+    const toRank = R.next && !R.gated ? `<span><b>${fmtInt(R.eloToNext)}</b> Elo to ${rankChip(R.next.name)}</span>` : "";
+    const gem = R.nextGem ? `<span><b>${fmtInt(Math.ceil(R.nextGem[1] - p.TotalPoints))}</b> points to ${gemChip(R.nextGem[0])}</span>` : "";
     return `
       <div class="card ride">
-        <div class="chart-head"><h3>Suggested tracks</h3>${gem}</div>
+        <div class="chart-head"><h3>Suggested tracks</h3>${toRank || gem ? `<div class="ride-goals">${toRank}${gem}</div>` : ""}</div>
         ${goal}
         <h4 class="ride-sub">Next steps <span class="lv-of">${list.length}</span></h4>
         ${list.length ? `<div class="scroll"><table class="t-ride">
@@ -1785,8 +1806,8 @@ var NinjaScore = (() => {
         ${eloByLevel(p)}
       </section>
       <div class="toggles p-tools">
-        ${PTABS.map(([k, label]) => `<button class="chipbtn" data-ptab="${k}" aria-pressed="${state.ptab === k}">${label}</button>`).join("")}
-        ${state.ptab === "runs" ? `<button class="chipbtn" id="tg-zero" aria-pressed="${state.zeroOnly}">0f only</button>` : ""}
+        ${PTABS.map(([k, label]) => `<button class="chipbtn" data-ptab="${k}" aria-pressed="${state.ptab === k}">${label}</button>`
+          + (k === "runs" && state.ptab === "runs" ? `<button class="chipbtn" id="tg-zero" aria-pressed="${state.zeroOnly}">0f only</button>` : "")).join("")}
         <a class="chipbtn" href="#vs:${p.slug}">Compare</a>
         <a class="chipbtn" href="#calc:${p.slug}">Score a run</a>
       </div>
@@ -1867,7 +1888,6 @@ var NinjaScore = (() => {
         <tbody>${facts}</tbody>
       </table></div></div>
       ${split}
-      <div class="toggles vs-tabs"><a class="chipbtn" href="#vs:${b.slug}:${a.slug}" title="Swap sides">&#8644; Swap</a></div>
       ${table}`;
   }
 
@@ -2120,7 +2140,7 @@ var NinjaScore = (() => {
     if (b.dataset.gsort) {
       const [key, dir] = b.dataset.gsort.split(":"); state.gridSort = { key, dir: +dir };
       const y = $(".g-wrap")?.scrollTop || 0; render(); const w = $(".g-wrap"); if (w) w.scrollTop = y;
-      $(`[data-gsort="${b.dataset.gsort}"]`)?.focus(); return;
+      $(`[data-gsort^="${key}:"]`)?.focus(); return;
     }
     if (b.dataset.gnav) {   // Keep the grid's own scroll position while moving along the players
       const y = $(".g-wrap")?.scrollTop || 0;
