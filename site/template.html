@@ -130,9 +130,9 @@ button, input { font: inherit; color: inherit; }
 .seg a:hover { color: var(--fg); }
 @media (max-width: 560px) { .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; } .seg a { padding: 6px 8px; font-size: 13px; } }
 .seg a[aria-current="page"] { background: var(--fg); color: var(--bg); view-transition-name: seg-active; }
-.search-box { flex: 1 1 180px; min-width: 0; position: relative; }
+.search-box { flex: 1 1 180px; min-width: 0; position: relative; align-self: stretch; display: flex; }   /* As tall as the tabs beside it */
 .search {
-  flex: 1 1 180px; min-width: 0; display: flex; align-items: center; gap: 8px;
+  flex: 1 1 180px; min-width: 0; display: flex; align-items: center; gap: 8px; box-sizing: border-box;
   background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px;
 }
 .search svg { flex: none; color: var(--muted); }
@@ -279,22 +279,33 @@ main { padding-block: 18px 56px; min-width: 0; }
 /* Pass grid */
 .g-levels { margin: -2px 0 12px; }
 .g-levels .chipbtn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-.g-note { margin: 0 2px 8px; }
-.g-more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 2px 10px; color: var(--muted); font-size: 13px; }
-.g-legend { margin: 0 2px 10px; }
+.g-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 2px 10px; }
+.g-more { margin-left: auto; color: var(--muted); font-size: 13px; }
+.g-legend { margin: 0; }
+.g-nav { display: flex; gap: 6px; }
+.g-nav .chipbtn:disabled { opacity: .4; cursor: default; }
+/* The grid card is 80% of the window wide when that's wider than the page, centred on it */
+.g-card { width: max(100%, 80vw); margin-inline: min(0px, calc(50% - 40vw)); }
 .sw.g-zero { background: var(--accent); } .sw.g-good { background: color-mix(in srgb, var(--accent) 38%, var(--surface)); } .sw.g-pass { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); border: 1px solid var(--line); }
-.g-wrap { overflow: auto; max-height: calc(100vh - 140px); }
-table.t-grid { width: auto; border-collapse: separate; border-spacing: 0; }
+.g-wrap {
+  overflow: hidden auto; max-height: calc(100vh - 140px);
+  scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 55%, var(--surface-2)) var(--surface-2);
+}
+.g-wrap::-webkit-scrollbar { width: 10px; }
+.g-wrap::-webkit-scrollbar-track { background: var(--surface-2); }
+.g-wrap::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--accent) 55%, var(--surface-2)); border-radius: 999px; border: 2px solid var(--surface-2); }
+.g-wrap::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+table.t-grid { width: 100%; border-collapse: separate; border-spacing: 0; }
 .t-grid thead th { position: sticky; top: 0; z-index: 2; }
 .t-grid .g-t { position: sticky; left: 0; z-index: 1; background: var(--surface); min-width: 240px; max-width: 280px; overflow: hidden; text-overflow: ellipsis; border-right: 1px solid var(--line); }
 .t-grid thead .g-t { z-index: 3; background: var(--surface-2); vertical-align: bottom; }
 .t-grid thead .g-n { vertical-align: bottom; }
 .g-rt { font-family: var(--font-data); font-size: 13px; color: var(--muted); }
-.t-grid .g-p { padding: 8px 6px 6px; width: 112px; min-width: 112px; max-width: 112px; vertical-align: bottom; text-align: center; border-left: 1px solid var(--line); }
+.t-grid .g-p { padding: 8px 6px 6px; min-width: 112px; max-width: 160px; vertical-align: bottom; text-align: center; border-left: 1px solid var(--line); }
 .g-p a { display: block; color: var(--fg); text-decoration: none; text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .g-p a:hover { color: var(--accent); }
 .g-p small { display: block; margin-top: 2px; font-family: var(--font-data); font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
-.t-grid td.g { width: 112px; min-width: 112px; padding: 0; height: 30px; text-align: center; border-left: 1px solid var(--line); font-family: var(--font-data); font-size: 12px; font-variant-numeric: tabular-nums; outline: none; }
+.t-grid td.g { min-width: 112px; padding: 0; height: 30px; text-align: center; border-left: 1px solid var(--line); font-family: var(--font-data); font-size: 12px; font-variant-numeric: tabular-nums; outline: none; }
 .t-grid td.g.pass { background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
 .t-grid td.g.good { background: color-mix(in srgb, var(--accent) 38%, var(--surface)); }
 .t-grid td.g.zero { background: var(--accent); color: var(--bg); font-weight: 700; }
@@ -302,11 +313,11 @@ table.t-grid { width: auto; border-collapse: separate; border-spacing: 0; }
 .t-grid tbody tr:hover td.g:not(.pass, .good, .zero) { background: color-mix(in srgb, var(--accent) 5%, var(--surface-2)); }
 .t-grid tbody tr:hover td:first-child { box-shadow: none; }
 .t-grid tbody tr:hover th.g-t { box-shadow: inset 3px 0 0 var(--accent); }
-.t-grid .g-n { color: var(--muted); padding: 0 10px; font-size: 13px; }
+.t-grid .g-n { color: var(--muted); padding: 0 10px; font-size: 13px; width: 76px; min-width: 76px; }
 .t-grid .g-n { border-left: 1px solid var(--line); }
 .t-grid tbody th.g-t { font-size: 14px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--fg); padding-top: 0; padding-bottom: 0; }
 .t-grid tbody th, .t-grid tbody td { border-bottom: 1px solid var(--line); }
-@media (max-width: 640px) { .t-grid .g-t { min-width: 170px; max-width: 190px; } .t-grid th.g-p, .t-grid td.g { width: 96px; min-width: 96px; max-width: 96px; } }
+@media (max-width: 640px) { .t-grid .g-t { min-width: 170px; max-width: 190px; } .t-grid th.g-p, .t-grid td.g { min-width: 96px; max-width: 130px; } }
 
 /* Compare */
 a.chipbtn { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
@@ -1074,7 +1085,7 @@ var NinjaScore = (() => {
   $("#updated").textContent = "Updated " + new Date(D.generated + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   const renderStats = () => {
     $("#stats").innerHTML = [
-      [ranked, "ranked players"], [allRuns.length, "runs"], [trackList.length, "tracks"]
+      [allRuns.length, "runs"], [trackList.length, "tracks"]
     ].map(([n, l]) => `<div class="stat"><b data-count="${n}">${fmtInt(n)}</b><small>${l}</small></div>`).join("");
   };
 
@@ -1273,17 +1284,24 @@ var NinjaScore = (() => {
       </table></div></div>`;
   }
 
-  // Pass grid: one level at a time, picked at the top. Every track of that level (easiest at the top) against every player with a
+  // Pass grid: one level at a time, picked at the top. Every track of that level (hardest at the top; the arrow in the corner flips it) against every player with a
   // pass there (most passes on the left), like the rating sheet. A cell shows the player's faults, shaded by how good the run is: a
   // 0f, better than the track's median faults, or a pass. Lower levels have hundreds of players, so only the top 50 show. Search
   // narrows the players (any of them, not only the top 50), or the tracks if no player matches
   const GRID_COLS = 50;
+  // How many player columns fit across the grid card: 80% of the window (or the page width, if wider), less the track and passes columns
+  const gridFit = () => {
+    const vw = document.documentElement.clientWidth, narrow = vw <= 640;
+    const card = Math.max(Math.min(vw, 1240) - 32, vw * 0.8) - 2;
+    return Math.max(1, Math.floor((card - (narrow ? 170 : 240) - 76) / (narrow ? 96 : 112)));
+  };
   const tracksSeg = grid => `<nav class="seg board-seg zero-end" aria-label="Track view">
           <a href="#tracks" aria-current="${grid ? "false" : "page"}">List</a><a href="#grid" aria-current="${grid ? "page" : "false"}">Pass grid</a></nav>`;
   function viewGrid(lvl) {
     if (lvl && levelTotals[lvl]) state.gridLevel = lvl;
     const L = state.gridLevel;
-    let rows = trackList.filter(t => t.Level === L).sort((a, b) => a.Rating - b.Rating || a.Track.localeCompare(b.Track));
+    const easyFirst = !!state.gridEasyFirst;   // Hardest first unless flipped with the arrow in the corner
+    let rows = trackList.filter(t => t.Level === L).sort((a, b) => (easyFirst ? a.Rating - b.Rating : b.Rating - a.Rating) || a.Track.localeCompare(b.Track));
     const count = new Map();
     players.forEach(p => { const n = p.runs.filter(r => r.Level === L).length; if (n) count.set(p, n); });
     // Most passes first; ties go to the higher effective level
@@ -1296,11 +1314,19 @@ var NinjaScore = (() => {
     }
     const all = cols.length;
     if (!searching) cols = cols.slice(0, GRID_COLS);
+    // No sideways scrolling: as many player columns as fit, and the arrow moves along one player at a time
+    const key = `${L}|${state.q}`;
+    if (state.gridKey !== key) { state.gridKey = key; state.gridOff = 0; }
+    const fit = gridFit(), off = Math.min(state.gridOff, Math.max(0, cols.length - fit));
+    state.gridOff = off;
+    const nav = `<div class="g-nav">${off > 0 ? `<button class="chipbtn" data-gnav="-1" aria-label="Back one player" title="Back one player">&larr;</button>` : ""}<button class="chipbtn" data-gnav="1" aria-label="Next player" title="Next player"${off + fit >= cols.length ? " disabled" : ""}>Next player &rarr;</button></div>`;
+    const shownFrom = off + 1, shownTo = Math.min(off + fit, cols.length);
+    cols = cols.slice(off, off + fit);
     const runOf = new Map();
     cols.forEach(p => p.runs.forEach(r => { if (r.Level === L) runOf.set(r.t.slug + "|" + p.slug, r); }));
     const rowSet = new Set(rows), of = rows.length;
     const passed = p => rows.length === levelTotals[L] ? count.get(p) : p.runs.filter(r => rowSet.has(r.t)).length;
-    const head = `<tr><th class="g-t">Level ${L} &middot; track &ndash; rating</th>${cols.map(p => {
+    const head = `<tr><th class="g-t" aria-sort="${easyFirst ? "ascending" : "descending"}"><button class="sort on" id="g-sort" title="Flip the order of the ratings">Level ${L} &middot; track &ndash; rating<span aria-hidden="true">${easyFirst ? " &#9652;" : " &#9662;"}</span></button></th>${cols.map(p => {
       const n = passed(p);
       return `<th class="g-p"><a href="#${p.slug}" title="${esc(p.Player)}: ${n} of ${of} level ${L}s passed">${esc(p.Player)}</a><small>${n}/${of}</small></th>`;
     }).join("")}<th class="num g-n">Passes</th></tr>`;
@@ -1314,18 +1340,16 @@ var NinjaScore = (() => {
       }).join("");
       return `<tr><th class="g-t" scope="row"><a class="lnk" href="#${t.slug}" title="${esc(t.Track)}">${esc(t.Track)}</a> <span class="g-rt">&ndash; ${t.Rating.toFixed(2)}</span></th>${cells}<td class="num g-n" title="Everyone's passes">${t.runs.length}</td></tr>`;
     }).join("");
-    const picker = `<div class="toggles g-levels">${levelsDesc.map(l => `<a class="chipbtn" href="#grid:${l}" aria-pressed="${l === L}">Level ${l} <span class="lv-of">${levelTotals[l]}</span></a>`).join("")}${tracksSeg(true)}</div>`;
-    const more = all > cols.length ? `<div class="g-more"><span>Showing the top ${fmtInt(cols.length)} of ${fmtInt(total)} players. Search to find anyone else.</span></div>` : "";
+    const picker = `<div class="toggles g-levels">${levelsDesc.map(l => `<a class="chipbtn" href="#grid:${l}" aria-pressed="${l === L}">Level ${l}</a>`).join("")}${tracksSeg(true)}</div>`;
+    const more = `<div class="g-more"><span>Players ${shownFrom}&ndash;${shownTo} of ${fmtInt(searching ? all : Math.min(all, GRID_COLS))}${!searching && total > GRID_COLS ? ` (the top ${GRID_COLS} of ${fmtInt(total)}; search to find anyone else)` : ""}</span></div>`;
     const legend = `<div class="legend g-legend"><span><i class="sw g-zero"></i>0f</span><span><i class="sw g-good"></i>Under the track's median faults</span><span><i class="sw g-pass"></i>Pass</span></div>`;
     return `
       <div class="head">
         <div><h2>Pass grid</h2></div>
       </div>
       ${picker}
-      <p class="note g-note">Level ${L} tracks, easiest at the top. Players with a level ${L} pass, most passes on the left. Numbers are faults.</p>
-      ${legend}
-      ${more}
-      ${rows.length && cols.length ? `<div class="card"><div class="g-wrap"><table class="t-grid">
+      <div class="g-bar">${legend}${cols.length ? more + nav : ""}</div>
+      ${rows.length && cols.length ? `<div class="card g-card"><div class="g-wrap"><table class="t-grid">
         <thead>${head}</thead>
         <tbody>${body}</tbody>
       </table></div></div>` : `<div class="card"><p class="empty">No players or tracks match &ldquo;${esc(state.q)}&rdquo;.</p></div>`}`;
@@ -2033,6 +2057,8 @@ var NinjaScore = (() => {
   combo.addEventListener("click", e => { e.preventDefault(); const a = e.target.closest("a[data-v]"); if (a) comboPick(a); });
   document.addEventListener("pointerdown", e => { if (comboFor && e.target !== comboFor && !combo.contains(e.target)) comboClose(); });
   addEventListener("resize", comboPlace);
+  let gridFitNow = gridFit();   // Redraw the pass grid when the window change alters how many players fit
+  addEventListener("resize", () => { const f = gridFit(); if (f !== gridFitNow) { gridFitNow = f; if (current().view === "grid") render(); } });
   addEventListener("scroll", comboPlace, { passive: true });
 
   window.addEventListener("hashchange", () => {
@@ -2073,6 +2099,13 @@ var NinjaScore = (() => {
       return;
     }
     if (b.dataset.ptab) { state.ptab = b.dataset.ptab; state.missing = null; state.rideAll = false; render(); $(`[data-ptab="${b.dataset.ptab}"]`)?.focus(); return; }
+    if (b.id === "g-sort") { state.gridEasyFirst = !state.gridEasyFirst; render(); $("#g-sort")?.focus(); return; }
+    if (b.dataset.gnav) {   // Keep the grid's own scroll position while moving along the players
+      const y = $(".g-wrap")?.scrollTop || 0;
+      state.gridOff = Math.max(0, (state.gridOff || 0) + +b.dataset.gnav); render();
+      const w = $(".g-wrap"); if (w) w.scrollTop = y;
+      ($(`[data-gnav="${b.dataset.gnav}"]:not(:disabled)`) || $("[data-gnav]:not(:disabled)"))?.focus(); return;
+    }
     if (b.id === "ride-all") { state.rideAll = !state.rideAll; render(); $("#ride-all")?.focus(); return; }
     if (b.dataset.rlevel) { const l = +b.dataset.rlevel, R = state.runLevels; R.has(l) ? R.delete(l) : R.add(l); state.shown = PAGE; render(); $(`[data-rlevel="${l}"]`)?.focus(); return; }
     if (b.id === "tg-zero") { state.zeroOnly = !state.zeroOnly; state.shown = PAGE; render(); $("#tg-zero")?.focus(); }
