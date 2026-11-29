@@ -153,6 +153,9 @@ main { padding-block: 18px 56px; min-width: 0; }
 .q-pop a:hover, .q-pop a:focus { background: var(--accent-soft); outline: none; }
 .q-pop a:hover small, .q-pop a:focus small { color: var(--accent); }
 .qp-none { padding: 10px; color: var(--muted); font-size: 14px; }
+.combo-pop { position: fixed; right: auto; overscroll-behavior: contain; }
+.combo-pop a.on { background: var(--accent-soft); }
+.combo-pop a.on small { color: var(--accent); }
 
 /* Charts. The level chart's three parts are one hue, lighter to darker as runs get cleaner */
 :root { --c0: #eab676; --c1: #d9822b; --c2: #9a4d00; }
@@ -330,6 +333,7 @@ td.win .flt { color: inherit; }
 .vs-bar .va { background: var(--accent); } .vs-bar .vt { background: var(--line); } .vs-bar .vb { background: var(--muted); }
 .enter .vs-bar { animation: grow .8s cubic-bezier(.2,.7,.2,1) .1s backwards; transform-origin: left; }
 .vs-tabs { margin-bottom: 12px; }
+.t-vs td.dash { color: var(--muted); }
 th.vs-who { text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--fg); max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 640px) { .vs-pick { grid-template-columns: minmax(0, 1fr); } }
 /* Section head */
@@ -343,6 +347,7 @@ th.vs-who { text-transform: none; letter-spacing: 0; font-size: 13px; color: var
 }
 .chipbtn:hover { color: var(--fg); }
 .lv-filter { margin: -4px 0 14px; }
+.lv-filter .zero-end { margin-left: auto; }
 th .sort { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; }
 th .sort:hover, th .sort.on { color: var(--fg); }
 th .sort:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
@@ -1108,13 +1113,15 @@ var NinjaScore = (() => {
     return `<span class="rank gem ${rankClass(g)}">${ring}${label}${tw}</span>`;
   };
   const pLink = p => p ? `<a class="lnk" href="#${p.slug}">${esc(p.Player)}</a>` : "";
-  const tLink = t => `<a class="lnk trk" href="#${t.slug}">${esc(t.Track)}<span class="lvl">Lvl ${+t.Rating.toFixed(2)}</span></a>`;   // Lvl 8.8, or Lvl 8 for a flat rating
+  // A track's rating for labels: Lvl 8.75, 8.8, or 8.0 for a flat rating. Only the rated levels (7 up) keep the .0; level 6 down show Lvl 5
+  const fmtRating = t => t.Level >= 7 && Number.isInteger(+t.Rating.toFixed(2)) ? t.Rating.toFixed(1) : String(+t.Rating.toFixed(2));
+  const tLink = t => `<a class="lnk trk" href="#${t.slug}">${esc(t.Track)}<span class="lvl">Lvl ${fmtRating(t)}</span></a>`;
   const faults = f => `<span class="flt${f === 0 ? " zero" : ""}"${f === 0 ? ' title="Zero faults"' : ""}>${f}</span>`;
 
   // What the page currently has switched on: the search text, which levels are filtered, the sort order, "0f only", and so on.
   // Every redraw reads from here. A few choices (like Level progress) are remembered by your browser for next time
   const PAGE = 100;   // Rows per page in long tables; "Show more" adds another page
-  const state = { q: "", totalLevels: new Set(), totalSort: { key: "points", dir: -1 }, zeroOnly: false, shown: PAGE, levels: new Set(), missing: null, vsTab: "both", gridLevel: 8, ptab: "runs", rideAll: false, runLevels: new Set(), calc: { track: null, trackText: "", faults: "", time: "", player: null, playerText: "" } };
+  const state = { q: "", totalLevels: new Set(), totalSort: { key: "points", dir: -1 }, zeroOnly: false, shown: PAGE, levels: new Set(), missing: null, gridLevel: 8, ptab: "runs", rideAll: false, runLevels: new Set(), calc: { track: null, trackText: "", faults: "", time: "", player: null, playerText: "" } };
   const match = (...fields) => !state.q || fields.some(f => f.toLowerCase().includes(state.q));
   let lastList = "players";
   const backLabel = () => ({ runs: "top runs", points: "total points", grid: "pass grid" }[lastList] || lastList);
@@ -1161,24 +1168,27 @@ var NinjaScore = (() => {
       });
       const key = { points: p => p.Counted, runs: p => p.CountedRuns }[sort.key];
       byTotal = players.filter(p => p.CountedRuns > 0)
-        .sort((a, b) => sort.dir * (key(a) - key(b)) || b.Counted - a.Counted || b.PlayerScore - a.PlayerScore);
+        .sort((a, b) => key(b) - key(a) || b.Counted - a.Counted || b.PlayerScore - a.PlayerScore);
       byTotal.forEach((p, i) => { p.TotalPlace = i + 1; });   // Total points need no minimum runs: everyone has a place
+      if (sort.dir > 0) byTotal.reverse();   // Lowest first keeps each player's place from the highest-first order
       maxTotal = byTotal.reduce((m, p) => Math.max(m, p.Counted), 1);   // Meters stay scaled to the most points whatever the sort
     }
     const all = (total ? byTotal : players).filter(p => match(p.Player));
     const list = all.slice(0, state.shown);
     const podium = !state.q && (!total || (sort.key === "points" && sort.dir < 0));   // Only when the board is best first
     const top3 = !podium ? [] : total ? byTotal.slice(0, 3) : players.filter(p => p.Ranked).slice(0, 3);
+    const val = p => fmtInt(total ? Math.round(p.Counted) : p.Elo);
+    const numW = list.reduce((m, p) => Math.max(m, val(p).length), 4);   // Every number gets the widest one's width, so the bars line up
     const body = list.map(p => {
       const placed = total || p.Ranked, place = total ? p.TotalPlace : p.Place;
-      const [w, v] = total ? [p.Counted / maxTotal, fmtInt(Math.round(p.Counted))] : [p.Elo / maxElo, fmtInt(p.Elo)];
+      const [w, v] = [total ? p.Counted / maxTotal : p.Elo / maxElo, val(p)];
       const rc = rankClass(total ? gemOf(p) : p.Rank);
       return `
       <tr class="${rc}${placed ? "" : " dim"}">
         <td class="pos${placed ? posClass(place) : ""}">${placed ? place : "&ndash;"}</td>
         <td class="name">${pLink(p)}${total || p.Ranked ? "" : '<span class="prov">unranked</span>'}</td>
         <td>${total ? gemChip(gemOf(p)) : rankChip(p.Rank)}</td>
-        <td class="num"><div class="elo ${rc}"><span class="meter"><i style="width:${(w * 100).toFixed(1)}%"></i></span><b>${v}</b></div></td>
+        <td class="num"><div class="elo ${rc}"><span class="meter"><i style="width:${(w * 100).toFixed(1)}%"></i></span><b style="min-width:${numW}ch">${v}</b></div></td>
         <td class="num hide-sm">${total ? fmtInt(p.CountedRuns) : p.Level.toFixed(2)}</td>
       </tr>`;
     }).join("");
@@ -1234,9 +1244,8 @@ var NinjaScore = (() => {
     return `
       <div class="head">
         <div><h2>Top runs</h2></div>
-        <div class="toggles"><button class="chipbtn" id="tg-zero" aria-pressed="${zero}">0f only</button></div>
       </div>
-      <div class="toggles lv-filter">${levelsDesc.map(l => `<button class="chipbtn" data-rlevel="${l}" aria-pressed="${lv.has(l)}">Level ${l}</button>`).join("")}</div>
+      <div class="toggles lv-filter">${levelsDesc.map(l => `<button class="chipbtn" data-rlevel="${l}" aria-pressed="${lv.has(l)}">Level ${l}</button>`).join("")}<button class="chipbtn zero-end" id="tg-zero" aria-pressed="${zero}">0f only</button></div>
       <div class="card"><div class="scroll"><table class="t-runs">
         <thead><tr><th>#</th><th>Player</th><th>Track</th><th class="num">Faults</th><th class="num hide-sm">Time</th><th class="num">Points</th></tr></thead>
         <tbody>${body || `<tr><td colspan="6" class="empty">${state.q ? `No ${zero ? "0f " : ""}runs match &ldquo;${esc(state.q)}&rdquo;.` : `No ${zero ? "0f " : ""}runs at these levels.`}</td></tr>`}</tbody>
@@ -1365,7 +1374,7 @@ var NinjaScore = (() => {
   }
 
   // Points calculator: scores a made-up run (any faults and time on any track) exactly like a real one, and shows where it would place
-  const trackLabel = t => `${t.Track} (level ${t.Level})`;
+  const trackLabel = t => `${t.Track} (Lvl ${t.Rating.toFixed(2)})`;   // The full rating, two decimals
   const trackByLabel = new Map(trackList.map(t => [trackLabel(t).toLowerCase(), t]));
   const byName = new Map();   // A bare track name finds its track when only one level has a track by that name
   trackList.forEach(t => { const k = t.Track.toLowerCase(); byName.set(k, byName.has(k) ? null : t); });
@@ -1453,7 +1462,7 @@ var NinjaScore = (() => {
         ${line("0f bonus", `${fmtSigned(r.bonus, 2)} levels`, `${bonusText} (up to ${r.fullBonus.toFixed(2)})`)}
         ${line("Time", `${fmtSigned(r.timeShift, 3)} levels`, `${fmtTime(Math.round(tm))} against a median of ${fmtTime(Math.round(r.medianTime))}`)}
         ${line("Scored at", `level ${r.level.toFixed(2)}`, `a median pass there is worth ${fmtInt(Math.round(r.worth))}`)}
-        ${line("Faults", `×${r.mult.toFixed(3)}`, `${tidy(f)}f against a median of ${r.medianFaults.toFixed(1)}; most faults can move it is ±${tidy(r.cap * 100)}%`)}
+        ${line("Faults", `×${r.mult.toFixed(3)}`, `${+f.toFixed(1)}f against a median of ${+base.medianFaults.toFixed(1)}${live && +r.medianFaults.toFixed(1) !== +base.medianFaults.toFixed(1) ? ` (${+r.medianFaults.toFixed(1)} once this run counts)` : ""}; most faults can move it is ±${tidy(r.cap * 100)}%`)}
         ${line("Points", fmtInt(points), `${fmtInt(Math.round(r.worth))} × ${r.mult.toFixed(3)}`)}
       </div>`;
   }
@@ -1468,15 +1477,13 @@ var NinjaScore = (() => {
       <div class="calc">
         <div class="card calc-form">
           <label class="calc-field"><span>Track</span>
-            <input id="calc-track" list="calc-tracks" placeholder="Type a track name" autocomplete="off" value="${esc(c.trackText)}"></label>
-          <datalist id="calc-tracks">${trackList.map(t => `<option value="${esc(trackLabel(t))}"></option>`).join("")}</datalist>
+            <input id="calc-track" data-combo="tracks" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="Type a track name" autocomplete="off" value="${esc(c.trackText)}"></label>
           <label class="calc-field"><span>Faults</span>
-            <span class="calc-in"><input id="calc-faults" type="number" inputmode="numeric" min="0" max="499" step="1" placeholder="median" value="${esc(c.faults)}"><button type="button" class="chipbtn" data-calc-median="faults">Median</button><button type="button" class="chipbtn" data-calc-zero>0f</button></span></label>
+            <span class="calc-in"><input id="calc-faults" type="number" inputmode="decimal" min="0" max="499" step="any" placeholder="median" value="${esc(c.faults)}"><button type="button" class="chipbtn" data-calc-median="faults">Median</button><button type="button" class="chipbtn" data-calc-zero>0f</button></span></label>
           <label class="calc-field"><span>Time</span>
             <span class="calc-in"><input id="calc-time" inputmode="decimal" placeholder="median, or 1:23.456" autocomplete="off" value="${esc(c.time)}"><button type="button" class="chipbtn" data-calc-median="time">Median</button></span></label>
           <label class="calc-field"><span>Player <em>optional</em></span>
-            <input id="calc-player" list="calc-players" placeholder="Whose Elo it would change" autocomplete="off" value="${esc(c.playerText)}"></label>
-          <datalist id="calc-players">${players.map(p => `<option value="${esc(p.Player)}"></option>`).join("")}</datalist>
+            <input id="calc-player" data-combo="players" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="Whose Elo it would change" autocomplete="off" value="${esc(c.playerText)}"></label>
         </div>
         <div class="card calc-out" id="calc-out" aria-live="polite">${calcResult()}</div>
       </div>`;
@@ -1734,7 +1741,7 @@ var NinjaScore = (() => {
           <div class="fact"><small>Level</small><b>${p.Level.toFixed(2)}</b></div>
           <div class="fact"><small>Points rank ${infoBtn("gems")}</small><b class="txt">${gemChip(gemOf(p))}</b></div>
           <div class="fact"><small>Total points</small><b>${fmtInt(Math.round(p.TotalPoints))}</b></div>
-          <div class="fact"><small>Hardest pass</small><b class="txt hp"${hardest ? ` title="${esc(hardest.Track)}, Lvl ${+hardest.Rating.toFixed(2)}"` : ""}>${hardest ? `<a class="lnk" href="#${hardest.slug}">${esc(hardest.Track)} <span class="hp-r">(${+hardest.Rating.toFixed(2)})</span></a>` : "&ndash;"}</b></div>
+          <div class="fact"><small>Hardest pass</small><b class="txt hp"${hardest ? ` title="${esc(hardest.Track)}, Lvl ${fmtRating(hardest)}"` : ""}>${hardest ? `<a class="lnk" href="#${hardest.slug}">${esc(hardest.Track)} <span class="hp-r">(${fmtRating(hardest)})</span></a>` : "&ndash;"}</b></div>
           <div class="fact"><small>Track records</small><b>${records}</b></div>
           <div class="fact"><small>0f runs</small><b>${flawless}</b></div>
           <div class="fact"><small>Total time</small><b class="span" title="Every logged pass added up">${fmtSpan(p.runs.reduce((s, r) => s + r.Time, 0))}</b></div>
@@ -1754,16 +1761,15 @@ var NinjaScore = (() => {
       </table></div></div>`}`;
   }
 
-  // Compare: two players side by side. Their headline numbers (the better one lit), then their runs track by track: the tracks both
-  // have passed (who's ahead on each, by faults then time, the track leaderboard order), or the tracks only one of them has
+  // Compare: two players side by side. Their headline numbers (the better one lit), then every track either has passed, track by
+  // track (on tracks both have passed, who's ahead by faults then time, the track leaderboard order, is lit)
   const ahead = (x, y) => x.Faults - y.Faults || x.Time - y.Time;   // Below 0: x is ahead
   function vsPicker(id, p, other) {
     return `<label class="calc-field vs-field"><span>${id === "vs-a" ? "Player" : "Against"}</span>
-      <input id="${id}" list="vs-players" placeholder="Type a player name" autocomplete="off" value="${p ? esc(p.Player) : ""}" data-other="${other ? other.slug : ""}"></label>`;
+      <input id="${id}" data-combo="players" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="Type a player name" autocomplete="off" value="${p ? esc(p.Player) : ""}" data-other="${other ? other.slug : ""}"></label>`;
   }
   function viewCompare(a, b) {
-    const picks = `<div class="card calc-form vs-pick">${vsPicker("vs-a", a, b)}${vsPicker("vs-b", b, a)}
-      <datalist id="vs-players">${players.map(p => `<option value="${esc(p.Player)}"></option>`).join("")}</datalist></div>`;
+    const picks = `<div class="card calc-form vs-pick">${vsPicker("vs-a", a, b)}${vsPicker("vs-b", b, a)}</div>`;
     const head = `<div class="head"><div><h2>Compare players</h2></div></div>`;
     if (a && a === b) b = null;
     if (!a || !b) {
@@ -1808,37 +1814,25 @@ var NinjaScore = (() => {
         <div class="vs-split-r"><b>${winsB}</b><span>${esc(b.Player)} ahead</span></div>
       </div>` : "";
 
-    const tab = state.vsTab;
-    const tabs = [["both", `Both passed <span class="lv-of">${shared.length}</span>`], ["a", `Only ${esc(a.Player)} <span class="lv-of">${onlyA.length}</span>`], ["b", `Only ${esc(b.Player)} <span class="lv-of">${onlyB.length}</span>`]]
-      .map(([k, l]) => `<button class="chipbtn" data-vstab="${k}" aria-pressed="${tab === k}">${l}</button>`).join("");
+    // One table: every track either of them has passed, hardest first. A dash where one of them hasn't passed it
     const byRating = (x, y) => y.Rating - x.Rating || x.Track.localeCompare(y.Track);
-    let table;
-    if (tab === "both") {
-      const all = shared.filter(s => match(s.t.Track)).sort((s, u) => byRating(s.t, u.t));
-      const list = all.slice(0, state.shown);
-      const side = (r, w) => `<td class="num${w ? " win" : ""}">${faults(r.Faults)}</td><td class="num hide-sm${w ? " win" : ""}">${fmtTime(r.Time)}</td>`;
-      const body = list.map(s => { const d = ahead(s.x, s.y); return `<tr><td>${tLink(s.t)}</td><td class="num hide-sm">${s.t.Rating.toFixed(2)}</td>${side(s.x, d < 0)}${side(s.y, d > 0)}</tr>`; }).join("");
-      table = `<div class="card"><div class="scroll"><table class="t-vs">
+    const rowsAll = [...shared, ...onlyA.map(r => ({ t: r.t, x: r, y: null })), ...onlyB.map(r => ({ t: r.t, x: null, y: r }))];
+    const all = rowsAll.filter(s => match(s.t.Track)).sort((s, u) => byRating(s.t, u.t));
+    const list = all.slice(0, state.shown);
+    const side = (r, w) => r ? `<td class="num${w ? " win" : ""}">${faults(r.Faults)}</td><td class="num hide-sm${w ? " win" : ""}">${fmtTime(r.Time)}</td>`
+      : `<td class="num dash">&ndash;</td><td class="num hide-sm dash">&ndash;</td>`;
+    const body = list.map(s => { const d = s.x && s.y ? ahead(s.x, s.y) : 0; return `<tr><td>${tLink(s.t)}</td><td class="num hide-sm">${s.t.Rating.toFixed(2)}</td>${side(s.x, d < 0)}${side(s.y, d > 0)}</tr>`; }).join("");
+    const table = `<div class="card"><div class="scroll"><table class="t-vs">
         <thead><tr><th>Track</th><th class="num hide-sm">Rating</th><th class="num vs-who" title="${esc(a.Player)}'s faults">${esc(a.Player)}</th><th class="num hide-sm">Time</th><th class="num vs-who" title="${esc(b.Player)}'s faults">${esc(b.Player)}</th><th class="num hide-sm">Time</th></tr></thead>
-        <tbody>${body || `<tr><td colspan="6" class="empty">${state.q ? `No shared tracks match &ldquo;${esc(state.q)}&rdquo;.` : "No tracks in common."}</td></tr>`}</tbody>
+        <tbody>${body || `<tr><td colspan="6" class="empty">${state.q ? `No tracks match &ldquo;${esc(state.q)}&rdquo;.` : "Neither has passed a track yet."}</td></tr>`}</tbody>
       </table></div>${moreRow(all.length - list.length)}</div>`;
-    } else {
-      const who = tab === "a" ? a : b;
-      const all = (tab === "a" ? onlyA : onlyB).filter(r => match(r.Track)).sort((x, y) => byRating(x.t, y.t));
-      const list = all.slice(0, state.shown);
-      const body = list.map(r => `<tr><td>${tLink(r.t)}</td><td class="num hide-sm">${r.t.Rating.toFixed(2)}</td><td class="num">${faults(r.Faults)}</td><td class="num hide-sm">${fmtTime(r.Time)}</td><td class="num pts">${fmtInt(r.Points)}</td></tr>`).join("");
-      table = `<div class="card"><div class="scroll"><table class="t-vs">
-        <thead><tr><th>Track</th><th class="num hide-sm">Rating</th><th class="num">Faults</th><th class="num hide-sm">Time</th><th class="num">Points</th></tr></thead>
-        <tbody>${body || `<tr><td colspan="5" class="empty">${state.q ? `No tracks match &ldquo;${esc(state.q)}&rdquo;.` : `Every track ${esc(who.Player)} has passed, the other has too.`}</td></tr>`}</tbody>
-      </table></div>${moreRow(all.length - list.length)}</div>`;
-    }
     return `${head}${picks}
       <div class="card vs-facts"><div class="scroll"><table>
         <thead><tr><th></th><th class="num">${pLink(a)}</th><th class="num">${pLink(b)}</th></tr></thead>
         <tbody>${facts}</tbody>
       </table></div></div>
       ${split}
-      <div class="toggles vs-tabs">${tabs}<a class="chipbtn" href="#vs:${b.slug}:${a.slug}" title="Swap sides">&#8644; Swap</a></div>
+      <div class="toggles vs-tabs"><a class="chipbtn" href="#vs:${b.slug}:${a.slug}" title="Swap sides">&#8644; Swap</a></div>
       ${table}`;
   }
 
@@ -1854,7 +1848,7 @@ var NinjaScore = (() => {
       R.forEach(([r, start], i) => {
         const next = R[i + 1]?.[1];   // The top rank has no ceiling and no divisions
         const starts = next === undefined ? [elo(start), "&ndash;", "&ndash;"] : T.map((_, k) => elo(start + k * (next - start) / T.length));
-        rows.push({ chip: rankChip(r), starts, need: `Level ${Math.floor(start + 1e-9)}`, n: held.get(r) || 0 });
+        rows.push({ chip: rankChip(r), starts, need: next === undefined ? "&ndash;" : `Level ${Math.floor(start + 1e-9)}`, n: held.get(r) || 0 });
       });
     } else {
       const groups = new Map();
@@ -1996,7 +1990,60 @@ var NinjaScore = (() => {
   ["pointerover", "focusin"].forEach(ev => document.addEventListener(ev, e => { const el = e.target.closest?.("[data-tip]"); if (el) showTip(el); else tip.hidden = true; }));
   ["pointerout", "focusout"].forEach(ev => document.addEventListener(ev, e => { if (e.target.closest?.("[data-tip]")) tip.hidden = true; }));
   addEventListener("scroll", () => { tip.hidden = true; }, { passive: true });
+  // Pick lists for the calculator and compare boxes (instead of the browser's own, which can fill the screen). The list opens under
+  // its box and reaches down to about two thirds of the window. Picking a name fills the box and fires input and change, like typing
+  const COMBO_MAX = 200;   // Most names listed at once; typing narrows it
+  const comboOpts = {
+    tracks: () => trackList.map(t => ({ v: trackLabel(t), label: t.Track, note: `Lvl ${t.Rating.toFixed(2)}` })),
+    players: () => players.map(p => ({ v: p.Player, label: p.Player, note: p.Ranked ? `${fmtInt(p.Elo)} Elo` : "unranked" })),
+  };
+  const combo = document.createElement("div");
+  combo.className = "q-pop combo-pop"; combo.id = "combo-pop"; combo.setAttribute("role", "listbox"); combo.hidden = true;
+  document.body.appendChild(combo);
+  let comboFor = null;
+  const comboClose = () => { combo.hidden = true; comboFor?.setAttribute("aria-expanded", false); comboFor = null; };
+  const comboPlace = () => {
+    if (!comboFor) return;
+    const r = comboFor.getBoundingClientRect();
+    combo.style.left = r.left + "px"; combo.style.top = r.bottom + 4 + "px"; combo.style.width = r.width + "px";
+    combo.style.maxHeight = Math.max(160, innerHeight * 2 / 3 - r.bottom) + "px";
+  };
+  const comboOpen = input => {
+    const q = input.value.trim().toLowerCase();
+    const all = comboOpts[input.dataset.combo]();
+    const hits = q ? all.filter(o => o.v.toLowerCase().includes(q)).sort((a, b) => b.v.toLowerCase().startsWith(q) - a.v.toLowerCase().startsWith(q)) : all;
+    if (hits.length === 1 && hits[0].v.toLowerCase() === q) { comboClose(); return; }   // Already picked
+    comboFor = input; input.setAttribute("aria-expanded", true); input.setAttribute("aria-controls", "combo-pop");
+    combo.innerHTML = hits.slice(0, COMBO_MAX).map(o => `<a role="option" href="#" tabindex="-1" data-v="${esc(o.v)}"><span>${esc(o.label)}</span><small>${o.note}</small></a>`).join("")
+      || `<div class="qp-none">Nothing matches</div>`;
+    combo.hidden = false; combo.scrollTop = 0; comboPlace();
+  };
+  const comboPick = a => {
+    const input = comboFor; if (!input) return;
+    input.value = a.dataset.v; comboClose();
+    input.dispatchEvent(new Event("input", { bubbles: true })); input.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  const comboMove = step => {
+    const opts = [...combo.querySelectorAll("a")]; if (!opts.length) return;
+    const i = opts.findIndex(a => a.classList.contains("on")), j = Math.min(Math.max(i + step, 0), opts.length - 1);
+    opts.forEach(a => a.classList.remove("on")); opts[j].classList.add("on"); opts[j].scrollIntoView({ block: "nearest" });
+  };
+  document.addEventListener("focusin", e => { if (e.target.dataset?.combo) comboOpen(e.target); else if (!combo.contains(e.target)) comboClose(); });
+  document.addEventListener("input", e => { if (e.target.dataset?.combo && e.isTrusted) comboOpen(e.target); });
+  document.addEventListener("keydown", e => {
+    if (!comboFor || e.target !== comboFor || combo.hidden) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); comboMove(e.key === "ArrowDown" ? 1 : -1); }
+    else if (e.key === "Enter") { const a = combo.querySelector("a.on") || combo.querySelector("a"); if (a) { e.preventDefault(); comboPick(a); } }
+    else if (e.key === "Escape") comboClose();
+  });
+  combo.addEventListener("pointerdown", e => e.preventDefault());   // Keep the focus in the box
+  combo.addEventListener("click", e => { e.preventDefault(); const a = e.target.closest("a[data-v]"); if (a) comboPick(a); });
+  document.addEventListener("pointerdown", e => { if (comboFor && e.target !== comboFor && !combo.contains(e.target)) comboClose(); });
+  addEventListener("resize", comboPlace);
+  addEventListener("scroll", comboPlace, { passive: true });
+
   window.addEventListener("hashchange", () => {
+    comboClose();
     const go = () => { state.q = ""; $("#q").value = ""; state.shown = PAGE; state.missing = null; state.ptab = "runs"; state.rideAll = false; tip.hidden = true; render(); searchPop(); };
     document.startViewTransition && !calm.matches ? document.startViewTransition(go) : go();
   });
@@ -2022,11 +2069,10 @@ var NinjaScore = (() => {
   $("#app").addEventListener("click", e => {
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.dataset.vstab) { state.vsTab = b.dataset.vstab; state.shown = PAGE; render(); $(`[data-vstab="${b.dataset.vstab}"]`)?.focus(); return; }
     if (b.dataset.calcMedian || b.dataset.calcZero != null) {
       const c = state.calc, t = c.track;
       if (b.dataset.calcZero != null) c.faults = "0";
-      else if (t && b.dataset.calcMedian === "faults") c.faults = String(t.median);
+      else if (t && b.dataset.calcMedian === "faults") c.faults = String(+NinjaScore.runScorer(D, S, prep)(t.ti, 1, 1).medianFaults.toFixed(1));
       else if (t) c.time = fmtTime(Math.round(prep[t.ti].medianTime));
       $("#calc-faults").value = c.faults;
       $("#calc-time").value = c.time;
