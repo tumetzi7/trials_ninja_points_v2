@@ -164,14 +164,14 @@ FAULT_CAP = [
 FAULT_STEEPNESS = 1.3              # How quickly a run heads toward the cap as it beats the median. Higher spreads runs near the median further apart
 # The 0f bonus, by track rating: (rating, how many levels harder a 0f run is scored as). Straight lines in between
 ZERO_FAULT_BONUS = [
-    (5,    2.05),                  # Level 5 and below: a level 5 0f scores like a median 7.05 pass. Not bigger, since low-level 0fs are common
-    (6,    1.85),                  # A level 6 0f scores like a median level 7.85 pass
+    (5,    1.8),                   # Level 5 and below: a level 5 0f scores like a median 6.8 pass. Not bigger, since low-level 0fs are common
+    (6,    1.6),                   # A level 6 0f scores like a median level 7.6 pass
     (7,    1.5),                   # A level 7 0f scores like a median level 8.5 pass
     (8,    1.3),                   # Level 8 and up: smallest, since points already climb steeply here. Puts the level 8 0fs (Vicious, King Pin 3)
     (10,   1.3),                   # just under the Claymore passes
 ]
 # A 1f run keeps 63% of the 0f bonus. That gap is the "0f cliff": a 0f ends up worth 1.38 times a 1f from level 8 up, 1.45 times at
-# level 7 and 1.94 times at level 5
+# level 7 and about 1.8 times at level 5
 LOW_FAULT_SHARE = 0.63
 # ...and what's left fades away evenly from 1f to nothing at 20% of the track's median faults (20f on a 100-fault-median track), never
 # sooner than 2f. It fades slowly on purpose, so the only steep drop is 0f to 1f
