@@ -536,7 +536,7 @@ tbody tr:nth-child(5n) .rank:not(.r-Iron, .r-Bronze, .r-Divine)::after { animati
 @keyframes glint-mid { 0% { transform: translateX(-100%); } 22%, 100% { transform: translateX(100%); } }
 @keyframes mythic-glow { 50% { box-shadow: 0 0 12px 1px color-mix(in srgb, var(--rc) 55%, transparent); } }
 
-/* The top Elo rank (hidden until someone reaches it; build_site.py adds its colour): a night-sky jewel. Drifting stars inside,
+/* The top Elo rank (build_site.py adds its colour): a night-sky jewel. Drifting stars inside,
    a gold and crimson ring running round it, a spinning star, flowing gold text and twinkles */
 :root { --stars-pill: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='24'%3E%3Ccircle cx='6' cy='5' r='0.7' fill='%23ffffff' fill-opacity='0.9'/%3E%3Ccircle cx='19' cy='17' r='0.5' fill='%23ffffff' fill-opacity='0.7'/%3E%3Ccircle cx='31' cy='7' r='0.8' fill='%23ffd76a' fill-opacity='1'/%3E%3Ccircle cx='44' cy='19' r='0.6' fill='%23ffffff' fill-opacity='0.8'/%3E%3Ccircle cx='53' cy='9' r='0.5' fill='%23ffb3c4' fill-opacity='0.9'/%3E%3Cpath d='M38 11.2L38.504 12.496L39.8 13L38.504 13.504L38 14.8L37.496 13.504L36.2 13L37.496 12.496Z' fill='%23ffffff'/%3E%3C/svg%3E"); }
 .rank.r-Divine {
@@ -1851,9 +1851,9 @@ var NinjaScore = (() => {
       const R = S.ranks, elo = l => fmtInt(Math.max(0, NinjaScore.roundEven(NinjaScore.interp(l, S.elo_curve))));
       const held = new Map();
       players.forEach(p => { if (p.Ranked) { const b = p.Rank.replace(/ (I|II|III)$/, ""); held.set(b, (held.get(b) || 0) + 1); } });
-      R.slice(0, -1).forEach(([r, start], i) => {   // The top rank stays off the guide
-        const next = R[i + 1][1];
-        const starts = T.map((_, k) => elo(start + k * (next - start) / T.length));
+      R.forEach(([r, start], i) => {
+        const next = R[i + 1]?.[1];   // The top rank has no ceiling and no divisions
+        const starts = next === undefined ? [elo(start), "&ndash;", "&ndash;"] : T.map((_, k) => elo(start + k * (next - start) / T.length));
         rows.push({ chip: rankChip(r), starts, need: `Level ${Math.floor(start + 1e-9)}`, n: held.get(r) || 0 });
       });
     } else {

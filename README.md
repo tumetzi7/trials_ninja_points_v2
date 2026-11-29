@@ -1,6 +1,6 @@
 # Trials Ninja Points
 
-A points and Elo leaderboard for Trials tracks of every level, from 1 to 10. The current data covers levels 1 to 9: about 69,000 runs by 2,300 players. Every recorded pass is scored by how hard the track is and how cleanly it was ridden. Each player's runs are then combined into an effective level, an Elo and a rank from Iron to Mythic, plus a total of every run's points with its own gem rank.
+A points and Elo leaderboard for Trials tracks of every level, from 1 to 10. The current data covers levels 1 to 9: about 69,000 runs by 2,300 players. Every recorded pass is scored by how hard the track is and how cleanly it was ridden. Each player's runs are then combined into an effective level, an Elo and a rank from Iron to Divine, plus a total of every run's points with its own gem rank.
 
 **Current results:** [leaderboard page](index.html)
 
@@ -31,9 +31,10 @@ Runs come from two files. `data/ninja_runs.csv` is the game export: every player
 | Diamond | 6–7 | 1500 |
 | Champ | 7–8 | 1800 |
 | Grand Champ | 8–9 | 2100 |
-| Mythic | 9+ | 2500 |
+| Mythic | 9–9.58 | 2500 |
+| Divine | 9.58+ | 2850 |
 
-Each rank splits into three tiers by effective level, I to III with III the highest: Champ I starts at 7.0, Champ II at 7.33 and Champ III at 7.67.
+Each rank splits into three tiers by effective level, I to III with III the highest: Champ I starts at 7.0, Champ II at 7.33 and Champ III at 7.67. Divine, the top rank, has no tiers.
 
 All of these numbers are constants at the top of `points_calculator.py`, each with a comment explaining it. `MAX_COUNTED_RUNS` (0, meaning all) can limit a player's score to their best runs.
 

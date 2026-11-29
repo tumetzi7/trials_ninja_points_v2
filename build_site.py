@@ -23,8 +23,8 @@ import points_calculator as pc
 SITE_TEMPLATE = "site/template.html"   # The page design, with an empty slot (__DATA__) where the data goes
 SITE_OUTPUT = "index.html"             # The finished page
 
-# The colour of the very top Elo rank's badge (light mode, dark mode). It's added to the page separately so the colour is ready the
-# moment someone reaches that rank, even though nobody holds it now
+# The colour of the very top Elo rank's badge (light mode, dark mode). It's added to the page separately, named after whatever
+# the top rank in points_calculator.py is called
 TOP_RANK_COLOURS = ("#b8002e", "#ff4d6d")
 
 

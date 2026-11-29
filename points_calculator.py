@@ -61,7 +61,7 @@ RANKS = [
     ("Champ",        7.0),
     ("Grand Champ",  8.0),
     ("Mythic",       9.0),
-    ("Divine",       9 + 5 / 6),   # 3000 Elo. Hidden: nobody holds it, and it's left out of the page's rank guide and the README
+    ("Divine",       9 + 7 / 12),  # 2850 Elo: any pass of a 10.0 track puts the top riders here
 ]
 
 # Each rank (except the top one) is split into three equal parts, I being the lowest: Champ I starts at effective level 7.0,
