@@ -411,39 +411,6 @@ th .sort:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
 .chipbtn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
 /* Podium */
-.podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
-.pod {
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 6px;
-  text-decoration: none; position: relative; overflow: hidden; min-width: 0;
-}
-.pod { transition: transform .2s cubic-bezier(.34,1.56,.64,1), border-color .15s, box-shadow .2s; }
-.pod:hover { border-color: var(--pc); transform: translateY(-2px); box-shadow: 0 10px 24px -16px var(--pc); }
-.pod::after { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--pc); }
-.pod .pos { font-family: var(--font-display); font-weight: 800; font-size: 30px; line-height: 1; color: var(--pc); }
-.pod .nm { font-weight: 600; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pod .el { font-family: var(--font-data); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.pod .el small { font-size: 12px; color: var(--muted); font-weight: 500; margin-left: 4px; }
-.p1 { --pc: var(--gold); } .p2 { --pc: var(--silver); } .p3 { --pc: var(--bronze); }
-.pod .ct { display: inline-block; }
-/* 1st: a gold comet runs round the border */
-@property --angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-.p1 {
-  border-color: transparent;
-  background:
-    linear-gradient(var(--surface), var(--surface)) padding-box,
-    conic-gradient(from var(--angle), var(--gold), color-mix(in srgb, var(--gold) 12%, var(--line)) 28%, color-mix(in srgb, var(--gold) 12%, var(--line)) 72%, var(--gold)) border-box;
-  box-shadow: 0 8px 28px -18px var(--gold);
-  animation: spin 6s linear infinite;
-}
-.p1 .pos { text-shadow: 0 0 18px color-mix(in srgb, var(--gold) 45%, transparent); }
-@keyframes spin { to { --angle: 360deg; } }
-/* Entrance: 3rd, 2nd, then 1st, with a little overshoot */
-.enter .pod { animation: pod-rise .6s cubic-bezier(.34,1.56,.64,1) backwards; }
-.enter .p3 { animation-delay: .05s; }
-.enter .p2 { animation-delay: .17s; }
-.enter .p1 { animation: pod-rise .6s cubic-bezier(.34,1.56,.64,1) .32s backwards, spin 6s linear infinite; }
-@keyframes pod-rise { from { opacity: 0; transform: translateY(22px) scale(.96); } }
-
 /* Scroll bars in the page's colours, everywhere */
 html { scrollbar-color: color-mix(in srgb, var(--accent) 55%, var(--surface-2)) var(--surface-2); }
 
@@ -458,27 +425,15 @@ th {
 th, td, th.num, td.num { text-align: center; }
 td { padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; transition: background-color .15s; }
 tr:last-child td { border-bottom: 0; }
-/* The Elo board's top three rows: a slow gold sweep, a silver glow that breathes, a bronze warmth that drifts */
-@property --mg { syntax: "<percentage>"; inherits: false; initial-value: 7%; }
-.med1 { --mc: var(--gold); --ma: med-sweep 8s ease-in-out infinite; }
-.med2 { --mc: var(--silver); --ma: med-breathe 4s ease-in-out infinite alternate; }
-.med3 { --mc: var(--bronze); --ma: med-drift 7s ease-in-out infinite alternate; }
-tr.med { animation: var(--ma); }
-tr.med1 {
-  background: linear-gradient(105deg, transparent 42%, color-mix(in srgb, var(--mc) 20%, transparent) 50%, transparent 58%) 150% 0 / 300% 100% no-repeat,
-    linear-gradient(90deg, color-mix(in srgb, var(--mc) 15%, transparent), color-mix(in srgb, var(--mc) 4%, transparent));
+/* The top three's names on both boards glow gold, silver and bronze, brightening and fading */
+.med1 { --mc: var(--gold); --mt: 2.6s; } .med2 { --mc: var(--silver); --mt: 3.2s; } .med3 { --mc: var(--bronze); --mt: 3.8s; }
+.med .name a { color: var(--mc); animation: name-glow var(--mt) ease-in-out infinite; }
+@keyframes name-glow {
+  0%, 100% { text-shadow: 0 0 3px color-mix(in srgb, var(--mc) 25%, transparent); }
+  50% { text-shadow: 0 0 6px color-mix(in srgb, var(--mc) 75%, transparent), 0 0 16px color-mix(in srgb, var(--mc) 65%, transparent); }
 }
-tr.med2 { background: linear-gradient(90deg, color-mix(in srgb, var(--mc) calc(var(--mg) + 4%), transparent), color-mix(in srgb, var(--mc) 3%, transparent)); }
-tr.med3 { background: linear-gradient(90deg, color-mix(in srgb, var(--mc) 5%, transparent), color-mix(in srgb, var(--mc) 15%, transparent), color-mix(in srgb, var(--mc) 5%, transparent)) 0 0 / 200% 100%; }
-tr.med td:first-child { box-shadow: inset 3px 0 0 var(--mc); }
-@keyframes med-sweep { 0%, 45% { background-position: 150% 0, 0 0; } 100% { background-position: -50% 0, 0 0; } }
-@keyframes med-breathe { from { --mg: 2%; } to { --mg: 16%; } }
-@keyframes med-drift { from { background-position: 0 0; } to { background-position: 100% 0; } }
-tbody tr:hover td { background: color-mix(in srgb, var(--rc, var(--accent)) 6%, var(--surface-2)); }
-tbody tr:hover td:first-child { box-shadow: inset 3px 0 0 var(--rc, var(--accent)); }
 tr.rv { opacity: 0; }
 tr.rv.in { opacity: 1; animation: row-in .45s cubic-bezier(.2,.7,.2,1) var(--d, 0ms) backwards; }
-tr.med.rv.in { animation: row-in .45s cubic-bezier(.2,.7,.2,1) var(--d, 0ms) backwards, var(--ma); }
 @keyframes row-in { from { opacity: 0; transform: translateY(10px); } }
 /* Column shares per table, so number columns sit evenly instead of bunching at the right. Hidden (narrow screen) columns drop out and the rest rescale */
 table.t-players th:nth-child(1) { width: 7%; } table.t-players th:nth-child(2) { width: 31%; } table.t-players th:nth-child(3) { width: 22%; } table.t-players th:nth-child(4) { width: 24%; } table.t-players th:nth-child(5) { width: 16%; }
@@ -681,6 +636,26 @@ tr.r-Divine .meter i { background: linear-gradient(90deg, #ffd76a, #ff2e63); }
 }
 .r-Iron { --rc: var(--r-iron); } .r-Bronze { --rc: var(--r-bronze); } .r-Silver { --rc: var(--r-silver); } .r-Gold { --rc: var(--r-gold); } .r-Platinum { --rc: var(--r-plat); }
 .r-Diamond { --rc: var(--r-diamond); } .r-Champ { --rc: var(--r-champ); } .r-Grand-Champ { --rc: var(--r-gc); } .r-Mythic { --rc: var(--r-mythic); }
+/* Player badges. Top 3 and #1 Zero Faulter use the top ranks' animations (a ring of light, flowing text, twinkles, a constant shine
+   and a glow) in their own colour; the level badges are tinted by level */
+.p-name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.bdgs { display: flex; flex-wrap: wrap; gap: 8px; }
+.bdg { font-size: 13px; padding: 4px 12px 4px 9px; cursor: default; }
+.bdg::before { display: none; }
+.bdg > svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bdg.l6 { --rc: var(--r-diamond); } .bdg.l7 { --rc: var(--r-champ); } .bdg.l8 { --rc: var(--r-gc); } .bdg.l9 { --rc: var(--r-mythic); }
+.bdg:is(.zf, .ps) { --shine: rgb(255 255 255 / .6); border-color: color-mix(in srgb, var(--rc) 55%, transparent); }
+.bdg:is(.zf, .ps)::after { animation: glint-mid 10s ease-in-out infinite; }
+.bdg.ps::after { animation-delay: 1.5s; }
+.bdg.b1 { --rc: var(--gold); } .bdg.b2 { --rc: var(--silver); } .bdg.b3 { --rc: var(--bronze); } .bdg.bz { --rc: var(--r-plat); }
+.bdg.top {
+  border: 0; padding: 5px 13px 5px 10px; background: color-mix(in srgb, var(--rc) 40%, transparent); animation: mythic-glow 2.4s ease-in-out infinite;
+}
+.bdg.top::after { animation: shine 4.2s linear infinite; }
+.bdg.top .ring { background: conic-gradient(transparent 0 15%, color-mix(in srgb, var(--rc) 45%, #fff) 30%, var(--rc) 40%, transparent 50% 65%, color-mix(in srgb, var(--rc) 45%, #fff) 80%, var(--rc) 90%, transparent); animation-duration: 2.4s; }
+.bdg.top .mt { --a: color-mix(in srgb, var(--rc) 85%, var(--fg)); background-image: linear-gradient(90deg, var(--a), color-mix(in srgb, var(--rc) 35%, var(--fg)), var(--a)); }
+.bdg.top .tw { animation-duration: 1.4s; }
+
 /* Gem ranks (total points): the Elo ladder's twin, most common to rarest. Each gem keeps the tinted pill and adds one more thing.
    Quartz and Amber are plain (a shine on hover). Topaz to Amethyst get an idle glint, sooner each gem. Sapphire, Emerald and Ruby
    add one, three and four twinkles; Ruby a light running round its edge. Pearl has it all: two lights on the ring, pearlescent
@@ -949,10 +924,6 @@ button.lv[aria-expanded="true"] .lv-hint, button.lv:hover:not(:disabled) .lv-hin
 @media (max-width: 640px) {
   .hide-sm { display: none; }
   .elo .meter { display: none; }
-  .podium { grid-template-columns: 1fr; }
-  .pod { grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 10px 14px; }
-  .pod .pos { font-size: 24px; }
-  .pod .el { font-size: 18px; }
   .name { max-width: 150px; }
   td, th { padding-left: 9px; padding-right: 9px; }
 }
@@ -1285,19 +1256,34 @@ var NinjaScore = (() => {
   // Elo spread: ranked players by rank division (Iron I up), each bar in its rank's colour and labelled by rank underneath.
   // Divisions above the highest anyone holds are left off, so Divine appears once someone reaches it. Each column is its own hover target, the full height of the plot
   function eloSpread() {
-    const ranked = players.filter(p => p.Ranked);
-    if (!ranked.length) return "";
     const R = S.ranks, T = S.rank_tiers;
     const groups = R.map(([r], i) => ({ r, divs: i === R.length - 1 ? [r] : T.map(t => `${r} ${t}`) }));
+    const ranked = players.filter(p => p.Ranked);
+    return spreadChart("Elo spread", `${fmtInt(ranked.length)} players with ${S.min_runs} or more runs`, groups, ranked.map(p => p.Rank));
+  }
+  // The same chart for the total points board: how many players hold each gem division
+  function pointsSpread() {
+    const groups = [];
+    S.points_ranks.forEach(([d]) => {
+      const r = d.replace(/ (I|II|III)$/, "");
+      if (groups.at(-1)?.r !== r) groups.push({ r, divs: [] });
+      groups.at(-1).divs.push(d);
+    });
+    const ranked = players.filter(p => p.Ranked);
+    return spreadChart("Points spread", `${fmtInt(ranked.length)} players with ${S.min_runs} or more runs`, groups, ranked.map(gemOf));
+  }
+  // One bar per division, in rank order. Empty ranks at the top are left off. held is every player's division
+  function spreadChart(title, note, groups, held) {
+    if (!held.length) return "";
     const count = new Map();
-    ranked.forEach(p => count.set(p.Rank, (count.get(p.Rank) || 0) + 1));
+    held.forEach(d => count.set(d, (count.get(d) || 0) + 1));
     while (groups.length > 1 && !groups.at(-1).divs.some(d => count.get(d))) groups.pop();
     const divs = groups.flatMap(g => g.divs), max = Math.max(...divs.map(d => count.get(d) || 0));
     const cols = `grid-template-columns: repeat(${divs.length}, minmax(0, 1fr))`;
-    const share = c => { const v = c / ranked.length * 100; return v >= 1 || !c ? `${Math.round(v)}%` : `${v.toFixed(1)}%`; };
+    const share = c => { const v = c / held.length * 100; return v >= 0.95 || !c ? `${Math.round(v)}%` : `${v.toFixed(1)}%`; };
     return `
       <div class="card chart">
-        <div class="chart-head"><h3>Elo spread</h3><span>${fmtInt(ranked.length)} players with ${S.min_runs} or more runs</span></div>
+        <div class="chart-head"><h3>${title}</h3><span>${note}</span></div>
         <div class="hist" style="${cols}">${divs.map(d => { const c = count.get(d) || 0; return `<span class="hb ${rankClass(d)}" tabindex="0" data-tip="${esc(d)}: ${fmtInt(c)} player${c === 1 ? "" : "s"}" aria-label="${esc(d)}: ${c} players, ${share(c)}"><b>${share(c)}</b><i style="--h:${(c / max).toFixed(4)}"></i></span>`; }).join("")}</div>
         <div class="hist-r" style="${cols}" aria-hidden="true">${groups.map(g => `<span class="${rankClass(g.r)}" style="grid-column: span ${g.divs.length}" title="${esc(g.r)}">${esc(g.r)}</span>`).join("")}</div>
       </div>`;
@@ -1327,8 +1313,6 @@ var NinjaScore = (() => {
     }
     const all = (total ? byTotal : players).filter(p => match(p.Player));
     const list = all.slice(0, state.shown);
-    const podium = total && !state.q && sort.key === "points" && sort.dir < 0;   // Only when the board is best first
-    const top3 = podium ? byTotal.slice(0, 3) : [];
     const val = p => fmtInt(total ? Math.round(p.Counted) : p.Elo);
     const numW = list.reduce((m, p) => Math.max(m, val(p).length), 4);   // Every number gets the widest one's width, so the bars line up
     const body = list.map(p => {
@@ -1336,7 +1320,7 @@ var NinjaScore = (() => {
       const [w, v] = [total ? p.Counted / maxTotal : p.Elo / maxElo, val(p)];
       const rc = rankClass(total ? gemOf(p) : p.Rank);
       return `
-      <tr class="${rc}${placed ? "" : " dim"}${!total && placed && place <= 3 ? ` med med${place}` : ""}">
+      <tr class="${rc}${placed ? "" : " dim"}${placed && place <= 3 ? ` med med${place}` : ""}">
         <td class="pos${placed ? posClass(place) : ""}">${placed ? place : "&ndash;"}</td>
         <td class="name">${pLink(p)}${total || p.Ranked ? "" : '<span class="prov">unranked</span>'}</td>
         <td>${total ? gemChip(gemOf(p)) : rankChip(p.Rank)}</td>
@@ -1360,16 +1344,7 @@ var NinjaScore = (() => {
         </div>
       </div>
       ${total ? `<div class="toggles lv-filter">${levelsDesc.map(l => `<button class="chipbtn" data-tlevel="${l}" aria-pressed="${lv.has(l)}">Level ${l}</button>`).join("")}</div>` : ""}
-      ${top3.length ? `<div class="podium">${top3.map((p, i) => {
-        const v = total ? Math.round(p.Counted) : p.Elo;
-        return `
-        <a class="pod p${i + 1}" href="#${p.slug}">
-          <span class="pos">${ord(i + 1)}</span>
-          <span class="nm">${esc(p.Player)}</span>
-          <span class="el"><span class="ct" data-count="${v}" style="min-width:${fmtInt(v).length}ch">${fmtInt(v)}</span><small>${total ? "points" : "Elo"}</small></span>
-        </a>`;
-      }).join("")}</div>` : ""}
-      ${total || state.q ? "" : eloSpread()}
+      ${state.q || (total && lv.size) ? "" : total ? pointsSpread() : eloSpread()}
       <div class="card"><div class="scroll"><table class="t-players">
         <thead><tr><th>#</th><th>Player</th><th>Rank ${infoBtn(total ? "gems" : "elo")}</th>${th("points", total ? "Points" : "Elo", "num")}${th("runs", total ? "Runs" : "Level", "num hide-sm")}</tr></thead>
         <tbody>${body || `<tr><td colspan="5" class="empty">${state.q ? `No players match &ldquo;${esc(state.q)}&rdquo;.` : "No runs at these levels."}</td></tr>`}</tbody>
@@ -2005,7 +1980,7 @@ var NinjaScore = (() => {
       </div>`;
   }
 
-  // Achievements only show when the page is opened on this computer (the file itself or a local preview), not on the published site
+  // Achievements and player badges only show when the page is opened on this computer (the file itself or a local preview), not on the published site
   const ACH_ON = location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   document.querySelector('.seg a[data-view="ach"]').hidden = !ACH_ON;
 
@@ -2133,6 +2108,31 @@ var NinjaScore = (() => {
     return `${head}${picker}${achSections(null)}`;
   }
 
+  // PLAYER BADGES, shown next to the name on a player page. Like achievements, only when the page is opened on this computer. Top 3 on either board, the most points from 0f runs, the highest level
+  // 0f'd (7 or 8) and the highest level passed (6 up). Only the highest of each shows
+  let badgeBoard = null;
+  const zeroPts = p => p.runs.reduce((s, r) => s + (r.Faults === 0 ? r.score : 0), 0);
+  function playerBadges(p) {
+    if (!ACH_ON) return "";
+    badgeBoard ||= {
+      points: players.slice().sort((a, b) => b.TotalPoints - a.TotalPoints).slice(0, 3),
+      zero: players.reduce((a, b) => zeroPts(b) > zeroPts(a) ? b : a),
+    };
+    const badge = (cls, ic, text, tip) => {
+      const top = cls.startsWith("top");
+      return `<span class="rank bdg ${cls}" data-tip="${esc(tip)}">${top ? `<i class="ring"></i><i class="plate"></i>` : ""}${icon(ic)}${top ? `<span class="mt">${text}</span>` : `<span>${text}</span>`}${Array.from({ length: top ? 6 : cls.startsWith("zf") ? 3 : 1 }, (_, i) => `<i class="tw tw${i + 1}"></i>`).join("")}</span>`;
+    };
+    const out = [], at = badgeBoard.points.indexOf(p) + 1;
+    if (p.Ranked && p.Place <= 3) out.push(badge(`top b${p.Place}`, "elo", `#${p.Place} Elo`, `${fmtInt(p.Elo)} Elo`));
+    if (at) out.push(badge(`top b${at}`, "points", `#${at} Total Points`, `${fmtInt(Math.round(p.TotalPoints))} points`));
+    if (badgeBoard.zero === p && zeroPts(p) > 0) out.push(badge("top bz", "zero", "#1 Zero Faulter", `${fmtInt(Math.round(zeroPts(p)))} points from 0f runs`));
+    const zeros = p.runs.filter(r => r.Faults === 0 && r.Level >= 7), zl = Math.max(0, ...zeros.map(r => r.Level)), pl = Math.max(0, ...p.runs.map(r => r.Level));
+    const runs = n => `${n} run${n === 1 ? "" : "s"}`;
+    if (zl) out.push(badge(`zf l${zl}`, "zero", `Level ${zl} Zero Faulter`, `${runs(zeros.filter(r => r.Level === zl).length)} with 0f on level ${zl}`));
+    if (pl >= 6) out.push(badge(`ps l${pl}`, "flag", `Level ${pl} Passer`, `${runs(p.runs.filter(r => r.Level === pl).length)} on level ${pl}`));
+    return out.length ? `<div class="bdgs">${out.join("")}</div>` : "";
+  }
+
   // A player page shows one of these under its header, All runs when it opens
   const PTABS = [["runs", "All runs"], ["ride", "Suggested tracks"], ["progress", "Level progress"], ...(ACH_ON ? [["ach", "Achievements"]] : [])];
   function viewPlayer(p) {
@@ -2153,7 +2153,7 @@ var NinjaScore = (() => {
     return `
       <a class="back" href="#${lastList}">&larr; Back to ${backLabel()}</a>
       <section class="hero">
-        <div><div class="eyebrow">${p.Ranked ? `${ord(p.Place)} place` : `Unranked &middot; needs ${S.min_runs} runs`}</div><h2>${esc(p.Player)}</h2></div>
+        <div><div class="eyebrow">${p.Ranked ? `${ord(p.Place)} place` : `Unranked &middot; needs ${S.min_runs} runs`}</div><div class="p-name"><h2>${esc(p.Player)}</h2>${playerBadges(p)}</div></div>
         <div class="facts p-facts">
           <div class="fact"><small>Elo</small><b data-count="${p.Elo}">${fmtInt(p.Elo)}</b></div>
           <div class="fact"><small>Rank ${infoBtn("elo")}</small><b class="txt">${rankChip(p.Rank)}</b></div>
