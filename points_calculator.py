@@ -208,7 +208,11 @@ EXTRA_CP_PATTERN = r"(?i)\+|50\s*cps"
 EXPORT_PATH = "data/ninja_runs.csv"           # The game export: every player's best run on every ninja track, all levels
 CURATED_PATH = "data/runs_curated.csv"        # The hand-collected list of level 7 to 9 passes the rating sheet is built on
 TRACK_LEVELS_PATH = "data/track_levels.csv"   # Hand fixes for tracks the game files under the wrong level (Incendiary is a 7, not a 4)
+LEGENDARY_PATH = "data/legendary_0f.csv"      # Legendary 0fs: tracks whose 0f is worth a set number of points: Track, Level, Points
+TRACKS_PATH = "data/ninja_tracks.csv"         # Every track: Name, Track ID, Level. One nobody has a run on yet is still listed on the page
 EXCLUDED_PATH = "data/excluded_runs.csv"      # Junk runs to throw out, such as bug passes with impossible times
+DROPPED_TRACKS = ["Moonlight"]                # Tracks left out entirely, every run on them (Moonlight is a duplicate)
+FAST_RUN_TIMES = [(1, 10_000), (2, 30_000), (4, 60_000)]   # Runs under these times (ms) are thrown out as bugged or cheated: (from level, time)
 # If both files list a track with the same name, the curated file's level wins, but only when the two levels are at most 1 apart.
 # Further apart than that, it's a different track that happens to share a name (the export's level 2 Halcyon isn't the curated level 7 one)
 CURATED_LEVEL_REACH = 1
@@ -266,7 +270,7 @@ def load_runs(export_path=EXPORT_PATH, curated_path=CURATED_PATH):
     #    (fewest faults, then fastest time), since the export has newer PBs and the curated file has passes the export is missing.
     #  - A track the curated file lists takes its level from there (the export files some a level off, like Sinister),
     #    but only when the levels are within CURATED_LEVEL_REACH of each other (see above).
-    #  - Junk runs are thrown out first, so if a player has another real run on that track, that one takes its place
+    #  - Junk runs (the listed ones, and the impossibly fast ones) are thrown out first, so if a player has another real run on that track, that one takes its place
     export = load_export(export_path)
     curated = pl.read_csv(curated_path, schema=RUNS_SCHEMA).with_columns(
         pl.col("Player").str.replace(CLAN_TAG_PATTERN, "").replace(CURATED_RENAMES),
@@ -282,6 +286,8 @@ def load_runs(export_path=EXPORT_PATH, curated_path=CURATED_PATH):
             curated,
         ])
         .join(load_excluded(), on=["Player", "Track", "Level", "Faults", "Time"], how="anti")   # Drop the junk runs
+        .filter(~pl.col("Track").is_in(DROPPED_TRACKS))
+        .filter(pl.all_horizontal((pl.col("Level") < level) | (pl.col("Time") >= time) for level, time in FAST_RUN_TIMES))   # And the impossibly fast ones
         .sort("Faults", "Time")                                                                 # Cleanest, then fastest, first...
         .unique(["Player", "Track", "Level"], keep="first", maintain_order=True)                # ...so keeping the first keeps each player's best
     )
@@ -348,6 +354,24 @@ def level_from_worth(worth):
     return interpolate(math.log(worth / POINTS_SCALE), [(log_worth, level) for level, log_worth in LEVEL_LOG_WORTH])
 
 
+# Legendary 0fs
+# --------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+def load_legendary(runs_df=None, path=LEGENDARY_PATH):
+    # Reads the Legendary 0f list (empty if the file doesn't exist): a 0f on one of these tracks is worth its set points instead of its
+    # normal score, if that's more. Given the runs, it checks every row is a real track, so a typo can't quietly do nothing
+    if not os.path.exists(path):
+        return pl.DataFrame(schema={"Track": pl.Utf8, "Level": pl.Int64, "Legend": pl.Float64})
+    legendary = pl.read_csv(path, schema={"Track": pl.Utf8, "Level": pl.Int64, "Points": pl.Float64}).rename({"Points": "Legend"})
+    if legendary.height != legendary.select("Track", "Level").n_unique():
+        raise ValueError(f"{path} lists a track more than once")
+    if runs_df is not None:
+        unknown = legendary.join(runs_df, on=["Track", "Level"], how="anti")
+        if unknown.height:
+            raise ValueError(f"{path} has tracks that aren't in the runs (check the name and level):\n{unknown}")
+    return legendary
+
+
 # Track Ratings
 # --------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -362,13 +386,31 @@ def load_overrides(path=OVERRIDES_PATH):
     )
 
 
+def load_new_tracks(runs_df, path=TRACKS_PATH):
+    # The tracks on the track list that nobody has a run on yet (none if the file doesn't exist). A name that has runs at another
+    # level is left out with a warning: it's more likely the same track at the wrong level than a second track
+    if not os.path.exists(path):
+        return pl.DataFrame(schema={"Track": pl.Utf8, "Level": pl.Int64})
+    listed = (
+        pl.read_csv(path, schema={"Name": pl.Utf8, "Track ID": pl.Utf8, "Level": pl.Int64})
+        .select(pl.col("Name").alias("Track"), "Level")
+        .unique()
+        .filter(~pl.col("Track").is_in(DROPPED_TRACKS))
+        .join(runs_df, on=["Track", "Level"], how="anti")
+    )
+    elsewhere = listed.join(runs_df, on="Track", how="semi")
+    for row in elsewhere.iter_rows(named=True):
+        print(f"{path}: left out {row['Track']} (level {row['Level']}), its runs are at another level")
+    return listed.join(elsewhere, on=["Track", "Level"], how="anti")
+
+
 def track_ratings(runs_df, votes_df):
     # Gives every track its difficulty rating, in this order of preference:
     #   1. a hand-set rating from the overrides file;
     #   2. otherwise the median of the votes on the rating sheet;
     #   3. otherwise the track's flat level (only riders who passed a track vote on it, so no votes just means it hasn't been rated yet)
     return (
-        runs_df.select("Track", "Level").unique()
+        pl.concat([runs_df.select("Track", "Level").unique(), load_new_tracks(runs_df)])
         .join(votes_df, on=["Track", "Level"], how="left")
         .with_columns(
             pl.col("Votes").list.len().fill_null(0).alias("VoteCount"),
@@ -495,6 +537,14 @@ def add_run_scores(runs_df, votes_df=None):
             )
             .alias("RunScore"),
         )
+        # Legendary 0fs: the set points, if more, at the level whose median pass is worth that many
+        .join(load_legendary(), on=["Track", "Level"], how="left")
+        .with_columns(((pl.col("Faults") == 0) & (pl.col("Legend") > pl.col("RunScore"))).fill_null(False).alias("IsLegend"))
+        .with_columns(
+            pl.when("IsLegend").then(pl.col("Legend")).otherwise("RunScore").alias("RunScore"),
+            pl.when("IsLegend").then(pl.col("Legend").map_elements(level_from_worth, return_dtype=pl.Float64)).otherwise("RunLevel").alias("RunLevel"),
+        )
+        .drop("Legend", "IsLegend")
     )
 
 

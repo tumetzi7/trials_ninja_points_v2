@@ -183,15 +183,23 @@ main { padding-block: 18px 56px; min-width: 0; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-.sw.c0, .lvc-bar .c0 { background: var(--c0); } .sw.c1, .lvc-bar .c1 { background: var(--c1); } .sw.c2, .lvc-bar .c2 { background: var(--c2); }
+.sw.c0, .lvc .lvc-bar .c0 { background: var(--c0); } .sw.c1, .lvc .lvc-bar .c1 { background: var(--c1); } .sw.c2, .lvc .lvc-bar .c2 { background: var(--c2); }
 .lvc { display: grid; gap: 8px; }
 .lvc-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 46px; align-items: center; gap: 10px; }
 .lvc-l { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 .lvc-track { display: block; min-width: 0; }
 .lvc-bar { display: flex; gap: 2px; height: 16px; min-width: 4px; transform-origin: left; }
-.lvc-bar i { display: block; min-width: 3px; outline: none; }
-.lvc-bar i:first-child { border-radius: 4px 0 0 4px; } .lvc-bar i:last-child { border-radius: 0 4px 4px 0; } .lvc-bar i:only-child { border-radius: 4px; }
-.lvc-bar i:hover, .lvc-bar i:focus-visible { filter: brightness(1.12); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--fg); }
+.lvc button { border: 0; padding: 0; background: none; cursor: pointer; }
+.lvc-bar button { display: block; min-width: 3px; outline: none; }
+.lvc-bar button:first-child { border-radius: 4px 0 0 4px; } .lvc-bar button:last-child { border-radius: 0 4px 4px 0; } .lvc-bar button:only-child { border-radius: 4px; }
+.lvc .lvc-l { text-align: left; } .lvc .lvc-l:hover, .lvc .lvc-l[aria-expanded="true"], .lvc .lvc-v:hover, .lvc .lvc-v[aria-expanded="true"] { color: var(--accent); }
+.lvc .lvc-v { color: var(--fg); }
+.lvc-list { margin-top: 14px; border-top: 1px solid var(--line); }
+.lvc-list-h { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 0; }
+.lvc-list-h span { color: var(--muted); font-size: 13px; } .lvc-list-h .chipbtn { margin-left: auto; }
+.lvc-list .scroll { max-height: 420px; overflow: auto; }
+.lvc-list thead th { position: sticky; top: 0; z-index: 1; }
+.lvc-bar button:hover, .lvc-bar button:focus-visible, .lvc-bar button[aria-expanded="true"] { filter: brightness(1.12); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--fg); }
 .enter .lvc-bar { animation: grow .8s cubic-bezier(.2,.7,.2,1) .1s backwards; }
 .lvc-v { font-family: var(--font-data); font-weight: 600; font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
 .tip {
@@ -259,6 +267,21 @@ main { padding-block: 18px 56px; min-width: 0; }
 .calc-form input:focus { outline: none; border-color: var(--accent); }
 .calc-in .chipbtn { flex: none; padding: 7px 12px; }
 .calc-out { padding: 16px; }
+.foot { padding-top: 8px; padding-bottom: 28px; text-align: center; color: var(--muted); font-size: 13px; }
+.foot .lnk { color: var(--accent); }
+.calc-set { display: grid; gap: 14px; }
+.calc-set.many { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.calc-set-h { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+.calc-add { justify-self: start; }
+.calc-run { border-bottom: 1px solid var(--line); }
+.calc-run:last-child { border-bottom: 0; }
+.calc-run summary { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; cursor: pointer; list-style: none; }
+.calc-run summary::-webkit-details-marker { display: none; }
+.calc-run summary b { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+.calc-run-t { min-width: 0; font-weight: 600; }
+.calc-run-t small { display: block; color: var(--muted); font-weight: 500; font-size: 12px; }
+.calc-run[open] .calc-lines { padding: 0 0 10px 12px; }
+.calc-run.off summary b, .calc-run.off .calc-run-t { color: var(--muted); }
 .calc-empty { margin: 0; color: var(--muted); }
 .calc-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 20px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
 .calc-top small { display: block; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
@@ -351,7 +374,7 @@ a.chipbtn { text-decoration: none; display: inline-flex; align-items: center; ga
 .vs-facts { margin-bottom: 14px; }
 .vs-facts table { table-layout: fixed; }
 .vs-facts th[scope="row"] { background: none; border-bottom-color: var(--line); }
-.vs-facts th[scope="row"] { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; text-align: left; }
+.vs-facts th[scope="row"] { color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 .vs-facts thead th { font-size: 15px; text-transform: none; letter-spacing: 0; }
 .vs-facts thead .lnk { color: var(--fg); font-weight: 700; }
 td.win { color: var(--accent); font-weight: 700; }
@@ -384,6 +407,7 @@ th.vs-who { text-transform: none; letter-spacing: 0; font-size: 13px; color: var
 .lv-filter { margin: -4px 0 14px; }
 .toggles .zero-end { margin-left: auto; }   /* Pushed to the right end of a chip row */
 th .sort { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; }
+th .sort + .sort { margin-left: 12px; }
 th .sort:hover, th .sort.on { color: var(--fg); }
 th .sort:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
 .chipbtn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
@@ -427,9 +451,10 @@ th .sort:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th {
-  text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
   padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--surface-2); white-space: nowrap;
 }
+th, td, th.num, td.num { text-align: center; }
 td { padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; transition: background-color .15s; }
 tr:last-child td { border-bottom: 0; }
 tbody tr:hover td { background: color-mix(in srgb, var(--rc, var(--accent)) 6%, var(--surface-2)); }
@@ -445,6 +470,8 @@ table.t-track th:nth-child(1) { width: 7%; } table.t-track th:nth-child(2) { wid
 table.t-player th:nth-child(1) { width: 40%; } table.t-player th:nth-child(2) { width: 14%; } table.t-player th:nth-child(3) { width: 16%; } table.t-player th:nth-child(4) { width: 16%; } table.t-player th:nth-child(5) { width: 14%; }
 .num { text-align: right; font-family: var(--font-data); font-size: 14px; }
 th.num { font-family: var(--font-body); }
+thead th { font-size: 14px; }   /* Every header one size */
+.t-tracks td.name { font-weight: inherit; }
 .pos { width: 1%; font-family: var(--font-data); color: var(--muted); }
 .pos.top1 { color: var(--gold); font-weight: 600; } .pos.top2 { color: var(--silver); font-weight: 600; } .pos.top3 { color: var(--bronze); font-weight: 600; }
 .dim td { color: var(--muted); }
@@ -454,7 +481,7 @@ th.num { font-family: var(--font-body); }
 .trk { color: var(--fg); }
 .trk .lvl { color: var(--muted); font-family: var(--font-data); font-size: 12px; margin-left: 6px; }
 
-.elo { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.elo { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .elo .meter { width: 90px; height: 6px; border-radius: 3px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
 .elo .meter i { display: block; height: 100%; background: var(--rc, var(--accent)); transform-origin: left; }
 tr.in .meter i { animation: grow .8s cubic-bezier(.2,.7,.2,1) calc(var(--d, 0ms) + 80ms) backwards; }
@@ -770,8 +797,7 @@ tr.r-Obsidian .meter i { background: linear-gradient(90deg, #c4a8ff, #7c3aed); }
 :root { --q-common: #7c8799; --q-uncommon: #12936a; --q-rare: #2f74d0; --q-epic: #8a3fd6; --q-legendary: #c98500; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --q-common: #aeb8c8; --q-uncommon: #45d6a0; --q-rare: #6aa8ff; --q-epic: #bd82ff; --q-legendary: #ffc02e; } }
 :root[data-theme="dark"] { --q-common: #aeb8c8; --q-uncommon: #45d6a0; --q-rare: #6aa8ff; --q-epic: #bd82ff; --q-legendary: #ffc02e; }
-.ach.q-epic:not(.locked, .ach-any) { border-color: color-mix(in srgb, var(--tc) 50%, var(--line)); }
-.ach.q-legendary:not(.locked, .ach-any) { border-color: color-mix(in srgb, var(--tc) 60%, var(--line)); box-shadow: 0 0 18px -8px var(--tc); }
+.ach.done { border-color: color-mix(in srgb, var(--tc) 60%, var(--line)); }   /* Completed: a border in its rarity's colour */
 .ach-top { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
 .ach-ic { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; color: var(--tc); background: color-mix(in srgb, var(--tc) 16%, var(--surface-2)); border: 1px solid color-mix(in srgb, var(--tc) 35%, var(--line)); }
 .ach.locked .ach-ic { opacity: .6; }
@@ -790,56 +816,37 @@ tr.r-Obsidian .meter i { background: linear-gradient(90deg, #c4a8ff, #7c3aed); }
 .ach-rar .ach-q { padding: 3px 10px; font-size: 12px; }
 .ach-rar b { margin-left: 4px; font-family: var(--font-data); color: var(--fg); }
 .ach-foot { display: grid; gap: 9px; }
-.ach-bars { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; }
 .ach-bar { height: 8px; border-radius: 4px; background: var(--surface-2); border: 1px solid color-mix(in srgb, var(--tc) 22%, var(--line)); overflow: hidden; }
 .ach-bar i { display: block; height: 100%; background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 65%, transparent), var(--tc)); }
 /* The last line sits as far from the card's bottom as the icon does from its top, so it takes no space below its letters */
 .ach-next { display: flex; justify-content: space-between; gap: 8px; font-family: var(--font-data); font-size: 12.5px; line-height: 10px; color: var(--fg); }
 .ach-steps { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; }
 .ach-steps span { display: grid; gap: 7px; font-family: var(--font-data); font-size: 11px; line-height: 9px; color: var(--fg); white-space: nowrap; }
-.ach-steps b { font-weight: 700; color: var(--fg); }
+.ach-steps b { font-weight: 700; color: var(--tc); }
 
-/* Achievement motion: cards cascade in, bars fill, unlocked icons catch the light now and then,
-   cards lift on hover, a locked padlock wiggles, bars close to unlocking pulse, and legendary unlocks get a spinning glow and sparkles */
+/* Achievement motion: cards cascade in, bars fill,
+   cards lift on hover, their icon wiggles, bars close to unlocking pulse, and legendary unlocks get a spinning border */
 .ach { position: relative; isolation: isolate; transition: transform .2s cubic-bezier(.2,.7,.2,1), box-shadow .2s, border-color .2s; }
-.ach:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--tc) 80%, transparent); border-color: color-mix(in srgb, var(--tc) 45%, var(--line)); }
+.ach:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--tc) 80%, transparent); }
 .enter .ach { animation: ach-in .55s cubic-bezier(.2,.7,.2,1) calc(min(var(--i), 12) * 45ms) backwards; }
 @keyframes ach-in { from { opacity: 0; transform: translateY(14px) scale(.97); } }
 .ach-bar i { transform-origin: left; }
-.enter .ach-bar i { animation: grow 1s cubic-bezier(.2,.7,.2,1) calc(min(var(--i), 12) * 45ms + var(--s) * .12s + .25s) backwards; }
+.enter .ach-bar i { animation: grow 1s cubic-bezier(.2,.7,.2,1) calc(min(var(--i), 12) * 45ms + .25s) backwards; }
 .ach-bar.near i { animation: near-pulse 1.8s ease-in-out infinite; }
-.enter .ach-bar.near i { animation: grow 1s cubic-bezier(.2,.7,.2,1) calc(min(var(--i), 12) * 45ms + var(--s) * .12s + .25s) backwards, near-pulse 1.8s ease-in-out 1.3s infinite; }
+.enter .ach-bar.near i { animation: grow 1s cubic-bezier(.2,.7,.2,1) calc(min(var(--i), 12) * 45ms + .25s) backwards, near-pulse 1.8s ease-in-out 1.3s infinite; }
 @keyframes near-pulse { 50% { opacity: .6; } }
-.ach-ic { position: relative; overflow: hidden; transition: transform .25s cubic-bezier(.34,1.56,.64,1); }
-.ach:not(.locked) .ach-ic::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / .45) 50%, transparent 65%);
-  transform: translateX(-100%); animation: glint-slow 6s ease-in-out calc(var(--i) * .7s + 1s) infinite;
-}
-.ach:not(.locked):hover .ach-ic { transform: scale(1.12) rotate(-6deg); }
-.ach.locked:hover .ach-ic svg { animation: lock-wiggle .5s ease-in-out; }
+.ach-ic { position: relative; overflow: hidden; }
+.ach:hover .ach-ic > * { animation: lock-wiggle .5s ease-in-out; }
 @keyframes lock-wiggle { 20% { transform: rotate(-12deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(3deg); } }
-.ach-done { font-weight: 600; }
-.ach-done span {
-  background: linear-gradient(90deg, var(--tc), color-mix(in srgb, var(--tc) 30%, #fff), var(--tc)) 0 0 / 200% 100%;
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: flow 3s linear infinite;
-  padding-block: 3px; margin-block: -3px;   /* Room for the tails of letters */
-}
-.ach.ach-legend {
-  border-color: transparent;
+.ach.ach-legend, .ach.ach-legend:hover {   /* Two lights run round the edge, like the top Elo ranks */
+  border: 2px solid transparent; padding: 13px;
   background:
     linear-gradient(160deg, color-mix(in srgb, var(--tc) 12%, var(--surface)), var(--surface) 55%) padding-box,
-    conic-gradient(from var(--angle), var(--tc), color-mix(in srgb, var(--tc) 10%, var(--line)) 25%, color-mix(in srgb, var(--tc) 10%, var(--line)) 75%, var(--tc)) border-box;
-  box-shadow: 0 0 22px -10px var(--tc);
-  animation: spin 5s linear infinite;
+    conic-gradient(from var(--angle), var(--q-dim), var(--tc) 12%, var(--q-hot) 20%, var(--q-dim) 22% 50%, var(--tc) 62%, var(--q-hot) 70%, var(--q-dim) 72%) border-box;
 }
-.enter .ach.ach-legend { animation: ach-in .55s cubic-bezier(.2,.7,.2,1) calc(min(var(--i), 12) * 45ms) backwards, spin 5s linear infinite; }
-.ach-sp { position: absolute; z-index: 1; width: 7px; height: 7px; pointer-events: none; background: var(--tc); opacity: 0;
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: twinkle 2.6s ease-in-out infinite; }
-.ach-sp:nth-child(1) { top: 8px; right: 14px; }
-.ach-sp:nth-child(2) { top: 44%; right: 6px; width: 5px; height: 5px; animation-delay: .7s; background: #fff; }
-.ach-sp:nth-child(3) { bottom: 10px; left: 48%; animation-delay: 1.3s; }
-.ach-sp:nth-child(4) { top: 10px; left: 46%; width: 5px; height: 5px; animation-delay: 1.9s; background: #fff; }
+.ach.ach-legend { --q-dim: color-mix(in srgb, var(--tc) 28%, var(--line)); --q-hot: color-mix(in srgb, var(--tc) 45%, #fff); animation: spin 3.5s linear infinite, legend-glow 2.4s ease-in-out infinite; }
+.enter .ach.ach-legend { animation: ach-in .55s cubic-bezier(.2,.7,.2,1) calc(min(var(--i), 12) * 45ms) backwards, spin 3.5s linear infinite, legend-glow 2.4s ease-in-out infinite; }
+@keyframes legend-glow { 0%, 100% { box-shadow: 0 0 8px -3px var(--tc); } 50% { box-shadow: 0 0 18px -2px color-mix(in srgb, var(--tc) 70%, transparent); } }
 /* Rank guide */
 button.info {
   display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: 4px; padding: 0; vertical-align: 1px;
@@ -948,7 +955,7 @@ button.lv[aria-expanded="true"] .lv-hint, button.lv:hover:not(:disabled) .lv-hin
   .name { max-width: 108px; }
   .rank { font-size: 11px; padding-right: 7px; gap: 4px; }
   .rank:is(.r-Grand-Champ, .r-Mythic, .r-Ruby, .r-Pearl, .r-Divine, .r-Obsidian) { padding-right: 8px; }
-  .num { font-size: 13px; }
+  .num, thead th { font-size: 13px; }
   table.t-player td:first-child { max-width: 118px; overflow: hidden; text-overflow: ellipsis; }
   table.t-runs td:nth-child(3) { max-width: 96px; overflow: hidden; text-overflow: ellipsis; }
   table.t-runs .name { max-width: 80px; }
@@ -989,6 +996,8 @@ button.lv[aria-expanded="true"] .lv-hint, button.lv:hover:not(:disabled) .lv-hin
 <div class="wrap">
   <main id="app"></main>
 </div>
+
+<footer class="wrap foot">Data provided by LivingLegend3D | <a class="lnk" href="https://zerofault.ninja" target="_blank" rel="noopener">Zero Fault Ninja</a></footer>
 
 
 <script id="data" type="application/octet-stream">__DATA__</script>
@@ -1037,7 +1046,7 @@ var NinjaScore = (() => {
   // Scores one run: the level it's scored at (rating + 0f bonus + time nudge) and its points. Every step is kept so the
   // Calculator tab can show its working
   function runScorer(D, S, prep) {
-    const worth = worthFn(S);
+    const worth = worthFn(S), { llw, scale } = curve(S), inv = llw.map(([l, w]) => [w, l]);
     const fc = S.fault_cap, zb = S.zero_fault_bonus;
     const cap = r => r <= fc[0][0] ? fc[0][1] : r >= fc[fc.length - 1][0] ? fc[fc.length - 1][1] : interp(r, fc);
     const prior = S.fault_median_prior_runs;
@@ -1049,12 +1058,16 @@ var NinjaScore = (() => {
       // track's median faults (2f at the earliest)
       const fadeEnd = Math.max(S.low_fault_reach * med, 2);
       const bonus = f === 0 ? fullBonus : S.low_fault_share * Math.max(0, (fadeEnd - f) / (fadeEnd - 1)) * fullBonus;
-      const timeShift = S.time_shift_max * Math.max(-1, (mt - t) / mt);
+      const timeShift = mt > 0 ? S.time_shift_max * Math.max(-1, (mt - t) / mt) : 0;   // No runs yet: no time to compare with
       // From level 9 up, top_rating_spread can squash the decimals (it's 1 right now, so a 9.5 scores as 9.5)
       const scoredRating = rating < 9 ? rating : Math.floor(rating) + (rating - Math.floor(rating)) * S.top_rating_spread;
       const level = scoredRating + bonus + timeShift;
       const mult = f === 0 ? 1 + c : 1 + c * Math.tanh(S.fault_steepness * Math.log(med / f));
-      return { rating, scoredRating, medianFaults: med, medianTime: mt, cap: c, fullBonus, bonus, timeShift, level, worth: worth(level), mult, points: worth(level) * mult };
+      const out = { rating, scoredRating, medianFaults: med, medianTime: mt, cap: c, fullBonus, bonus, timeShift, level, worth: worth(level), mult, points: worth(level) * mult };
+      // A Legendary 0f is worth its set points, if that's more, at the level whose median pass is worth that many
+      const legend = D.tracks[ti].Legend;
+      if (f === 0 && legend > out.points) Object.assign(out, { legend, points: legend, level: interp(Math.log(legend / scale), inv) });
+      return out;
     };
   }
 
@@ -1170,7 +1183,7 @@ var NinjaScore = (() => {
     const f = t.runs.map(r => r.Faults);
     t.median = f.length ? (f.length % 2 ? f[(f.length - 1) / 2] : (f[f.length / 2 - 1] + f[f.length / 2]) / 2) : null;
   });
-  const trackList = [...tracks.values()].filter(t => t.runs.length).sort((a, b) => b.Rating - a.Rating || a.Track.localeCompare(b.Track));
+  const trackList = [...tracks.values()].sort((a, b) => b.Rating - a.Rating || a.Track.localeCompare(b.Track));
   const trackBySlug = new Map(trackList.map(t => [t.slug, t]));
   const levelTotals = {};
   trackList.forEach(t => { levelTotals[t.Level] = (levelTotals[t.Level] || 0) + 1; });
@@ -1234,15 +1247,15 @@ var NinjaScore = (() => {
     return `<span class="rank gem ${rankClass(g)}">${ring}${label}${tw}</span>`;
   };
   const pLink = p => p ? `<a class="lnk" href="#${p.slug}">${esc(p.Player)}</a>` : "";
-  // A track's rating for labels: Lvl 8.75, 8.8, or 8.0 for a flat rating. Only the rated levels (7 up) keep the .0; level 6 down show Lvl 5
-  const fmtRating = t => t.Level >= 7 && Number.isInteger(+t.Rating.toFixed(2)) ? t.Rating.toFixed(1) : String(+t.Rating.toFixed(2));
+  // A track's rating for labels: Lvl 8.75, 8.8, or 8.0 for a flat rating. Only the rated levels (5, and 7 up) keep the .0; the others show Lvl 6
+  const fmtRating = t => (t.Level === 5 || t.Level >= 7) && Number.isInteger(+t.Rating.toFixed(2)) ? t.Rating.toFixed(1) : String(+t.Rating.toFixed(2));
   const tLink = t => `<a class="lnk trk" href="#${t.slug}">${esc(t.Track)}<span class="lvl">Lvl ${fmtRating(t)}</span></a>`;
   const faults = f => `<span class="flt${f === 0 ? " zero" : ""}"${f === 0 ? ' title="Zero faults"' : ""}>${f}</span>`;
 
   // What the page currently has switched on: the search text, which levels are filtered, the sort order, "0f only", and so on.
   // Every redraw reads from here. A few choices (like Level progress) are remembered by your browser for next time
   const PAGE = 100;   // Rows per page in long tables; "Show more" adds another page
-  const state = { q: "", totalLevels: new Set(), totalSort: { key: "points", dir: -1 }, zeroOnly: false, shown: PAGE, levels: new Set(), missing: null, gridLevel: 8, gridSort: { key: "rating", dir: -1 }, ptab: "runs", rideAll: false, runLevels: new Set(), calc: { track: null, trackText: "", faults: "", time: "", player: null, playerText: "" } };
+  const state = { q: "", totalLevels: new Set(), totalSort: { key: "points", dir: -1 }, zeroOnly: false, shown: PAGE, levels: new Set(), sorts: {}, eloBar: null, missing: null, gridLevel: 8, gridSort: { key: "rating", dir: -1 }, ptab: "runs", rideAll: false, runLevels: new Set(), calc: { runs: [{ track: null, trackText: "", faults: "", time: "" }], player: null, playerText: "" } };
   const match = (...fields) => !state.q || fields.some(f => f.toLowerCase().includes(state.q));
   let lastList = "players";
   const backLabel = () => ({ runs: "top runs", points: "total points", grid: "pass grid" }[lastList] || lastList);
@@ -1294,9 +1307,9 @@ var NinjaScore = (() => {
       if (sort.dir > 0) byTotal.reverse();   // Lowest first keeps each player's place from the highest-first order
       maxTotal = byTotal.reduce((m, p) => Math.max(m, p.Counted), 1);   // Meters stay scaled to the most points whatever the sort
     }
-    const all = (total ? byTotal : players).filter(p => match(p.Player));
+    const all = (total ? byTotal : sortRows("elo", players)).filter(p => match(p.Player));
     const list = all.slice(0, state.shown);
-    const podium = !state.q && (!total || (sort.key === "points" && sort.dir < 0));   // Only when the board is best first
+    const es = sortOf("elo"), podium = !state.q && (total ? sort.key === "points" && sort.dir < 0 : es.key === "elo" && es.dir < 0);   // Only when the board is best first
     const top3 = !podium ? [] : total ? byTotal.slice(0, 3) : players.filter(p => p.Ranked).slice(0, 3);
     const val = p => fmtInt(total ? Math.round(p.Counted) : p.Elo);
     const numW = list.reduce((m, p) => Math.max(m, val(p).length), 4);   // Every number gets the widest one's width, so the bars line up
@@ -1313,9 +1326,9 @@ var NinjaScore = (() => {
         <td class="num hide-sm">${total ? fmtInt(p.CountedRuns) : p.Level.toFixed(2)}</td>
       </tr>`;
     }).join("");
-    // Total board headers sort: first click on a column sorts it highest first, a second click flips it
+    // Headers sort: first click on a column sorts it highest first, a second click flips it
     const th = (key, label, cls) => {
-      if (!total) return `<th class="${cls}">${label}</th>`;
+      if (!total) return sortTh("elo", cls, [[{ points: "elo", runs: "level" }[key], label]]);
       const on = sort.key === key, dir = on ? (sort.dir < 0 ? "descending" : "ascending") : "none";
       return `<th class="${cls}" aria-sort="${dir}"><button class="sort${on ? " on" : ""}" data-sort="${key}">${label}<span aria-hidden="true">${on ? (sort.dir < 0 ? " &#9662;" : " &#9652;") : ""}</span></button></th>`;
     };
@@ -1350,7 +1363,7 @@ var NinjaScore = (() => {
   function viewRuns() {
     const zero = state.zeroOnly;   // 0f only; the # column keeps each run's overall place
     const lv = state.runLevels;
-    const list = allRuns.filter(r => (!zero || r.Faults === 0) && (!lv.size || lv.has(r.Level)) && match(r.Player, r.Track));
+    const list = sortRows("runs", allRuns.filter(r => (!zero || r.Faults === 0) && (!lv.size || lv.has(r.Level)) && match(r.Player, r.Track)));
     const shown = list.slice(0, state.shown);
     const body = shown.map(r => `
       <tr>
@@ -1368,25 +1381,65 @@ var NinjaScore = (() => {
       </div>
       <div class="toggles lv-filter">${levelsDesc.map(l => `<button class="chipbtn" data-rlevel="${l}" aria-pressed="${lv.has(l)}">Level ${l}</button>`).join("")}<button class="chipbtn zero-end" id="tg-zero" aria-pressed="${zero}">0f only</button></div>
       <div class="card"><div class="scroll"><table class="t-runs">
-        <thead><tr><th>#</th><th>Player</th><th>Track</th><th class="num">Faults</th><th class="num hide-sm">Time</th><th class="num">Points</th></tr></thead>
+        <thead><tr><th>#</th><th>Player</th><th>Track</th>${sortTh("runs", "num", [["faults", "Faults"]])}${sortTh("runs", "num hide-sm", [["time", "Time"]])}${sortTh("runs", "num", [["points", "Points"]])}</tr></thead>
         <tbody>${body || `<tr><td colspan="6" class="empty">${state.q ? `No ${zero ? "0f " : ""}runs match &ldquo;${esc(state.q)}&rdquo;.` : `No ${zero ? "0f " : ""}runs at these levels.`}</td></tr>`}</tbody>
       </table></div>
       ${moreRow(left)}
       </div>`;
   }
 
+  // SORTABLE TABLES. Each table's columns: what a row is worth there (val; blanks always go last), which way the first click sorts
+  // (dir: -1 is highest first; a second click flips it) and anything that splits ties. Other ties keep the list's own order.
+  // start is how the table opens (no key: the list's own order)
+  const SORTS = {
+    elo: { start: { key: "elo", dir: -1 }, cols: { elo: { dir: -1, val: p => p.Elo }, level: { dir: -1, val: p => p.Level } } },
+    runs: { start: { key: "points", dir: -1 }, cols: {
+      faults: { dir: 1, val: r => r.Faults }, time: { dir: 1, val: r => r.Time }, points: { dir: -1, val: r => r.score } } },
+    tracks: { start: { key: "rating", dir: -1 }, cols: {
+      rating: { dir: -1, val: t => t.Rating }, passes: { dir: -1, val: t => t.runs.length },
+      faults: { dir: 1, val: t => t.runs[0]?.Faults }, time: { dir: 1, val: t => t.runs[0]?.Time } } },
+    track: { start: { key: "faults", dir: 1 }, cols: {
+      faults: { dir: 1, val: r => r.Faults }, time: { dir: 1, val: r => r.Time }, level: { dir: -1, val: r => r.RunLevel }, points: { dir: -1, val: r => r.score } } },
+    player: { start: { key: "points", dir: -1 }, cols: {
+      track: { dir: 1, val: r => r.Track }, level: { dir: -1, val: r => r.t.Rating }, faults: { dir: 1, val: r => r.Faults }, time: { dir: 1, val: r => r.Time },
+      place: { dir: 1, val: r => r.trackPos, tie: (a, b) => b.t.runs.length - a.t.runs.length }, points: { dir: -1, val: r => r.score } } },
+    ride: { start: { key: null, dir: 1 }, cols: {
+      median: { dir: 1, val: x => rideModel.medF[x.t.ti] }, elo: { dir: -1, val: x => x.gain }, points: { dir: -1, val: x => x.pts } } },
+    vs: { start: { key: "rating", dir: -1 }, cols: {
+      rating: { dir: -1, val: s => s.t.Rating }, fa: { dir: 1, val: s => s.x?.Faults }, ta: { dir: 1, val: s => s.x?.Time },
+      fb: { dir: 1, val: s => s.y?.Faults }, tb: { dir: 1, val: s => s.y?.Time } } },
+  };
+  const sortOf = name => state.sorts[name] || SORTS[name].start;
+  const sortRows = (name, rows) => {
+    const s = sortOf(name), st = SORTS[name].start;
+    if (!s.key || (s.key === st.key && s.dir === st.dir && name !== "vs")) return rows;   // Already in this order
+    const { val, tie } = SORTS[name].cols[s.key];
+    return rows.slice().sort((a, b) => {
+      const x = val(a), y = val(b);
+      if (x == null || y == null) return (x == null) - (y == null);
+      return s.dir * ((typeof x === "string" ? x.localeCompare(y) : x - y) || (tie ? tie(a, b) : 0));
+    });
+  };
+  // A header with one or more sort buttons, each [key, label]
+  const sortTh = (name, cls, cols, title) => {
+    const s = sortOf(name), dir = s.dir < 0 ? "descending" : "ascending", arrow = s.dir < 0 ? " &#9662;" : " &#9652;";
+    return `<th class="${cls}"${title ? ` title="${title}"` : ""} aria-sort="${cols.some(([key]) => key === s.key) ? dir : "none"}">${cols.map(([key, label]) =>
+      `<button class="sort${s.key === key ? " on" : ""}" data-tsort="${name}:${key}">${label}<span aria-hidden="true">${s.key === key ? arrow : ""}</span></button>`).join("")}</th>`;
+  };
+
   function viewTracks() {
+    const th = (cls, ...cols) => sortTh("tracks", cls, cols);
     const lv = [...new Set(trackList.map(t => t.Level))].sort((a, b) => b - a);
-    const list = trackList.filter(t => (!state.levels.size || state.levels.has(t.Level)) && match(t.Track));
+    const list = sortRows("tracks", trackList.filter(t => (!state.levels.size || state.levels.has(t.Level)) && match(t.Track)));
     const body = list.map(t => {
       const rec = t.runs[0];
       return `<tr>
         <td>${tLink(t)}</td>
         <td class="num">${t.Rating.toFixed(2)}</td>
         <td class="num">${t.runs.length}</td>
-        <td class="name hide-sm">${pLink(rec.p) || esc(rec.Player)}</td>
-        <td class="num">${faults(rec.Faults)}</td>
-        <td class="num hide-sm">${fmtTime(rec.Time)}</td>
+        <td class="name hide-sm">${rec ? pLink(rec.p) || esc(rec.Player) : "&ndash;"}</td>
+        <td class="num">${rec ? faults(rec.Faults) : "&ndash;"}</td>
+        <td class="num hide-sm">${rec ? fmtTime(rec.Time) : "&ndash;"}</td>
       </tr>`;
     }).join("");
     return `
@@ -1395,7 +1448,7 @@ var NinjaScore = (() => {
       </div>
       <div class="toggles lv-filter">${lv.map(l => `<button class="chipbtn" data-level="${l}" aria-pressed="${state.levels.has(l)}">Level ${l}</button>`).join("")}${tracksSeg(false)}</div>
       <div class="card"><div class="scroll"><table class="t-tracks">
-        <thead><tr><th>Track</th><th class="num">Rating</th><th class="num">Passes</th><th class="hide-sm">Record holder</th><th class="num">Faults</th><th class="num hide-sm">Time</th></tr></thead>
+        <thead><tr><th>Track</th>${th("num", ["rating", "Rating"])}${th("num", ["passes", "Passes"])}<th class="hide-sm">Record holder</th>${th("num", ["faults", "Faults"])}${th("num hide-sm", ["time", "Time"])}</tr></thead>
         <tbody>${body || `<tr><td colspan="6" class="empty">No tracks match.</td></tr>`}</tbody>
       </table></div></div>`;
   }
@@ -1480,7 +1533,7 @@ var NinjaScore = (() => {
   }
 
   function viewTrack(t) {
-    const all = t.runs.filter(r => match(r.Player));
+    const all = sortRows("track", t.runs.filter(r => match(r.Player)));
     const list = all.slice(0, state.shown);
     const body = list.map(r => `
       <tr>
@@ -1492,7 +1545,7 @@ var NinjaScore = (() => {
         <td class="num pts">${fmtInt(r.Points)}</td>
       </tr>`).join("");
     const rec = t.runs[0];
-    const fastest = t.runs.reduce((a, b) => b.Time < a.Time ? b : a);
+    const fastest = rec && t.runs.reduce((a, b) => b.Time < a.Time ? b : a);
     return `
       <a class="back" href="#${lastList}">&larr; Back to ${backLabel()}</a>
       <section class="hero">
@@ -1500,14 +1553,14 @@ var NinjaScore = (() => {
         <div class="facts">
           <div class="fact"><small>Rating</small><b>${t.Rating.toFixed(2)}</b></div>
           <div class="fact"><small>Passes</small><b>${t.runs.length}</b></div>
-          <div class="fact"><small>Median faults</small><b>${t.median}</b></div>
-          <div class="fact"><small>Fastest</small><b>${fmtTime(fastest.Time)}</b></div>
-          <div class="fact"><small>Record</small><b class="txt">${esc(rec.Player)}</b></div>
+          <div class="fact"><small>Median faults</small><b>${t.median ?? "&ndash;"}</b></div>
+          <div class="fact"><small>Fastest</small><b>${rec ? fmtTime(fastest.Time) : "&ndash;"}</b></div>
+          <div class="fact"><small>Record</small><b class="txt">${rec ? esc(rec.Player) : "&ndash;"}</b></div>
         </div>
       </section>
       <div class="card"><div class="scroll"><table class="t-track">
-        <thead><tr><th>#</th><th>Player</th><th class="num">Faults</th><th class="num">Time</th><th class="num hide-sm">Run level</th><th class="num">Points</th></tr></thead>
-        <tbody>${body || `<tr><td colspan="6" class="empty">No runs by &ldquo;${esc(state.q)}&rdquo; on this track.</td></tr>`}</tbody>
+        <thead><tr><th>#</th><th>Player</th>${sortTh("track", "num", [["faults", "Faults"]])}${sortTh("track", "num", [["time", "Time"]])}${sortTh("track", "num hide-sm", [["level", "Run level"]])}${sortTh("track", "num", [["points", "Points"]])}</tr></thead>
+        <tbody>${body || `<tr><td colspan="6" class="empty">${state.q ? `No runs by &ldquo;${esc(state.q)}&rdquo; on this track.` : "No runs yet."}</td></tr>`}</tbody>
       </table></div>
       ${moreRow(all.length - list.length)}
       </div>
@@ -1532,21 +1585,34 @@ var NinjaScore = (() => {
   const playerByLower = new Map(players.map(p => [p.Player.toLowerCase(), p]));
   const findPlayer = s => playerByLower.get(s.trim().toLowerCase()) || null;
 
-  // With a player picked, the made-up run is scored as if it were theirs: added to a throwaway copy of the data (nothing is saved),
-  // replacing their own run on the track, and everything rescored. The run then counts towards the track's medians, so its points,
-  // the breakdown and the player's Elo all match what a real run would get. A run only counts if it beats the player's own run on
-  // that track (fewer faults, then faster), the same rule the Python uses to merge runs
-  function simulate(p, t, f, tm) {
-    const own = p.runs.find(r => r.t === t) || null;
-    if (own && (own.Faults < f || (own.Faults === f && own.Time <= tm))) return { p, own, better: true };
-    const D2 = { ...D, runs: D.runs.filter(([pi, ti]) => !(pi === p.pi && ti === t.ti)).concat([[p.pi, t.ti, f, tm]]) };
+  // With a player picked, the made-up runs are scored as if they were theirs: added to a throwaway copy of the data (nothing is
+  // saved), replacing their own runs on those tracks, and everything rescored. The runs then count towards the tracks' medians, so
+  // the points, the breakdown and the player's Elo all match what real runs would get. A run only counts if it beats the player's
+  // own run on that track (fewer faults, then faster), the same rule the Python uses to merge runs, and only the best of two
+  // made-up runs on the same track counts
+  function simulate(p, runs) {
+    const beats = (a, b) => a.f < b.f || (a.f === b.f && a.tm < b.tm);
+    const live = [];
+    runs.forEach((r, i) => {
+      r.own = p.runs.find(x => x.t === r.t) || null;
+      const worse = r.own && !(r.f < r.own.Faults || (r.f === r.own.Faults && r.tm < r.own.Time));
+      r.why = worse ? "own" : runs.some((x, j) => j !== i && x.t === r.t && (beats(x, r) || (!beats(r, x) && j < i))) ? "other" : null;
+      if (!r.why) live.push(r);
+    });
+    if (!live.length) return { p, live };
+    const tis = new Set(live.map(r => r.t.ti));
+    const kept = D.runs.filter(([pi, ti]) => !(pi === p.pi && tis.has(ti)));
+    live.forEach((r, k) => { r.idx = kept.length + k; });
+    const D2 = { ...D, runs: kept.concat(live.map(r => [p.pi, r.t.ti, r.f, r.tm])) };
     const prep2 = NinjaScore.prepare(D2);
-    return { p, own, D2, prep2, res: NinjaScore.score(D2, S, prep2) };
+    return { p, live, D2, prep2, res: NinjaScore.score(D2, S, prep2) };
   }
-  // What the run would do to the player: their Elo, place, rank and total points
-  function eloImpact({ p, own, better, res }, points) {
-    if (better)
-      return `<div class="calc-elo"><small>For ${pLink(p)}</small><p class="calc-empty">Their own run here (${own.Faults}f, ${fmtTime(own.Time)}) is better, so this wouldn't change anything.</p></div>`;
+  // What the runs would do to the player: their Elo, place, rank and total points
+  function eloImpact({ p, live, res }, runs) {
+    if (!live.length) {
+      const own = runs[0].own;
+      return `<div class="calc-elo"><small>For ${pLink(p)}</small><p class="calc-empty">${runs.length > 1 ? "Their own runs on these tracks are better, so these" : `Their own run here (${own.Faults}f, ${fmtTime(own.Time)}) is better, so this`} wouldn't change anything.</p></div>`;
+    }
     const after = res.players[p.pi];
     const order = res.players.map((s, i) => i).filter(i => res.players[i].Ranked)
       .sort((a, b) => res.players[b].Elo - res.players[a].Elo || res.players[b].PlayerScore - res.players[a].PlayerScore);
@@ -1554,77 +1620,134 @@ var NinjaScore = (() => {
     const dElo = after.Elo - p.Elo, dPts = Math.round(after.TotalPoints - p.TotalPoints);
     const placeText = pl => pl ? ord(pl) : "unranked";
     const change = (a, b) => a === b ? `<b>${a}</b> <small>no change</small>` : `${a} &rarr; <b>${b}</b>`;
+    const own = runs.length === 1 ? runs[0].own : null;
     return `
       <div class="calc-elo">
-        <small>For ${pLink(p)}${own ? ` &middot; replaces their ${own.Faults}f run` : ""}</small>
+        <small>For ${pLink(p)}${own ? ` &middot; replaces their ${own.Faults}f run` : runs.length > 1 ? ` &middot; ${live.length} run${live.length === 1 ? "" : "s"} together` : ""}</small>
         <div class="calc-elo-top"><b class="calc-pts${dElo > 0 ? "" : " flat"}">${dElo > 0 ? "+" : dElo < 0 ? "−" : "±"}${fmtInt(Math.abs(dElo))}</b><span>Elo, ${fmtInt(p.Elo)} &rarr; ${fmtInt(after.Elo)}</span></div>
         <div class="calc-lines">
           ${line("Place", change(placeText(p.Place), placeText(place)))}
           ${line("Rank", change(esc(p.Rank), esc(after.Rank)))}
-          ${line("Total points", `+${fmtInt(dPts)}`, `${fmtInt(Math.round(p.TotalPoints))} &rarr; ${fmtInt(Math.round(after.TotalPoints))}${own ? `; this run's ${fmtInt(points)} replaces their old ${fmtInt(own.Points)}` : ""}`)}
+          ${line("Total points", `${dPts < 0 ? "−" : "+"}${fmtInt(Math.abs(dPts))}`, `${fmtInt(Math.round(p.TotalPoints))} &rarr; ${fmtInt(Math.round(after.TotalPoints))}${own ? `; this run's ${fmtInt(runs[0].points)} replaces their old ${fmtInt(own.Points)}` : ""}`)}
         </div>
       </div>`;
   }
   const line = (k, v, note) => `<div class="calc-line"><span>${k}</span><b>${v}</b>${note ? `<small>${note}</small>` : ""}</div>`;
 
-  function calcResult() {
-    const t = state.calc.track;
-    if (!t) return `<p class="calc-empty">${state.calc.trackText.trim() ? "No track by that name. Pick one from the list." : "Pick a track to start."}</p>`;
-    const scoreRun = NinjaScore.runScorer(D, S, prep);
-    const base = scoreRun(t.ti, 1, 1);   // Only for the track's medians
-    const fText = state.calc.faults.trim(), tText = state.calc.time.trim();
-    const f = fText === "" ? base.medianFaults : Number(fText);
-    const tm = tText === "" ? base.medianTime : parseTime(tText);
-    if (!(Number.isFinite(f) && f >= 0 && f <= 499) || tm == null || tm <= 0 || tm >= 1800000)
-      return `<p class="calc-empty">${tm == null ? "Times look like 1:23.456" : "Faults go from 0 to 499"}.</p>`;
-    const pText = state.calc.playerText.trim(), p = state.calc.player;
-    const sim = p ? simulate(p, t, f, tm) : null, live = sim && !sim.better;
-    const r = (live ? NinjaScore.runScorer(D, S, sim.prep2) : scoreRun)(t.ti, f, tm), points = Math.round(r.points);
-    // Places: against the other runs, without the player's own run on this track if this one replaces it
-    const others = live && sim.own ? t.runs.filter(x => x !== sim.own) : t.runs;
-    const trackPlace = others.filter(x => x.Faults < f || (x.Faults === f && x.Time < tm)).length + 1;
-    const newIdx = live ? sim.D2.runs.length - 1 : -1;
-    const overall = live ? sim.res.runScore.filter((v, i) => i !== newIdx && v > r.points).length + 1 : allRuns.filter(x => x.score > r.points).length + 1;
-    const overallOf = live ? sim.D2.runs.length : allRuns.length + 1;
+  // The medians the calculator fills in. With a player picked they're the ones the track would have with that run counted (in place
+  // of the player's own run there), so a median run scores exactly as one. The faults median is blended with the level's, so adding
+  // a run at it would move it: this finds the faults that are still the median once they're in
+  function calcMedians(t, p) {
+    const base = NinjaScore.runScorer(D, S, prep)(t.ti, 1, 1);
+    if (!p) return { faults: base.medianFaults, time: base.medianTime };
+    const mid = a => { const n = a.length; return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; };
+    const others = t.runs.filter(r => r.p !== p), fs = others.map(r => r.Faults), ts = others.map(r => r.Time).sort((a, b) => a - b);
+    const prior = S.fault_median_prior_runs, n = fs.length + 1;
+    const withRun = f => (n * mid([...fs, f].sort((a, b) => a - b)) + prior * prep[t.ti].levelMedianFaults) / (n + prior);
+    let lo = 0, hi = 499;
+    for (let i = 0; i < 40; i++) { const f = (lo + hi) / 2; if (withRun(f) > f) lo = f; else hi = f; }
+    return { faults: lo, time: ts.length ? mid(ts) : base.medianTime };
+  }
+  // One made-up run's points, step by step
+  function calcLines({ r, f, tm, points, base, live }) {
+    if (r.legend) return line("Legendary 0f", fmtInt(r.legend), "set points for a 0f on this track");
     const fadeAt = Math.max(S.low_fault_reach * r.medianFaults, 2);
     const bonusText = f === 0 ? `full bonus` : r.bonus > 0 ? `${Math.round(r.bonus / r.fullBonus * 100)}% kept (1f keeps ${tidy(S.low_fault_share * 100)}%), gone at ${tidy(fadeAt).toFixed(1)}f` : `none from ${tidy(fadeAt).toFixed(1)}f`;
-    const impact = sim ? eloImpact(sim, points) : pText ? `<div class="calc-elo"><p class="calc-empty">No player by that name. Pick one from the list.</p></div>` : "";
     return `
+        ${line("Track rating", r.rating.toFixed(2), (r.scoredRating !== r.rating ? `scored as ${r.scoredRating.toFixed(3)} (level 9 and up count ${tidy(S.top_rating_spread * 100)}% of the decimals)` : ""))}
+        ${line("0f bonus", `${fmtSigned(r.bonus, 2)} levels`, `${bonusText} (up to ${r.fullBonus.toFixed(2)})`)}
+        ${line("Time", `${fmtSigned(r.timeShift, 3)} levels`, r.medianTime > 0 ? `${fmtTime(Math.round(tm))} against a median of ${fmtTime(Math.round(r.medianTime))}` : "no runs yet to compare with")}
+        ${line("Scored at", `level ${r.level.toFixed(2)}`, `a median pass there is worth ${fmtInt(Math.round(r.worth))}`)}
+        ${line("Faults", `×${r.mult.toFixed(3)}`, `${+f.toFixed(1)}f against a median of ${+base.medianFaults.toFixed(1)}${live && +r.medianFaults.toFixed(1) !== +base.medianFaults.toFixed(1) ? ` (${+r.medianFaults.toFixed(1)} once this run counts)` : ""}; most faults can move it is ±${tidy(r.cap * 100)}%`)}
+        ${line("Points", fmtInt(points), `${fmtInt(Math.round(r.worth))} × ${r.mult.toFixed(3)}`)}`;
+  }
+  // The result box. One run shows its full breakdown; several show their total, and each run opens to its own breakdown
+  function calcResult() {
+    const c = state.calc, filled = c.runs.filter(x => x.track || x.trackText.trim());
+    if (!filled.length) return `<p class="calc-empty">Pick a track to start.</p>`;
+    const scoreRun = NinjaScore.runScorer(D, S, prep), runs = [], bad = [];
+    filled.forEach(x => {
+      const t = x.track;
+      if (!t) { bad.push("No track by that name. Pick one from the list."); return; }
+      const base = scoreRun(t.ti, 1, 1);   // Only for the track's medians
+      const med = calcMedians(t, c.player);
+      const f = x.faults.trim() === "" ? med.faults : Number(x.faults), tm = x.time.trim() === "" ? med.time : parseTime(x.time);
+      const on = filled.length > 1 ? `${esc(t.Track)}: ` : "";
+      if (tm == null || (tm <= 0 && !(x.time.trim() === "" && !t.runs.length)) || tm >= 1800000) bad.push(`${on}${tm == null ? "Times look like 1:23.456" : "Times go up to 30 minutes"}.`);
+      else if (!(Number.isFinite(f) && f >= 0 && f <= 499)) bad.push(`${on}Faults go from 0 to 499.`);
+      else runs.push({ t, f, tm, base });
+    });
+    const errors = bad.map(m => `<p class="calc-empty">${m}</p>`).join("");
+    if (!runs.length) return errors;
+    const p = c.player, sim = p ? simulate(p, runs) : null;
+    const score2 = sim?.live.length ? NinjaScore.runScorer(D, S, sim.prep2) : null;
+    runs.forEach(x => {
+      x.live = !!sim && !x.why;
+      x.r = (x.live ? score2 : scoreRun)(x.t.ti, x.f, x.tm);
+      x.points = Math.round(x.r.points);
+      // Places: against the other runs, without the player's own run on this track if this one replaces it
+      const others = x.live && x.own ? x.t.runs.filter(y => y !== x.own) : x.t.runs;
+      x.of = others.length + 1;
+      x.place = others.filter(y => y.Faults < x.f || (y.Faults === x.f && y.Time < x.tm)).length + 1;
+      x.overall = x.live ? sim.res.runScore.filter((v, i) => i !== x.idx && v > x.r.points).length + 1 : allRuns.filter(y => y.score > x.r.points).length + 1;
+      x.overallOf = x.live ? sim.D2.runs.length : allRuns.length + 1;
+    });
+    const impact = sim ? eloImpact(sim, runs) : c.playerText.trim() ? `<div class="calc-elo"><p class="calc-empty">No player by that name. Pick one from the list.</p></div>` : "";
+    if (runs.length === 1) {
+      const x = runs[0];
+      return `
+      ${errors}
       <div class="calc-top">
-        <div><small>Points${live ? ` <span class="calc-as">as ${esc(p.Player)}'s run</span>` : ""}</small><b class="calc-pts">${fmtInt(points)}</b></div>
+        <div><small>Points${x.live ? ` <span class="calc-as">as ${esc(p.Player)}'s run</span>` : ""}</small><b class="calc-pts">${fmtInt(x.points)}</b></div>
         <div class="calc-place">
-          <span><b>${ord(trackPlace)}</b> of ${fmtInt(others.length + 1)} on ${esc(t.Track)}</span>
-          <span><b>${ord(overall)}</b> of ${fmtInt(overallOf)} runs overall</span>
+          <span><b>${ord(x.place)}</b> of ${fmtInt(x.of)} on ${esc(x.t.Track)}</span>
+          <span><b>${ord(x.overall)}</b> of ${fmtInt(x.overallOf)} runs overall</span>
         </div>
       </div>
       ${impact}
-      <div class="calc-lines">
-        ${line("Track rating", r.rating.toFixed(2), (r.scoredRating !== r.rating ? `scored as ${r.scoredRating.toFixed(3)} (level 9 and up count ${tidy(S.top_rating_spread * 100)}% of the decimals)` : ""))}
-        ${line("0f bonus", `${fmtSigned(r.bonus, 2)} levels`, `${bonusText} (up to ${r.fullBonus.toFixed(2)})`)}
-        ${line("Time", `${fmtSigned(r.timeShift, 3)} levels`, `${fmtTime(Math.round(tm))} against a median of ${fmtTime(Math.round(r.medianTime))}`)}
-        ${line("Scored at", `level ${r.level.toFixed(2)}`, `a median pass there is worth ${fmtInt(Math.round(r.worth))}`)}
-        ${line("Faults", `×${r.mult.toFixed(3)}`, `${+f.toFixed(1)}f against a median of ${+base.medianFaults.toFixed(1)}${live && +r.medianFaults.toFixed(1) !== +base.medianFaults.toFixed(1) ? ` (${+r.medianFaults.toFixed(1)} once this run counts)` : ""}; most faults can move it is ±${tidy(r.cap * 100)}%`)}
-        ${line("Points", fmtInt(points), `${fmtInt(Math.round(r.worth))} × ${r.mult.toFixed(3)}`)}
-      </div>`;
+      <div class="calc-lines">${calcLines(x)}</div>`;
+    }
+    const why = x => x.why === "own" ? "their own run is better" : x.why === "other" ? "another run here is better" : `${ord(x.place)} of ${fmtInt(x.of)}`;
+    const counted = runs.filter(x => !x.why);
+    return `
+      ${errors}
+      <div class="calc-top">
+        <div><small>Points <span class="calc-as">${counted.length} run${counted.length === 1 ? "" : "s"}${p ? ` as ${esc(p.Player)}'s` : ""}</span></small><b class="calc-pts">${fmtInt(counted.reduce((s, x) => s + x.points, 0))}</b></div>
+      </div>
+      ${impact}
+      <div class="calc-runs">${runs.map(x => `
+        <details class="calc-run${x.why ? " off" : ""}">
+          <summary><span class="calc-run-t">${esc(x.t.Track)} <small>${+x.f.toFixed(1)}f &middot; ${x.tm ? `${fmtTime(Math.round(x.tm))} &middot; ` : ""}${why(x)}</small></span><b>${fmtInt(x.points)}</b></summary>
+          <div class="calc-lines">${calcLines(x)}</div>
+        </details>`).join("")}</div>`;
   }
-
+  const CALC_MAX = 10;   // Most runs the calculator takes at once
+  const newCalcRun = () => ({ track: null, trackText: "", faults: "", time: "" });
   function viewCalc(fromTrack, fromPlayer, fromFaults) {
-    if (fromTrack) { state.calc.track = fromTrack; state.calc.trackText = trackLabel(fromTrack); }
-    if (fromFaults != null) { state.calc.faults = fromFaults; state.calc.time = ""; }
-    if (fromPlayer) { state.calc.player = fromPlayer; state.calc.playerText = fromPlayer.Player; }
     const c = state.calc;
+    if (location.hash !== prevKey) {   // Only when the link is first opened, so a redraw doesn't undo what's been typed since
+      if (fromTrack) c.runs = [{ ...newCalcRun(), track: fromTrack, trackText: trackLabel(fromTrack), faults: fromFaults ?? "" }];
+      if (fromPlayer) { c.player = fromPlayer; c.playerText = fromPlayer.Player; }
+    }
+    const many = c.runs.length > 1;
+    const form = c.runs.map((x, i) => `
+          <div class="calc-set${many ? " many" : ""}">
+            ${many ? `<div class="calc-set-h"><span>Run ${i + 1}</span><button type="button" class="chipbtn" data-calc-del="${i}" aria-label="Remove run ${i + 1}">Remove</button></div>` : ""}
+            <label class="calc-field"><span>Track</span>
+              <input data-calc="track" data-i="${i}" data-combo="tracks" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="Type a track name" autocomplete="off" value="${esc(x.trackText)}"></label>
+            <label class="calc-field"><span>Faults</span>
+              <span class="calc-in"><input data-calc="faults" data-i="${i}" type="number" inputmode="decimal" min="0" max="499" step="any" placeholder="median" value="${esc(x.faults)}"><button type="button" class="chipbtn" data-calc-median="faults" data-i="${i}">Median</button><button type="button" class="chipbtn" data-calc-zero data-i="${i}">0f</button></span></label>
+            <label class="calc-field"><span>Time</span>
+              <span class="calc-in"><input data-calc="time" data-i="${i}" inputmode="decimal" placeholder="median, or 1:23.456" autocomplete="off" value="${esc(x.time)}"><button type="button" class="chipbtn" data-calc-median="time" data-i="${i}">Median</button></span></label>
+          </div>`).join("");
     return `
       <div class="head"><div><h2>Points calculator</h2></div></div>
       <div class="calc">
         <div class="card calc-form">
-          <label class="calc-field"><span>Track</span>
-            <input id="calc-track" data-combo="tracks" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="Type a track name" autocomplete="off" value="${esc(c.trackText)}"></label>
-          <label class="calc-field"><span>Faults</span>
-            <span class="calc-in"><input id="calc-faults" type="number" inputmode="decimal" min="0" max="499" step="any" placeholder="median" value="${esc(c.faults)}"><button type="button" class="chipbtn" data-calc-median="faults">Median</button><button type="button" class="chipbtn" data-calc-zero>0f</button></span></label>
-          <label class="calc-field"><span>Time</span>
-            <span class="calc-in"><input id="calc-time" inputmode="decimal" placeholder="median, or 1:23.456" autocomplete="off" value="${esc(c.time)}"><button type="button" class="chipbtn" data-calc-median="time">Median</button></span></label>
+          ${form}
+          ${c.runs.length < CALC_MAX ? `<button type="button" class="chipbtn calc-add" id="calc-add">Add another run</button>` : ""}
           <label class="calc-field"><span>Player <em>optional</em></span>
-            <input id="calc-player" data-combo="players" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="Whose Elo it would change" autocomplete="off" value="${esc(c.playerText)}"></label>
+            <input id="calc-player" data-combo="players" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="Whose Elo ${many ? "they" : "it"} would change" autocomplete="off" value="${esc(c.playerText)}"></label>
         </div>
         <div class="card calc-out" id="calc-out" aria-live="polite">${calcResult()}</div>
       </div>`;
@@ -1637,7 +1760,7 @@ var NinjaScore = (() => {
   let scoreOne = null;
   function eloByLevel(p) {
     scoreOne ||= NinjaScore.runScorer(D, S, prep);
-    const lim = S.max_counted_runs || Infinity, by = new Map();
+    const lim = S.max_counted_runs || Infinity, by = new Map(), runs = [];
     let tot = 0;
     p.runs.forEach((r, k) => {   // p.runs is best first, the order the decay counts them in
       if (k >= lim) return;
@@ -1646,22 +1769,37 @@ var NinjaScore = (() => {
       if (!by.has(r.Level)) by.set(r.Level, [[0, 0], [0, 0], [0, 0]]);
       const c = by.get(r.Level)[cat];
       c[0] += w; c[1]++; tot += w;
+      runs.push({ r, w, cat });
     });
     if (!tot) return "";
     const rows = [...by].map(([l, c]) => ({ l, c, share: c.reduce((s, x) => s + x[0], 0) / tot }))
       .filter(r => r.share > 0.01).sort((a, b) => b.l - a.l);
     const max = Math.max(...rows.map(r => r.share));
+    // Clicking a section lists its passes, and clicking a level's name or share lists that whole level's. A pass's Elo is its share
+    // of the player's: its points after the decay, out of all of them, so the passes in a section add up to the section
+    const open = state.eloBar, isOpen = (l, cat) => !!open && open.l === l && open.cat === cat;
+    const btn = (l, cat, cls, text, attrs = "") => `<button type="button" class="${cls}" data-elobar="${l}:${cat}" aria-expanded="${isOpen(l, cat)}"${attrs}>${text}</button>`;
+    const inBar = open ? runs.filter(x => x.r.Level === open.l && (open.cat === "all" || x.cat === +open.cat)) : [];
+    const eloOf = w => w / tot * p.Elo, fmtElo = v => v < 0.05 ? "&lt;0.1" : v.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const list = !inBar.length ? "" : `
+        <div class="lvc-list">
+          <div class="lvc-list-h"><b>Level ${open.l}${open.cat === "all" ? "" : ` ${CATS[open.cat].toLowerCase()}`}</b><span>${inBar.length} run${inBar.length === 1 ? "" : "s"} &middot; ${fmtElo(eloOf(inBar.reduce((s, x) => s + x.w, 0)))} Elo</span><button type="button" class="chipbtn" data-elobar="${open.l}:${open.cat}">Close</button></div>
+          <div class="scroll"><table class="t-elobar">
+            <thead><tr><th>Track</th><th class="num">Faults</th><th class="num hide-sm">Time</th><th class="num hide-sm">Points</th><th class="num">Elo</th></tr></thead>
+            <tbody>${inBar.map(({ r, w }) => `<tr><td>${tLink(r.t)}</td><td class="num">${faults(r.Faults)}</td><td class="num hide-sm">${fmtTime(r.Time)}</td><td class="num hide-sm">${fmtInt(r.Points)}</td><td class="num pts">${fmtElo(eloOf(w))}</td></tr>`).join("")}</tbody>
+          </table></div>
+        </div>`;
     return `
       <div class="card chart">
         <div class="chart-head"><h3>Elo by level</h3><div class="legend">${CATS.map((c, i) => `<span><i class="sw c${i}"></i>${c}</span>`).join("")}</div></div>
         <div class="lvc">${rows.map(({ l, c, share }) => `
           <div class="lvc-row">
-            <span class="lvc-l">Level ${l}</span>
+            ${btn(l, "all", "lvc-l", `Level ${l}`)}
             <span class="lvc-track"><span class="lvc-bar" style="width:${(share / max * 100).toFixed(1)}%">${c.map(([w, k], i) => w > 0
-              ? `<i class="c${i}" style="flex:${w}" tabindex="0" data-tip="Level ${l} ${CATS[i].toLowerCase()}: ${pct(w / tot)} of Elo from ${k} run${k === 1 ? "" : "s"}" aria-label="Level ${l} ${CATS[i].toLowerCase()}: ${pct(w / tot)} of Elo"></i>` : "").join("")}</span></span>
-            <b class="lvc-v">${Math.round(share * 100)}%</b>
+              ? btn(l, String(i), `c${i}`, "", ` style="flex:${w}" data-tip="Level ${l} ${CATS[i].toLowerCase()}: ${pct(w / tot)} of Elo from ${k} run${k === 1 ? "" : "s"}" aria-label="Level ${l} ${CATS[i].toLowerCase()}: ${pct(w / tot)} of Elo"`) : "").join("")}</span></span>
+            ${btn(l, "all", "lvc-v", `${Math.round(share * 100)}%`)}
           </div>`).join("")}
-        </div>
+        </div>${list}
       </div>`;
   }
 
@@ -1700,10 +1838,11 @@ var NinjaScore = (() => {
   //    more), shrunk towards nothing when they have few runs there. Never below 1f: a 0f is never assumed.
   //  - Elo. Only this player is rescored, with the track medians as they are now, so it's a close estimate; the calculator (the Calculator
   //    link) gives the exact number for any one run.
-  //  - Order: the Elo gain, weighted by "peers", the players near the same effective level: a track few of them have passed drops down.
+  //  - Order: the Elo gain, weighted by how close the track's rating is to the rider's effective level (RIDE.near), so the hardest
+  //    tracks in reach don't fill the top, and by "peers", the players near the same effective level: a track few of them have passed drops down.
   //    The page shows the track medians, not the likely faults (the Calculator link opens the likely run in the calculator).
   const ARROW = `<svg class="arr" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h11M8 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  const RIDE = { binWidth: 0.25, binFrom: -5, binTo: 2, leanShrink: 3, leanWidth: 0.6, step: 0.6,
+  const RIDE = { binWidth: 0.25, binFrom: -5, binTo: 2, leanShrink: 3, leanWidth: 0.6, step: 0.6, near: 0.3,
     peersWithin: 0.25, peersMin: 25, shown: 8 };
   const summarise = NinjaScore.playerScorer(S);
   let rideModel = null;
@@ -1788,7 +1927,8 @@ var NinjaScore = (() => {
       // Under 1 Elo is only listed for tracks near the rider's level (their level and the one below, like every 8 and 9 for a 9.5)
       if (gain < 0.5 && t.Rating < Math.floor(L) - 1) return;
       const weight = 0.4 + 0.6 * Math.min(1, share / 0.5);   // Towards tracks more peers have passed
-      all.push({ t, f, tm, pts, after, share, gain, weight, sortKey: gain * weight, place: placeOf(after) });
+      const near = Math.exp(-(((t.Rating - L) / RIDE.near) ** 2));   // Towards tracks rated close to the player's effective level
+      all.push({ t, f, tm, pts, after, share, gain, weight, sortKey: gain * weight * near, place: placeOf(after) });
     });
     all.sort((a, b) => b.sortKey - a.sortKey || a.t.Rating - b.t.Rating);
 
@@ -1802,7 +1942,7 @@ var NinjaScore = (() => {
   }
 
   function rideCard(p) {
-    const R = rideNext(p), list = R.list, shown = state.rideAll ? list : list.slice(0, RIDE.shown);
+    const R = rideNext(p), list = sortRows("ride", R.list), shown = state.rideAll ? list : list.slice(0, RIDE.shown);
     const elo = x => x.after.Elo - p.Elo;
     const eloText = x => elo(x) > 0 ? `+${fmtInt(elo(x))}` : `<span class="ride-none" title="Under 1 Elo">&lt;1</span>`;
     const placeText = x => x.place && p.Place && x.place < p.Place ? `<small title="Your new place on the Elo board">&uarr; ${ord(x.place)}</small>` : "";
@@ -1822,7 +1962,7 @@ var NinjaScore = (() => {
         <div class="chart-head"><h3>Suggested tracks</h3>${toRank || gem ? `<div class="ride-goals">${toRank}${gem}</div>` : ""}</div>
         <h4 class="ride-sub">Next steps <span class="lv-of">${list.length}</span></h4>
         ${list.length ? `<div class="scroll"><table class="t-ride">
-          <thead><tr><th>Track</th><th class="num" title="The track's median faults">Median</th><th class="num">Elo</th><th class="num hide-sm">Points</th><th class="num"><span class="sr">Calculator</span></th></tr></thead>
+          <thead><tr><th>Track</th>${sortTh("ride", "num", [["median", "Median"]], "The track's median faults")}${sortTh("ride", "num", [["elo", "Elo"]])}${sortTh("ride", "num hide-sm", [["points", "Points"]])}<th class="num"><span class="sr">Calculator</span></th></tr></thead>
           <tbody>${body}</tbody>
         </table></div>
         ${list.length > RIDE.shown ? `<div class="more"><button class="btn" id="ride-all">${state.rideAll ? "Show fewer" : `Show all ${list.length}`}</button></div>` : ""}`
@@ -1835,32 +1975,24 @@ var NinjaScore = (() => {
   document.querySelector('.seg a[data-view="ach"]').hidden = !ACH_ON;
 
   // ACHIEVEMENTS: set goals to unlock, like a game's achievement list, grouped by category. No points. Some are
-  // one goal, others climb in three or five tiers, and every tier is its own unlock with its own rarity. Everything is worked out on the page from the runs, so a new export updates it with no extra data
+  // one goal, others climb in tiers, and every tier is its own unlock. Each achievement has a set rarity (q). Everything is worked out on the page from the runs, so a new export updates it with no extra data
   const ICONS = {   // Small line icons, drawn in the achievement's colour
-    runs: '<path d="M4 7h16M4 12h16M4 17h10"/>',
     points: '<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>',
     zero: '<circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
-    par: '<path d="M4 6l6 6 4-4 6 6M20 10v4h-4"/>',
     crown: '<path d="M4 17h16l-1.5-9-4.5 4-2-6-2 6-4.5-4z"/><path d="M5 20h14"/>',
     podium: '<path d="M3 20h18M5 20v-6h4v6M10 20V9h4v11M15 20v-8h4v8"/>',
-    summit: '<path d="M3 19l6-10 4 6 2-3 6 7z"/><path d="M9 9l1.5 2.5"/>',
     elo: '<path d="M6 14l6-6 6 6M6 19l6-6 6 6"/>',
     flag: '<path d="M6 21V4M6 4h11l-2 4 2 4H6"/>',
     star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
-    spark: '<path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>',
   };
   const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
   const countRuns = (p, f) => p.runs.reduce((n, r) => n + (f(r) ? 1 : 0), 0);
-  // Each achievement: what it measures (val) and what each tier takes (at: one value, three or five). desc words a tier's goal, num shows
+  // Each achievement: what it measures (val) and what each tier takes (at: one value, or several for tiers). desc words a tier's goal, num shows
   // a number in place of an icon, and show formats the progress figures
-  const ROMAN = ["I", "II", "III", "IV", "V"];
   const levelsAsc = [...levelsDesc].reverse();
   const zeros = f => p => countRuns(p, r => r.Faults === 0 && f(r)), any = () => true;
-  const firsts = f => p => countRuns(p, r => r.trackPos === 1 && f(r));
   const atLevel = l => r => r.Level === l;
-  const bestRating = p => p.runs.reduce((m, r) => Math.max(m, r.t.Rating), 0);
   const plural = (n, w) => `${fmtInt(n)} ${w}${n === 1 ? "" : "s"}`;
-  const shares = (total, fs) => fs.reduce((out, f) => [...out, Math.min(total, Math.max(Math.ceil(f * total), (out.at(-1) || 0) + 1))], []);   // Shares of a level's tracks, each at least one more than the last
   const eloStart = new Map(S.ranks.map(([r, start]) => [r, NinjaScore.roundEven(NinjaScore.interp(start, S.elo_curve))]));
   const RANK_NAMES = S.ranks.map(r => r[0]);
   const rankIx = p => p.Ranked ? RANK_NAMES.indexOf(p.Rank.replace(/ (I|II|III)$/, "")) : -1;
@@ -1868,40 +2000,27 @@ var NinjaScore = (() => {
   const gatedElo = p => { if (!p.Ranked) return 0; const next = RANK_NAMES[rankIx(p) + 1]; return next ? Math.min(p.Elo, eloStart.get(next) - 1) : p.Elo; };
   const gemStart = new Map();   // Each gem's first gate
   S.points_ranks.forEach(([d, at]) => { const g = d.replace(/ (I|II|III)$/, ""); if (!gemStart.has(g)) gemStart.set(g, at); });
-  const GEM_NAMES = [...gemStart.keys()];
   const short = v => v >= 1e6 ? `${+(v / 1e6).toFixed(2)}M` : v >= 1e4 ? `${Math.floor(v / 1e3)}k` : fmtInt(Math.floor(v));
-  // A run of ranks or gems as one achievement, a tier for each
-  const ladder = (names, icon, start, val) => ({ name: names.length > 1 ? `${names[0]}–${names.at(-1)}` : names[0], icon, val, names,
-    at: names.map(n => start.get(n)), desc: (_, k) => `Reach ${names[k]}` });
+  // Four ranks or gems to reach, Uncommon to Legendary
+  const ladders = (names, icon, start, val, show) => names.map((n, k) => ({ name: n, q: ["Uncommon", "Rare", "Epic", "Legendary"][k], icon, val, show, at: [start.get(n)], desc: () => `Reach ${n}` }));
+  const levelRarity = l => l <= 2 ? "Common" : l <= 4 ? "Uncommon" : l === 5 ? "Rare" : l === 6 ? "Epic" : "Legendary";
   const ACH_GROUPS = [
     { cat: "Getting Started", list: [
-      { name: "First pass", icon: "flag", desc: () => "Log your first pass", val: p => p.Runs, at: [1] },
-      { name: "Ranked", icon: "star", desc: n => `Log ${n} runs`, val: p => p.Runs, at: [S.min_runs] },
-      { name: "First 0f", icon: "zero", desc: () => "0f any track", val: zeros(any), at: [1] },
-      { name: "First top 3", icon: "podium", desc: () => "Place top 3 on any track", val: p => countRuns(p, r => r.trackPos <= 3), at: [1] } ] },
+      { name: "First pass", q: "Common", icon: "flag", desc: () => "Log your first pass", val: p => p.Runs, at: [1] },
+      { name: "Ranked", q: "Common", icon: "star", desc: n => `Log ${n} runs`, val: p => p.Runs, at: [S.min_runs] },
+      { name: "Zero Faulter", q: "Uncommon", icon: "zero", desc: () => "0f any track", val: zeros(any), at: [1] },
+      { name: "First Place", q: "Rare", icon: "crown", desc: () => "Hold 1st on any track", val: p => countRuns(p, r => r.trackPos === 1), at: [1] } ] },
     { cat: "Ninja Levels", list: [
-      ...levelsAsc.map(l => ({ name: `Level ${l}`, num: l, desc: () => `Pass a level ${l}`, val: p => countRuns(p, atLevel(l)), at: [1] })),
-      { name: "Every level", icon: "spark", desc: () => "Pass a track at every level", val: p => new Set(p.runs.map(r => r.Level)).size, at: [levelsAsc.length] } ] },
-    { cat: "Progress", list: [
-      { name: "Runs", icon: "runs", desc: n => `Log ${fmtInt(n)} runs`, val: p => p.Runs, at: [25, 100, 250, 500, 1000] },
-      { name: "Hardest pass", icon: "summit", desc: x => `Pass a track rated ${x.toFixed(2)}+`, val: bestRating, at: [5, 7, 8, 9, 10], show: v => v ? v.toFixed(2) : "0" },
-      { name: "Under the median", icon: "par", desc: n => `Beat median faults ${fmtInt(n)} times`, val: p => countRuns(p, r => r.Faults < r.t.median), at: [5, 25, 100, 250, 500] } ] },
-    { cat: "Level Completion", list: levelsAsc.map(l => {   // Three tiers for the smallest levels, five for the rest
-      const n = levelTotals[l];
-      return { name: `Level ${l} tracks`, num: l, val: p => countRuns(p, atLevel(l)), at: shares(n, n < 80 && l < 8 || n < 20 ? [.25, .5, 1] : [.1, .25, .5, .75, 1]),
-        desc: x => x === n ? `Pass all ${n} level ${l}s` : `Pass ${x} of ${n} level ${l}s` };
-    }) },
-    { cat: "0 Faults", list: [
-      { name: "0f runs", icon: "zero", desc: n => `0f ${n} tracks`, val: zeros(any), at: [5, 10, 25, 50, 100] },
-      ...levelsAsc.map(l => ({ name: `Level ${l} 0f`, num: l, desc: n => n === 1 ? `0f a level ${l}` : `0f ${n} level ${l} tracks`, val: zeros(atLevel(l)),
-        at: l <= 3 ? [1, 5, 15] : l <= 5 ? [1, 5, 10] : l <= 7 ? [1, 3, 5] : [1] })) ] },
-    { cat: "Records", list: [
-      { name: "Track records", icon: "crown", desc: n => `Hold 1st on ${plural(n, "track")}`, val: firsts(any), at: [1, 5, 25, 50, 100] },
-      { name: "Top 3 finishes", icon: "podium", desc: n => `Place top 3 on ${n} tracks`, val: p => countRuns(p, r => r.trackPos <= 3), at: [5, 25, 50, 100, 250] },
-      ...[[7, [1, 5, 15]], [8, [1, 3, 10]], [9, [1, 2, 3]]].map(([l, at]) => (
-        { name: `Level ${l} records`, num: l, desc: n => `Hold 1st on ${plural(n, `level ${l}`)}`, val: firsts(atLevel(l)), at })) ] },
-    { cat: "Elo Ranks", list: [RANK_NAMES.slice(1, 4), RANK_NAMES.slice(4, 9), RANK_NAMES.slice(9)].map(n => ladder(n, "elo", eloStart, gatedElo)) },
-    { cat: "Points Ranks", list: [GEM_NAMES.slice(1, 4), GEM_NAMES.slice(4, 9), GEM_NAMES.slice(9)].map(n => ({ ...ladder(n, "points", gemStart, p => p.TotalPoints), show: short })) },
+      ...levelsAsc.map(l => ({ name: `Level ${l}`, q: l === 7 ? "Epic" : levelRarity(l), num: l, desc: () => `Pass a level ${l}`, val: p => countRuns(p, atLevel(l)), at: [1] })) ] },
+    { cat: "Level Completion", list: levelsAsc.map(l => ({   // Set counts, some above how many tracks there are so far: more are coming
+      name: `Level ${l} tracks`, q: levelRarity(l), num: l, val: p => countRuns(p, atLevel(l)),
+      desc: x => `Pass ${x} level ${l}s`, at: l <= 5 ? [5, 25, 50, 100, 200] : { 6: [5, 10, 25, 50, 100], 7: [5, 10, 25, 50, 100], 8: [5, 10, 20, 35, 45], 9: [2, 4, 6] }[l] })) },
+    { cat: "0f Runs", list: levelsAsc.filter(l => l >= 4 && l <= 8).map(l => ({ name: `Level ${l} 0f`, num: l, val: zeros(atLevel(l)), desc: n => n === 1 ? `0f a level ${l}` : `0f ${n} level ${l}s`,
+      q: levelRarity(l), at: { 4: [1, 10, 25, 50, 100], 5: [1, 5, 10, 25, 50], 6: [1, 5, 10, 15], 7: [1, 3, 6, 10], 8: [1, 2, 3] }[l] })) },
+    { cat: "Legendary 0f", list: trackList.filter(t => t.Legend).sort((a, b) => a.Legend - b.Legend).map(t => (
+      { name: t.Track, q: "Legendary", icon: "zero", desc: () => `0f for ${fmtInt(t.Legend)} points`, val: zeros(r => r.t === t), at: [1] })) },
+    { cat: "Elo Ranks", list: ladders(["Silver", "Diamond", "Grand Champ", "Mythic"], "elo", eloStart, gatedElo) },
+    { cat: "Points Ranks", list: ladders(["Topaz", "Sapphire", "Ruby", "Pearl"], "points", gemStart, p => p.TotalPoints, short) },
   ];
   const ACH = ACH_GROUPS.flatMap(g => g.list.map(a => ({ ...a, cat: g.cat })));
   const ACH_TOTAL = ACH.reduce((s, a) => s + a.at.length, 0);   // Every tier counts as its own unlock
@@ -1918,29 +2037,24 @@ var NinjaScore = (() => {
   }
   const achShare = (i, k) => achAll().held[i][k] / Math.max(1, achAll().of) * 100;
   const sharePct = (i, k) => { const pct = achShare(i, k); return !pct ? "0%" : `${pct < 0.1 ? "&lt;0.1" : pct < 10 ? pct.toFixed(1) : Math.round(pct)}%`; };
-  // Rarity, by the share of players who have that tier (from, in %)
-  const RARITY = [["Common", 20], ["Uncommon", 5], ["Rare", 1], ["Epic", 0.25], ["Legendary", 0]];
-  const rarityIx = (i, k) => RARITY.findIndex(([, from]) => achShare(i, k) >= from);
-  const rarityClass = (i, k) => `q-${RARITY[rarityIx(i, k)][0].toLowerCase()}`;
+  const RARITIES = ["Common", "Uncommon", "Rare", "Epic", "Legendary"];   // Each achievement's own, q
+  const rarityClass = i => `q-${ACH[i].q.toLowerCase()}`;
   const PADLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
 
-  // One achievement: a bar for each tier, filled for the tiers a player has and part filled for the one they're on. It's coloured by the
-  // rarity of their highest tier, and a legendary one gets a spinning glow and sparkles. With no player, the bars show
-  // each tier's rarity with what it takes underneath, and a single goal's bar is the share of players who have it
+  // One achievement: one bar for the tier a player is on. It's coloured by its rarity, and a completed legendary one gets a
+  // spinning border. With no player, the bar is the share of players who have it (its first tier), with what each tier takes underneath
   function achCard(p, i, j) {
     const a = ACH[i], A = achAll(), me = p && A.by.get(p), n = a.at.length, v = me ? me.vals[i] : 0, t = p ? (me ? me.tiers[i] : 0) : n;
     const show = a.show || (x => fmtInt(Math.floor(x))), done = t === n, k = Math.min(t, n - 1);   // k: the tier they're on
-    const top = Math.max(t - 1, 0), legend = p && t && RARITY[rarityIx(i, top)][0] === "Legendary";
-    const seg = a.at.map((x, s) => {
-      const from = s ? a.at[s - 1] : 0, f = !p ? (n > 1 ? 1 : achShare(i, s) / 100) : s < t ? 1 : s > t ? 0 : Math.max(0, Math.min(1, (v - from) / (x - from)));
-      const tip = `<b>${RARITY[rarityIx(i, s)][0]}</b><br>${a.desc(x, s)}<br>${plural(A.held[i][s], "player")} (${sharePct(i, s)})`;
-      return `<span class="ach-bar ${rarityClass(i, s)}${p && s === t && f >= .85 ? " near" : ""}" data-tip="${esc(tip)}" style="--s:${s}"><i style="width:${(f * 100).toFixed(1)}%"></i></span>`;
-    }).join("");
+    const legend = p && done && a.q === "Legendary";
+    const f = !p ? achShare(i, 0) / 100 : done ? 1 : Math.max(0, Math.min(1, v / a.at[k]));
+    const tip = a.at.map((x, s) => `${n > 1 ? `<b>Tier ${s + 1}</b> ` : ""}${a.desc(x, s)}: ${plural(A.held[i][s], "player")} (${sharePct(i, s)})`).join("<br>");
+    const bar = `<div class="ach-bar${p && !done && f >= .85 ? " near" : ""}" data-tip="${esc(tip)}"><i style="width:${(f * 100).toFixed(1)}%"></i></div>`;
     const foot = !p && n > 1 ? `<div class="ach-steps" style="--n:${n}">${a.at.map((x, s) => `<span><b>${show(x)}</b>${sharePct(i, s)}</span>`).join("")}</div>`
-      : `<div class="ach-next${p && done ? " ach-done" : ""}"><span>${!p ? plural(A.held[i][0], "player") : done ? "Unlocked" : `${show(v)} / ${show(a.at[k])}`}</span><span title="Share of players who have it">${sharePct(i, k)}</span></div>`;
-    return `<div class="ach ${rarityClass(i, top)}${t ? "" : " locked"}${p ? "" : " ach-any"}${legend ? " ach-legend" : ""}" style="--i:${j}">${legend ? '<i class="ach-sp"></i>'.repeat(4) : ""}
-      <div class="ach-top"><span class="ach-ic">${!t ? PADLOCK : a.num ? `<b>${a.num}</b>` : icon(a.icon)}</span><div class="ach-name"><b>${esc(a.name)}${p && n > 1 && !a.names ? ` ${ROMAN[top]}` : ""}</b><small>${esc(a.desc(a.at[p ? k : n - 1], p ? k : n - 1))}</small></div>${p || n === 1 ? `<span class="ach-q">${RARITY[rarityIx(i, top)][0]}</span>` : ""}</div>
-      <div class="ach-foot"><div class="ach-bars" style="--n:${n}">${seg}</div>${foot}</div>
+      : `<div class="ach-next"><span>${!p ? plural(A.held[i][0], "player") : done ? "Unlocked" : `${show(v)} / ${show(a.at[k])}`}</span><span title="Share of players who have it">${sharePct(i, k)}</span></div>`;
+    return `<div class="ach ${rarityClass(i)}${t ? "" : " locked"}${p && done ? " done" : ""}${legend ? " ach-legend" : ""}" style="--i:${j}">
+      <div class="ach-top"><span class="ach-ic">${!t ? PADLOCK : a.num ? `<b>${a.num}</b>` : icon(a.icon)}</span><div class="ach-name"><b>${esc(a.name)}</b><small>${esc(a.desc(a.at[p ? k : n - 1], p ? k : n - 1))}</small></div>${n > 1 ? `<span class="ach-q">${p ? `Tier ${t}/${n}` : `${n} tiers`}</span>` : ""}</div>
+      <div class="ach-foot">${bar}${foot}</div>
     </div>`;
   }
   const achSections = p => {
@@ -1956,23 +2070,23 @@ var NinjaScore = (() => {
     const A = achAll(), me = A.by.get(p);
     if (!me) return achSections(p);
     const done = ACH.filter((a, i) => me.tiers[i] === a.at.length).length;
-    const got = RARITY.map(() => 0), all = RARITY.map(() => 0);
+    const got = RARITIES.map(() => 0), all = RARITIES.map(() => 0);
     let rare = null;
     ACH.forEach((a, i) => a.at.forEach((_, k) => {
-      const q = rarityIx(i, k);
+      const q = RARITIES.indexOf(a.q);
       all[q]++;
       if (me.tiers[i] <= k) return;
       got[q]++;
       if (!rare || A.held[i][k] < A.held[rare.i][rare.k]) rare = { i, k };
     }));
-    const rareName = rare && (ACH[rare.i].names ? ACH[rare.i].names[rare.k] : `${esc(ACH[rare.i].name)}${ACH[rare.i].at.length > 1 ? ` ${ROMAN[rare.k]}` : ""}`);
+    const rareName = rare && `${esc(ACH[rare.i].name)}${ACH[rare.i].at.length > 1 ? ` tier ${rare.k + 1}` : ""}`;
     return `
       <div class="facts ach-facts">
         <div class="fact"><small>Unlocked</small><b>${me.unlocked} <span class="ach-of">/ ${ACH_TOTAL}</span></b></div>
         <div class="fact"><small>Completed</small><b>${done} <span class="ach-of">/ ${ACH.length}</span></b></div>
         <div class="fact"><small>Rarest</small><b class="txt">${rare ? `${rareName} <span class="ach-of">${sharePct(rare.i, rare.k)}</span>` : "&ndash;"}</b></div>
       </div>
-      <div class="ach-rar">${RARITY.map(([r], q) => `<span class="ach-q q-${r.toLowerCase()}">${r} <b>${got[q]}/${all[q]}</b></span>`).join("")}</div>
+      <div class="ach-rar">${RARITIES.map((r, q) => `<span class="ach-q q-${r.toLowerCase()}">${r} <b>${got[q]}/${all[q]}</b></span>`).join("")}</div>
       ${achSections(p)}`;
   }
 
@@ -1987,7 +2101,8 @@ var NinjaScore = (() => {
   // A player page shows one of these under its header, All runs when it opens
   const PTABS = [["runs", "All runs"], ["ride", "Suggested tracks"], ["progress", "Level progress"], ...(ACH_ON ? [["ach", "Achievements"]] : [])];
   function viewPlayer(p) {
-    const list = p.runs.filter(r => (!state.zeroOnly || r.Faults === 0) && match(r.Track));
+    const list = sortRows("player", p.runs.filter(r => (!state.zeroOnly || r.Faults === 0) && match(r.Track)));
+    const th = (cls, ...cols) => sortTh("player", cls, cols);
     const records = p.runs.filter(r => r.trackPos === 1).length;
     const flawless = p.runs.filter(r => r.Faults === 0).length;
     const hardest = p.runs.reduce((h, r) => !h || r.t.Rating > h.Rating ? r.t : h, null);
@@ -2024,7 +2139,7 @@ var NinjaScore = (() => {
         <a class="chipbtn" href="#calc:${p.slug}">Score a run</a>
       </div>
       ${state.ptab === "ride" ? rideCard(p) : state.ptab === "progress" ? levelProgress(p) : state.ptab === "ach" ? `<div class="ach-in">${achPlayer(p)}</div>` : `<div class="card"><div class="scroll"><table class="t-player">
-        <thead><tr><th>Track</th><th class="num">Faults</th><th class="num hide-sm">Time</th><th class="num">Place</th><th class="num">Points</th></tr></thead>
+        <thead><tr>${th("", ["track", "Track"], ["level", "Level"])}${th("num", ["faults", "Faults"])}${th("num hide-sm", ["time", "Time"])}${th("num", ["place", "Place"])}${th("num", ["points", "Points"])}</tr></thead>
         <tbody>${body || `<tr><td colspan="5" class="empty">${state.q ? `No ${state.zeroOnly ? "0f " : ""}runs match &ldquo;${esc(state.q)}&rdquo;.` : "No 0f runs yet."}</td></tr>`}</tbody>
       </table></div></div>`}`;
   }
@@ -2085,13 +2200,13 @@ var NinjaScore = (() => {
     // One table: every track either of them has passed, hardest first. A dash where one of them hasn't passed it
     const byRating = (x, y) => y.Rating - x.Rating || x.Track.localeCompare(y.Track);
     const rowsAll = [...shared, ...onlyA.map(r => ({ t: r.t, x: r, y: null })), ...onlyB.map(r => ({ t: r.t, x: null, y: r }))];
-    const all = rowsAll.filter(s => match(s.t.Track)).sort((s, u) => byRating(s.t, u.t));
+    const all = sortRows("vs", rowsAll.filter(s => match(s.t.Track)).sort((s, u) => byRating(s.t, u.t)));
     const list = all.slice(0, state.shown);
     const side = (r, w) => r ? `<td class="num${w ? " win" : ""}">${faults(r.Faults)}</td><td class="num hide-sm${w ? " win" : ""}">${fmtTime(r.Time)}</td>`
       : `<td class="num dash">&ndash;</td><td class="num hide-sm dash">&ndash;</td>`;
     const body = list.map(s => { const d = s.x && s.y ? ahead(s.x, s.y) : 0; return `<tr><td>${tLink(s.t)}</td><td class="num hide-sm">${s.t.Rating.toFixed(2)}</td>${side(s.x, d < 0)}${side(s.y, d > 0)}</tr>`; }).join("");
     const table = `<div class="card"><div class="scroll"><table class="t-vs">
-        <thead><tr><th>Track</th><th class="num hide-sm">Rating</th><th class="num vs-who" title="${esc(a.Player)}'s faults">${esc(a.Player)}</th><th class="num hide-sm">Time</th><th class="num vs-who" title="${esc(b.Player)}'s faults">${esc(b.Player)}</th><th class="num hide-sm">Time</th></tr></thead>
+        <thead><tr><th>Track</th>${sortTh("vs", "num hide-sm", [["rating", "Rating"]])}${sortTh("vs", "num vs-who", [["fa", esc(a.Player)]], `${esc(a.Player)}'s faults`)}${sortTh("vs", "num hide-sm", [["ta", "Time"]])}${sortTh("vs", "num vs-who", [["fb", esc(b.Player)]], `${esc(b.Player)}'s faults`)}${sortTh("vs", "num hide-sm", [["tb", "Time"]])}</tr></thead>
         <tbody>${body || `<tr><td colspan="6" class="empty">${state.q ? `No tracks match &ldquo;${esc(state.q)}&rdquo;.` : "Neither has passed a track yet."}</td></tr>`}</tbody>
       </table></div>${moreRow(all.length - list.length)}</div>`;
     return `${head}${picks}
@@ -2276,8 +2391,8 @@ var NinjaScore = (() => {
     combo.style.left = r.left + "px"; combo.style.top = r.bottom + 4 + "px"; combo.style.width = r.width + "px";
     combo.style.maxHeight = Math.max(160, innerHeight * 2 / 3 - r.bottom) + "px";
   };
-  const comboOpen = input => {
-    const q = input.value.trim().toLowerCase();
+  const comboOpen = (input, showAll = false) => {   // showAll: a box that already holds a pick lists everything, so it can be changed
+    const q = showAll ? "" : input.value.trim().toLowerCase();
     const all = comboOpts[input.dataset.combo]();
     const hits = q ? all.filter(o => o.v.toLowerCase().includes(q)).sort((a, b) => b.v.toLowerCase().startsWith(q) - a.v.toLowerCase().startsWith(q)) : all;
     if (hits.length === 1 && hits[0].v.toLowerCase() === q) { comboClose(); return; }   // Already picked
@@ -2296,7 +2411,15 @@ var NinjaScore = (() => {
     const i = opts.findIndex(a => a.classList.contains("on")), j = Math.min(Math.max(i + step, 0), opts.length - 1);
     opts.forEach(a => a.classList.remove("on")); opts[j].classList.add("on"); opts[j].scrollIntoView({ block: "nearest" });
   };
-  document.addEventListener("focusin", e => { if (e.target.dataset?.combo) comboOpen(e.target); else if (!combo.contains(e.target)) comboClose(); });
+  const comboPicked = input => { const v = input.value.trim().toLowerCase(); return !!v && comboOpts[input.dataset.combo]().some(o => o.v.toLowerCase() === v); };
+  // Opening a box: one that already holds a pick lists everything with its text selected, so typing replaces it
+  const comboShow = el => { const picked = comboPicked(el); comboOpen(el, picked); if (picked) setTimeout(() => document.activeElement === el && el.select()); };
+  document.addEventListener("click", e => { const el = e.target; if (el.dataset?.combo && combo.hidden) comboShow(el); });   // Clicked again while already in it
+  document.addEventListener("focusin", e => {
+    const el = e.target;
+    if (el.dataset?.combo) comboShow(el);
+    else if (!combo.contains(e.target)) comboClose();
+  });
   document.addEventListener("input", e => { if (e.target.dataset?.combo && e.isTrusted) comboOpen(e.target); });
   document.addEventListener("keydown", e => {
     if (!comboFor || e.target !== comboFor || combo.hidden) return;
@@ -2314,16 +2437,15 @@ var NinjaScore = (() => {
 
   window.addEventListener("hashchange", () => {
     comboClose();
-    const go = () => { state.q = ""; $("#q").value = ""; state.shown = PAGE; state.missing = null; state.ptab = "runs"; state.rideAll = false; tip.hidden = true; render(); searchPop(); };
+    const go = () => { state.q = ""; $("#q").value = ""; state.shown = PAGE; state.missing = null; state.ptab = "runs"; ["track", "player", "ride", "vs"].forEach(k => delete state.sorts[k]); state.eloBar = null; state.rideAll = false; tip.hidden = true; render(); searchPop(); };
     document.startViewTransition && !calm.matches ? document.startViewTransition(go) : go();
   });
   // Typing in the calculator only redraws the result box, not the whole page, so your typing isn't interrupted
   $("#app").addEventListener("input", e => {
-    const id = e.target.id, c = state.calc;
-    if (id === "calc-track") { c.trackText = e.target.value; c.track = findTrack(e.target.value); }
-    else if (id === "calc-faults") c.faults = e.target.value;
-    else if (id === "calc-time") c.time = e.target.value;
-    else if (id === "calc-player") { c.playerText = e.target.value; c.player = findPlayer(e.target.value); }
+    const c = state.calc, key = e.target.dataset.calc, x = key && c.runs[+e.target.dataset.i];
+    if (x && key === "track") { x.trackText = e.target.value; x.track = findTrack(e.target.value); }
+    else if (x) x[key] = e.target.value;
+    else if (e.target.id === "calc-player") { c.playerText = e.target.value; c.player = findPlayer(e.target.value); }
     else return;
     $("#calc-out").innerHTML = calcResult();
   });
@@ -2341,16 +2463,18 @@ var NinjaScore = (() => {
     const b = e.target.closest("button");
     if (!b) return;
     if (b.dataset.calcMedian || b.dataset.calcZero != null) {
-      const c = state.calc, t = c.track;
-      if (b.dataset.calcZero != null) c.faults = "0";
-      else if (t && b.dataset.calcMedian === "faults") c.faults = String(+NinjaScore.runScorer(D, S, prep)(t.ti, 1, 1).medianFaults.toFixed(1));
-      else if (t) c.time = fmtTime(Math.round(prep[t.ti].medianTime));
-      $("#calc-faults").value = c.faults;
-      $("#calc-time").value = c.time;
+      const i = +b.dataset.i, x = state.calc.runs[i], t = x.track;
+      if (b.dataset.calcZero != null) x.faults = "0";
+      else if (t && b.dataset.calcMedian === "faults") x.faults = String(+calcMedians(t, state.calc.player).faults.toFixed(1));
+      else if (t) { const m = Math.round(calcMedians(t, state.calc.player).time); x.time = m ? fmtTime(m) : ""; }
+      $(`[data-calc="faults"][data-i="${i}"]`).value = x.faults;
+      $(`[data-calc="time"][data-i="${i}"]`).value = x.time;
       $("#calc-out").innerHTML = calcResult();
       return;
     }
-    if (b.dataset.ptab) { state.ptab = b.dataset.ptab; state.missing = null; state.rideAll = false; render(); $(`[data-ptab="${b.dataset.ptab}"]`)?.focus(); return; }
+    if (b.id === "calc-add") { const R = state.calc.runs; R.push(newCalcRun()); render(); $(`[data-calc="track"][data-i="${R.length - 1}"]`)?.focus(); return; }
+    if (b.dataset.calcDel != null) { state.calc.runs.splice(+b.dataset.calcDel, 1); render(); $("#calc-add")?.focus(); return; }
+    if (b.dataset.ptab) { state.ptab = b.dataset.ptab; state.missing = null; state.rideAll = false; delete state.sorts.ride; render(); $(`[data-ptab="${b.dataset.ptab}"]`)?.focus(); return; }
     if (b.dataset.gsort) {
       const [key, dir] = b.dataset.gsort.split(":"); state.gridSort = { key, dir: +dir };
       const y = $(".g-wrap")?.scrollTop || 0; render(); const w = $(".g-wrap"); if (w) w.scrollTop = y;
@@ -2361,6 +2485,16 @@ var NinjaScore = (() => {
       state.gridOff = Math.max(0, (state.gridOff || 0) + +b.dataset.gnav); render();
       const w = $(".g-wrap"); if (w) w.scrollTop = y;
       ($(`[data-gnav="${b.dataset.gnav}"]:not(:disabled)`) || $("[data-gnav]:not(:disabled)"))?.focus(); return;
+    }
+    if (b.dataset.elobar) {
+      const [l, cat] = b.dataset.elobar.split(":"), o = state.eloBar;
+      state.eloBar = o && o.l === +l && o.cat === cat ? null : { l: +l, cat };
+      tip.hidden = true; render(); $(`[data-elobar="${b.dataset.elobar}"]`)?.focus({ preventScroll: true }); tip.hidden = true; return;
+    }
+    if (b.dataset.tsort) {
+      const [name, k] = b.dataset.tsort.split(":"), s = sortOf(name);
+      state.sorts[name] = { key: k, dir: s.key === k ? -s.dir : SORTS[name].cols[k].dir };
+      state.shown = PAGE; render(); $(`[data-tsort="${b.dataset.tsort}"]`)?.focus(); return;
     }
     if (b.id === "ride-all") { state.rideAll = !state.rideAll; render(); $("#ride-all")?.focus(); return; }
     if (b.dataset.rlevel) { const l = +b.dataset.rlevel, R = state.runLevels; R.has(l) ? R.delete(l) : R.add(l); state.shown = PAGE; render(); $(`[data-rlevel="${l}"]`)?.focus(); return; }
