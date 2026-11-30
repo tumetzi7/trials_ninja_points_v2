@@ -750,6 +750,7 @@ tr.r-Obsidian .meter i { background: linear-gradient(90deg, #c4a8ff, #7c3aed); }
   50% { box-shadow: 0 0 16px 2px rgb(139 92 246 / .6), 0 0 26px 4px rgb(255 140 90 / .2); }
 }
 /* Achievements */
+.seg a[hidden] { display: none; }
 .ach-pick { margin-bottom: 14px; max-width: 420px; }
 .ach-who { margin: 0 0 10px; font-family: var(--font-display); font-size: 22px; text-transform: uppercase; }
 .ach-who a { color: var(--fg); }
@@ -758,43 +759,57 @@ tr.r-Obsidian .meter i { background: linear-gradient(90deg, #c4a8ff, #7c3aed); }
 .ach-of { color: var(--muted); font-size: 13px; font-weight: 500; }
 .ach-cat { margin: 22px 0 10px; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .ach-in .ach-facts { margin-top: 2px; }
-.ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
 .ach {
-  --tc: var(--muted); display: grid; gap: 10px; align-content: start; padding: 14px; border-radius: var(--radius);
+  --tc: var(--muted); display: grid; gap: 12px; align-content: space-between; padding: 14px; border-radius: var(--radius);
   background: var(--surface); border: 1px solid var(--line);
   background-image: linear-gradient(160deg, color-mix(in srgb, var(--tc) 9%, transparent), transparent 55%);
 }
 .ach.locked { background-image: none; }
-.t-bronze { --tc: var(--r-bronze); } .t-silver { --tc: var(--r-silver); } .t-gold { --tc: var(--r-gold); } .t-plat { --tc: var(--r-plat); } .t-diamond { --tc: var(--r-diamond); }
-.t-rank { --tc: var(--rc); }
-.ach.t-diamond:not(.locked, .ach-any) { border-color: color-mix(in srgb, var(--tc) 55%, var(--line)); box-shadow: 0 0 18px -8px var(--tc); }
-.ach-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.q-common { --tc: var(--q-common); } .q-uncommon { --tc: var(--q-uncommon); } .q-rare { --tc: var(--q-rare); } .q-epic { --tc: var(--q-epic); } .q-legendary { --tc: var(--q-legendary); }
+:root { --q-common: #7c8799; --q-uncommon: #12936a; --q-rare: #2f74d0; --q-epic: #8a3fd6; --q-legendary: #c98500; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --q-common: #aeb8c8; --q-uncommon: #45d6a0; --q-rare: #6aa8ff; --q-epic: #bd82ff; --q-legendary: #ffc02e; } }
+:root[data-theme="dark"] { --q-common: #aeb8c8; --q-uncommon: #45d6a0; --q-rare: #6aa8ff; --q-epic: #bd82ff; --q-legendary: #ffc02e; }
+.ach.q-epic:not(.locked, .ach-any) { border-color: color-mix(in srgb, var(--tc) 50%, var(--line)); }
+.ach.q-legendary:not(.locked, .ach-any) { border-color: color-mix(in srgb, var(--tc) 60%, var(--line)); box-shadow: 0 0 18px -8px var(--tc); }
+.ach-top { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
 .ach-ic { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; color: var(--tc); background: color-mix(in srgb, var(--tc) 16%, var(--surface-2)); border: 1px solid color-mix(in srgb, var(--tc) 35%, var(--line)); }
 .ach.locked .ach-ic { opacity: .6; }
 .ach.locked .ach-name b { color: var(--muted); }
 .ach-ic svg { width: 21px; height: 21px; }
 .ach-ic b { font-family: var(--font-display); font-size: 19px; line-height: 1; }
-.ach-name { display: grid; gap: 1px; min-width: 0; flex: 1; }
+.ach-name { display: grid; gap: 1px; align-content: center; min-width: 0; min-height: 38px; flex: 1; }
 .ach-name b { font-size: 15px; }
 .ach-name small { color: var(--muted); font-size: 12px; line-height: 1.35; }
-.ach-bar { height: 8px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
-.ach-bar i { display: block; height: 100%; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 70%, transparent), var(--accent)); }
-.ach-next { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
-.ach-next > span:first-child { font-family: var(--font-data); color: var(--fg); }
-.ach-next .ach-done { font-family: var(--font-body); color: var(--tc); font-weight: 600; }
-.ach-next .ach-rare { font-size: 12px; color: var(--muted); font-family: var(--font-body); white-space: nowrap; }
+.ach-q {
+  flex: none; align-self: flex-start; padding: 1px 8px; border-radius: 999px; font-size: 11px; line-height: 16px; font-weight: 600;
+  color: var(--tc); background: color-mix(in srgb, var(--tc) 14%, transparent); border: 1px solid color-mix(in srgb, var(--tc) 40%, transparent);
+}
+.ach.locked .ach-q { opacity: .6; }
+.ach-rar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.ach-rar .ach-q { padding: 3px 10px; font-size: 12px; }
+.ach-rar b { margin-left: 4px; font-family: var(--font-data); color: var(--fg); }
+.ach-foot { display: grid; gap: 9px; }
+.ach-bars { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; }
+.ach-bar { height: 8px; border-radius: 4px; background: var(--surface-2); border: 1px solid color-mix(in srgb, var(--tc) 22%, var(--line)); overflow: hidden; }
+.ach-bar i { display: block; height: 100%; background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 65%, transparent), var(--tc)); }
+/* The last line sits as far from the card's bottom as the icon does from its top, so it takes no space below its letters */
+.ach-next { display: flex; justify-content: space-between; gap: 8px; font-family: var(--font-data); font-size: 12.5px; line-height: 10px; color: var(--fg); }
+.ach-steps { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; }
+.ach-steps span { display: grid; gap: 7px; font-family: var(--font-data); font-size: 11px; line-height: 9px; color: var(--fg); white-space: nowrap; }
+.ach-steps b { font-weight: 700; color: var(--fg); }
 
 /* Achievement motion: cards cascade in, bars fill, unlocked icons catch the light now and then,
-   cards lift on hover, a locked padlock wiggles, bars close to unlocking pulse, and the rarest unlocks get a spinning glow and sparkles */
+   cards lift on hover, a locked padlock wiggles, bars close to unlocking pulse, and legendary unlocks get a spinning glow and sparkles */
 .ach { position: relative; isolation: isolate; transition: transform .2s cubic-bezier(.2,.7,.2,1), box-shadow .2s, border-color .2s; }
 .ach:hover { transform: translateY(-3px); box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--tc) 80%, transparent); border-color: color-mix(in srgb, var(--tc) 45%, var(--line)); }
 .enter .ach { animation: ach-in .55s cubic-bezier(.2,.7,.2,1) calc(min(var(--i), 12) * 45ms) backwards; }
 @keyframes ach-in { from { opacity: 0; transform: translateY(14px) scale(.97); } }
 .ach-bar i { transform-origin: left; }
-.enter .ach-bar i { animation: grow 1s cubic-bezier(.2,.7,.2,1) calc(min(var(--i), 12) * 45ms + .25s) backwards; }
+.enter .ach-bar i { animation: grow 1s cubic-bezier(.2,.7,.2,1) calc(min(var(--i), 12) * 45ms + var(--s) * .12s + .25s) backwards; }
 .ach-bar.near i { animation: near-pulse 1.8s ease-in-out infinite; }
-.enter .ach-bar.near i { animation: grow 1s cubic-bezier(.2,.7,.2,1) calc(min(var(--i), 12) * 45ms + .25s) backwards, near-pulse 1.8s ease-in-out 1.3s infinite; }
-@keyframes near-pulse { 50% { filter: brightness(1.35); box-shadow: 0 0 10px var(--accent); } }
+.enter .ach-bar.near i { animation: grow 1s cubic-bezier(.2,.7,.2,1) calc(min(var(--i), 12) * 45ms + var(--s) * .12s + .25s) backwards, near-pulse 1.8s ease-in-out 1.3s infinite; }
+@keyframes near-pulse { 50% { opacity: .6; } }
 .ach-ic { position: relative; overflow: hidden; transition: transform .25s cubic-bezier(.34,1.56,.64,1); }
 .ach:not(.locked) .ach-ic::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -804,10 +819,11 @@ tr.r-Obsidian .meter i { background: linear-gradient(90deg, #c4a8ff, #7c3aed); }
 .ach:not(.locked):hover .ach-ic { transform: scale(1.12) rotate(-6deg); }
 .ach.locked:hover .ach-ic svg { animation: lock-wiggle .5s ease-in-out; }
 @keyframes lock-wiggle { 20% { transform: rotate(-12deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(3deg); } }
-.ach-bar.full i { background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 65%, transparent), var(--tc)); }
-.ach-done {
+.ach-done { font-weight: 600; }
+.ach-done span {
   background: linear-gradient(90deg, var(--tc), color-mix(in srgb, var(--tc) 30%, #fff), var(--tc)) 0 0 / 200% 100%;
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: flow 3s linear infinite;
+  padding-block: 3px; margin-block: -3px;   /* Room for the tails of letters */
 }
 .ach.ach-legend {
   border-color: transparent;
@@ -956,7 +972,7 @@ button.lv[aria-expanded="true"] .lv-hint, button.lv:hover:not(:disabled) .lv-hin
       <a href="#players" data-view="players">Players</a>
       <a href="#runs" data-view="runs">Top runs</a>
       <a href="#tracks" data-view="tracks">Tracks</a>
-      <a href="#ach" data-view="ach">Achievements</a>
+      <a href="#ach" data-view="ach" hidden>Achievements</a>
       <a href="#vs" data-view="vs">Compare</a>
       <a href="#calc" data-view="calc">Calculator</a>
     </nav>
@@ -1814,8 +1830,12 @@ var NinjaScore = (() => {
       </div>`;
   }
 
-  // ACHIEVEMENTS: set goals to unlock, like a game's achievement list, grouped by category. No points and no tiers: a player has one or
-  // not, and each shows how rare it is. Everything is worked out on the page from the runs, so a new export updates it with no extra data
+  // Achievements only show when the page is opened on this computer (the file itself or a local preview), not on the published site
+  const ACH_ON = location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  document.querySelector('.seg a[data-view="ach"]').hidden = !ACH_ON;
+
+  // ACHIEVEMENTS: set goals to unlock, like a game's achievement list, grouped by category. No points. Some are
+  // one goal, others climb in three or five tiers, and every tier is its own unlock with its own rarity. Everything is worked out on the page from the runs, so a new export updates it with no extra data
   const ICONS = {   // Small line icons, drawn in the achievement's colour
     runs: '<path d="M4 7h16M4 12h16M4 17h10"/>',
     points: '<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>',
@@ -1831,103 +1851,128 @@ var NinjaScore = (() => {
   };
   const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>`;
   const countRuns = (p, f) => p.runs.reduce((n, r) => n + (f(r) ? 1 : 0), 0);
-  // Each achievement: what it measures (val) and what it takes (at). num shows a number in place of an icon, show formats the progress
-  // figures, and rank gives it a rank's or gem's colour
+  // Each achievement: what it measures (val) and what each tier takes (at: one value, three or five). desc words a tier's goal, num shows
+  // a number in place of an icon, and show formats the progress figures
+  const ROMAN = ["I", "II", "III", "IV", "V"];
   const levelsAsc = [...levelsDesc].reverse();
   const zeros = f => p => countRuns(p, r => r.Faults === 0 && f(r)), any = () => true;
+  const firsts = f => p => countRuns(p, r => r.trackPos === 1 && f(r));
+  const atLevel = l => r => r.Level === l;
   const bestRating = p => p.runs.reduce((m, r) => Math.max(m, r.t.Rating), 0);
-  const asRating = v => v ? v.toFixed(2) : "0";
-  const counts = (at, name, desc, icon, val) => at.map(n => ({ name: name(fmtInt(n)), icon, desc: desc(fmtInt(n)), val, at: n }));
+  const plural = (n, w) => `${fmtInt(n)} ${w}${n === 1 ? "" : "s"}`;
+  const shares = (total, fs) => fs.reduce((out, f) => [...out, Math.min(total, Math.max(Math.ceil(f * total), (out.at(-1) || 0) + 1))], []);   // Shares of a level's tracks, each at least one more than the last
+  const eloStart = new Map(S.ranks.map(([r, start]) => [r, NinjaScore.roundEven(NinjaScore.interp(start, S.elo_curve))]));
   const RANK_NAMES = S.ranks.map(r => r[0]);
   const rankIx = p => p.Ranked ? RANK_NAMES.indexOf(p.Rank.replace(/ (I|II|III)$/, "")) : -1;
-  const GEMS = [];   // Each gem's first gate
-  S.points_ranks.forEach(([d, at]) => { const g = d.replace(/ (I|II|III)$/, ""); if (!GEMS.some(x => x[0] === g)) GEMS.push([g, at]); });
+  // A player's Elo, kept just under the next rank they haven't reached, so the rank gate applies
+  const gatedElo = p => { if (!p.Ranked) return 0; const next = RANK_NAMES[rankIx(p) + 1]; return next ? Math.min(p.Elo, eloStart.get(next) - 1) : p.Elo; };
+  const gemStart = new Map();   // Each gem's first gate
+  S.points_ranks.forEach(([d, at]) => { const g = d.replace(/ (I|II|III)$/, ""); if (!gemStart.has(g)) gemStart.set(g, at); });
+  const GEM_NAMES = [...gemStart.keys()];
+  const short = v => v >= 1e6 ? `${+(v / 1e6).toFixed(2)}M` : v >= 1e4 ? `${Math.floor(v / 1e3)}k` : fmtInt(Math.floor(v));
+  // A run of ranks or gems as one achievement, a tier for each
+  const ladder = (names, icon, start, val) => ({ name: names.length > 1 ? `${names[0]}–${names.at(-1)}` : names[0], icon, val, names,
+    at: names.map(n => start.get(n)), desc: (_, k) => `Reach ${names[k]}` });
   const ACH_GROUPS = [
     { cat: "Getting Started", list: [
-      { name: "First pass", icon: "flag", desc: "Log your first pass", val: p => p.Runs, at: 1 },
-      { name: "Ranked", icon: "star", desc: `Log ${S.min_runs} runs`, val: p => p.Runs, at: S.min_runs },
-      { name: "First 0f", icon: "zero", desc: "0f any track", val: zeros(any), at: 1 },
-      { name: "First top 3", icon: "podium", desc: "Place top 3 on any track", val: p => countRuns(p, r => r.trackPos <= 3), at: 1 },
-      { name: "First record", icon: "crown", desc: "Hold 1st on any track", val: p => countRuns(p, r => r.trackPos === 1), at: 1 } ] },
+      { name: "First pass", icon: "flag", desc: () => "Log your first pass", val: p => p.Runs, at: [1] },
+      { name: "Ranked", icon: "star", desc: n => `Log ${n} runs`, val: p => p.Runs, at: [S.min_runs] },
+      { name: "First 0f", icon: "zero", desc: () => "0f any track", val: zeros(any), at: [1] },
+      { name: "First top 3", icon: "podium", desc: () => "Place top 3 on any track", val: p => countRuns(p, r => r.trackPos <= 3), at: [1] } ] },
     { cat: "Ninja Levels", list: [
-      ...levelsAsc.map(l => ({ name: `Level ${l}`, num: l, desc: `Pass a level ${l}`, val: p => countRuns(p, r => r.Level === l), at: 1 })),
-      { name: "Every level", icon: "spark", desc: "Pass a track at every level", val: p => new Set(p.runs.map(r => r.Level)).size, at: levelsAsc.length } ] },
-    { cat: "Hardest Pass", list: [7.5, 8, 8.5, 9, 9.25, 9.5, 9.75, 10].map(x => (
-      { name: `Rated ${x.toFixed(2)}`, icon: "summit", desc: `Pass a track rated ${x.toFixed(2)}+`, val: bestRating, at: x, show: asRating })) },
-    { cat: "Runs", list: counts([25, 50, 100, 250, 500], n => `${n} runs`, n => `Log ${n} runs`, "runs", p => p.Runs) },
-    { cat: "High Level Runs", list: [[7, [10, 25, 50, 100]], [8, [5, 10, 25, 50]], [9, [2, 3, 5]]].flatMap(([l, at]) =>
-      at.filter(n => n < (levelTotals[l] || 0)).map(n => ({ name: `${n} level ${l}s`, num: l, desc: `Pass ${n} level ${l} tracks`, val: p => countRuns(p, r => r.Level === l), at: n }))) },
-    { cat: "Level Completion", list: levelsAsc.flatMap(l => [["Half of", Math.ceil(levelTotals[l] / 2)], ["All", levelTotals[l]]].map(([w, n]) => (
-      { name: `${w} level ${l}s`, num: l, desc: n === levelTotals[l] ? `Pass all ${n} level ${l} tracks` : `Pass ${n} of ${levelTotals[l]} level ${l} tracks`, val: p => countRuns(p, r => r.Level === l), at: n }))) },
-    { cat: "0 Faults", list: counts([10, 25, 50, 100, 200], n => `${n} 0f runs`, n => `0f ${n} tracks`, "zero", zeros(any)) },
-    { cat: "0f by Level", list: levelsAsc.map(l => (
-      { name: `Level ${l} 0f`, num: l, desc: `0f a level ${l}`, val: zeros(r => r.Level === l), at: 1 })) },
-    { cat: "Under the Median", list: counts([10, 50, 100, 250, 500], n => `${n} under median`, n => `Beat median faults ${n} times`, "par", p => countRuns(p, r => r.Faults < r.t.median)) },
-    { cat: "Track Records", list: [
-      ...counts([5, 10, 25, 50, 100], n => `${n} records`, n => `Hold 1st on ${n} tracks`, "crown", p => countRuns(p, r => r.trackPos === 1)),
-      ...[7, 8, 9].map(l => ({ name: `Level ${l} record`, num: l, desc: `Hold 1st on a level ${l}`, val: p => countRuns(p, r => r.trackPos === 1 && r.Level === l), at: 1 })) ] },
-    { cat: "Top 3 Finishes", list: counts([5, 10, 25, 50, 100, 250], n => `${n} top 3s`, n => `Place top 3 on ${n} tracks`, "podium", p => countRuns(p, r => r.trackPos <= 3)) },
-    { cat: "Elo Ranks", list: S.ranks.slice(1).map(([r, start], k) => {
-      const at = NinjaScore.roundEven(NinjaScore.interp(start, S.elo_curve));   // Unlocked by the rank itself, so the rank gate applies
-      return { name: r, icon: "elo", rank: r, desc: `Reach ${r}`, val: p => rankIx(p) > k ? at : p.Ranked ? Math.min(p.Elo, at - 1) : 0, at };
+      ...levelsAsc.map(l => ({ name: `Level ${l}`, num: l, desc: () => `Pass a level ${l}`, val: p => countRuns(p, atLevel(l)), at: [1] })),
+      { name: "Every level", icon: "spark", desc: () => "Pass a track at every level", val: p => new Set(p.runs.map(r => r.Level)).size, at: [levelsAsc.length] } ] },
+    { cat: "Progress", list: [
+      { name: "Runs", icon: "runs", desc: n => `Log ${fmtInt(n)} runs`, val: p => p.Runs, at: [25, 100, 250, 500, 1000] },
+      { name: "Hardest pass", icon: "summit", desc: x => `Pass a track rated ${x.toFixed(2)}+`, val: bestRating, at: [5, 7, 8, 9, 10], show: v => v ? v.toFixed(2) : "0" },
+      { name: "Under the median", icon: "par", desc: n => `Beat median faults ${fmtInt(n)} times`, val: p => countRuns(p, r => r.Faults < r.t.median), at: [5, 25, 100, 250, 500] } ] },
+    { cat: "Level Completion", list: levelsAsc.map(l => {   // Three tiers for the smallest levels, five for the rest
+      const n = levelTotals[l];
+      return { name: `Level ${l} tracks`, num: l, val: p => countRuns(p, atLevel(l)), at: shares(n, n < 80 && l < 8 || n < 20 ? [.25, .5, 1] : [.1, .25, .5, .75, 1]),
+        desc: x => x === n ? `Pass all ${n} level ${l}s` : `Pass ${x} of ${n} level ${l}s` };
     }) },
-    { cat: "Gem Ranks", list: GEMS.slice(1).map(([g, at]) => ({ name: g, icon: "points", rank: g, desc: `Reach ${g}`, val: p => p.TotalPoints, at })) },
+    { cat: "0 Faults", list: [
+      { name: "0f runs", icon: "zero", desc: n => `0f ${n} tracks`, val: zeros(any), at: [5, 10, 25, 50, 100] },
+      ...levelsAsc.map(l => ({ name: `Level ${l} 0f`, num: l, desc: n => n === 1 ? `0f a level ${l}` : `0f ${n} level ${l} tracks`, val: zeros(atLevel(l)),
+        at: l <= 3 ? [1, 5, 15] : l <= 5 ? [1, 5, 10] : l <= 7 ? [1, 3, 5] : [1] })) ] },
+    { cat: "Records", list: [
+      { name: "Track records", icon: "crown", desc: n => `Hold 1st on ${plural(n, "track")}`, val: firsts(any), at: [1, 5, 25, 50, 100] },
+      { name: "Top 3 finishes", icon: "podium", desc: n => `Place top 3 on ${n} tracks`, val: p => countRuns(p, r => r.trackPos <= 3), at: [5, 25, 50, 100, 250] },
+      ...[[7, [1, 5, 15]], [8, [1, 3, 10]], [9, [1, 2, 3]]].map(([l, at]) => (
+        { name: `Level ${l} records`, num: l, desc: n => `Hold 1st on ${plural(n, `level ${l}`)}`, val: firsts(atLevel(l)), at })) ] },
+    { cat: "Elo Ranks", list: [RANK_NAMES.slice(1, 4), RANK_NAMES.slice(4, 9), RANK_NAMES.slice(9)].map(n => ladder(n, "elo", eloStart, gatedElo)) },
+    { cat: "Points Ranks", list: [GEM_NAMES.slice(1, 4), GEM_NAMES.slice(4, 9), GEM_NAMES.slice(9)].map(n => ({ ...ladder(n, "points", gemStart, p => p.TotalPoints), show: short })) },
   ];
   const ACH = ACH_GROUPS.flatMap(g => g.list.map(a => ({ ...a, cat: g.cat })));
-  let achData = null;   // Every player's values and unlocks, and how many players hold each one, worked out the first time it's needed
+  const ACH_TOTAL = ACH.reduce((s, a) => s + a.at.length, 0);   // Every tier counts as its own unlock
+  let achData = null;   // Every player's values and tiers, and how many players hold each tier, worked out the first time it's needed
   function achAll() {
     if (achData) return achData;
     const by = new Map(), riders = players.filter(p => p.Runs > 0);
     riders.forEach(p => {
-      const vals = ACH.map(a => a.val(p)), got = ACH.map((a, i) => vals[i] + 1e-9 >= a.at);
-      by.set(p, { vals, got, unlocked: got.filter(Boolean).length });
+      const vals = ACH.map(a => a.val(p)), tiers = ACH.map((a, i) => a.at.filter(x => vals[i] + 1e-9 >= x).length);
+      by.set(p, { vals, tiers, unlocked: tiers.reduce((s, t) => s + t, 0) });
     });
-    const held = ACH.map((_, i) => riders.filter(p => by.get(p).got[i]).length);
+    const held = ACH.map((a, i) => a.at.map((_, k) => riders.filter(p => by.get(p).tiers[i] > k).length));
     return achData = { by, held, of: riders.length };
   }
-  const achShare = i => achAll().held[i] / Math.max(1, achAll().of) * 100;
-  const rarity = i => { const pct = achShare(i);
-    return !pct ? "Nobody yet" : `${pct < 0.1 ? "&lt;0.1" : pct < 10 ? pct.toFixed(1) : Math.round(pct)}%`; };
-  // Colour by how rare it is, common to rarest: bronze, silver, gold, platinum, diamond. Rank and gem achievements use their own colour
-  const achClass = i => { const s = achShare(i); return ACH[i].rank ? `t-rank ${rankClass(ACH[i].rank)}` : `t-${s >= 50 ? "bronze" : s >= 20 ? "silver" : s >= 5 ? "gold" : s >= 1 ? "plat" : "diamond"}`; };
+  const achShare = (i, k) => achAll().held[i][k] / Math.max(1, achAll().of) * 100;
+  const sharePct = (i, k) => { const pct = achShare(i, k); return !pct ? "0%" : `${pct < 0.1 ? "&lt;0.1" : pct < 10 ? pct.toFixed(1) : Math.round(pct)}%`; };
+  // Rarity, by the share of players who have that tier (from, in %)
+  const RARITY = [["Common", 20], ["Uncommon", 5], ["Rare", 1], ["Epic", 0.25], ["Legendary", 0]];
+  const rarityIx = (i, k) => RARITY.findIndex(([, from]) => achShare(i, k) >= from);
+  const rarityClass = (i, k) => `q-${RARITY[rarityIx(i, k)][0].toLowerCase()}`;
   const PADLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
 
-  // One achievement: for a player, whether they have it and one bar for how far they are. With no player, the bar is the share of players
-  // who have it. Held by three players or fewer gets a spinning glow and sparkles; 85% of the way there makes the bar pulse
+  // One achievement: a bar for each tier, filled for the tiers a player has and part filled for the one they're on. It's coloured by the
+  // rarity of their highest tier, and a legendary one gets a spinning glow and sparkles. With no player, the bars show
+  // each tier's rarity with what it takes underneath, and a single goal's bar is the share of players who have it
   function achCard(p, i, j) {
-    const a = ACH[i], A = achAll(), me = p && A.by.get(p), v = me ? me.vals[i] : 0, got = !p || !!me?.got[i];
-    const frac = p ? Math.max(0, Math.min(1, v / a.at)) : achShare(i) / 100;
-    const show = a.show || (x => fmtInt(Math.floor(x)));
-    const legend = p && got && A.held[i] <= 3, near = p && !got && !a.show && frac >= 0.85;   // Not ratings, which don't start from 0
-    const held = `${fmtInt(A.held[i])} player${A.held[i] === 1 ? "" : "s"}`;
-    const left = !p ? held : got ? '<b class="ach-done">Unlocked</b>' : `${show(v)} / ${show(a.at)}`;
-    return `<div class="ach ${achClass(i)}${p ? "" : " ach-any"}${got ? "" : " locked"}${legend ? " ach-legend" : ""}" style="--i:${j}">${legend ? '<i class="ach-sp"></i>'.repeat(4) : ""}
-      <div class="ach-top"><span class="ach-ic">${!got ? PADLOCK : a.num ? `<b>${a.num}</b>` : icon(a.icon)}</span><div class="ach-name"><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></div></div>
-      <div class="ach-bar${near ? " near" : ""}${got ? " full" : ""}"><i style="width:${(frac * 100).toFixed(1)}%"></i></div>
-      <div class="ach-next"><span>${left}</span><span class="ach-rare" title="Share of players who have it (${held})">${rarity(i)}</span></div>
+    const a = ACH[i], A = achAll(), me = p && A.by.get(p), n = a.at.length, v = me ? me.vals[i] : 0, t = p ? (me ? me.tiers[i] : 0) : n;
+    const show = a.show || (x => fmtInt(Math.floor(x))), done = t === n, k = Math.min(t, n - 1);   // k: the tier they're on
+    const top = Math.max(t - 1, 0), legend = p && t && RARITY[rarityIx(i, top)][0] === "Legendary";
+    const seg = a.at.map((x, s) => {
+      const from = s ? a.at[s - 1] : 0, f = !p ? (n > 1 ? 1 : achShare(i, s) / 100) : s < t ? 1 : s > t ? 0 : Math.max(0, Math.min(1, (v - from) / (x - from)));
+      const tip = `<b>${RARITY[rarityIx(i, s)][0]}</b><br>${a.desc(x, s)}<br>${plural(A.held[i][s], "player")} (${sharePct(i, s)})`;
+      return `<span class="ach-bar ${rarityClass(i, s)}${p && s === t && f >= .85 ? " near" : ""}" data-tip="${esc(tip)}" style="--s:${s}"><i style="width:${(f * 100).toFixed(1)}%"></i></span>`;
+    }).join("");
+    const foot = !p && n > 1 ? `<div class="ach-steps" style="--n:${n}">${a.at.map((x, s) => `<span><b>${show(x)}</b>${sharePct(i, s)}</span>`).join("")}</div>`
+      : `<div class="ach-next${p && done ? " ach-done" : ""}"><span>${!p ? plural(A.held[i][0], "player") : done ? "Unlocked" : `${show(v)} / ${show(a.at[k])}`}</span><span title="Share of players who have it">${sharePct(i, k)}</span></div>`;
+    return `<div class="ach ${rarityClass(i, top)}${t ? "" : " locked"}${p ? "" : " ach-any"}${legend ? " ach-legend" : ""}" style="--i:${j}">${legend ? '<i class="ach-sp"></i>'.repeat(4) : ""}
+      <div class="ach-top"><span class="ach-ic">${!t ? PADLOCK : a.num ? `<b>${a.num}</b>` : icon(a.icon)}</span><div class="ach-name"><b>${esc(a.name)}${p && n > 1 && !a.names ? ` ${ROMAN[top]}` : ""}</b><small>${esc(a.desc(a.at[p ? k : n - 1], p ? k : n - 1))}</small></div>${p || n === 1 ? `<span class="ach-q">${RARITY[rarityIx(i, top)][0]}</span>` : ""}</div>
+      <div class="ach-foot"><div class="ach-bars" style="--n:${n}">${seg}</div>${foot}</div>
     </div>`;
   }
   const achSections = p => {
     let i = 0;
     return ACH_GROUPS.map(g => {
-      const ids = g.list.map(() => i++), n = p ? ids.filter(k => achAll().by.get(p)?.got[k]).length : 0;
-      return `<h3 class="ach-cat">${g.cat} <span class="lv-of">${p ? `${n}/${ids.length}` : ids.length}</span></h3><div class="ach-grid">${ids.map((k, j) => achCard(p, k, j)).join("")}</div>`;
+      const ids = g.list.map(() => i++), total = ids.reduce((s, k) => s + ACH[k].at.length, 0), n = p ? ids.reduce((s, k) => s + (achAll().by.get(p)?.tiers[k] || 0), 0) : 0;
+      return `<h3 class="ach-cat">${g.cat} <span class="lv-of">${p ? `${n}/${total}` : total}</span></h3><div class="ach-grid">${ids.map((k, j) => achCard(p, k, j)).join("")}</div>`;
     }).join("");
   };
 
-  // A player's achievements: how many they've unlocked, categories finished, their rarest, then every achievement
+  // A player's achievements: how many they've unlocked, their rarest, how many of each rarity, then every achievement
   function achPlayer(p) {
     const A = achAll(), me = A.by.get(p);
     if (!me) return achSections(p);
-    const cats = ACH_GROUPS.filter(g => ACH.every((a, i) => a.cat !== g.cat || me.got[i])).length;
-    let rare = -1;
-    ACH.forEach((_, i) => { if (me.got[i] && (rare < 0 || A.held[i] < A.held[rare])) rare = i; });
+    const done = ACH.filter((a, i) => me.tiers[i] === a.at.length).length;
+    const got = RARITY.map(() => 0), all = RARITY.map(() => 0);
+    let rare = null;
+    ACH.forEach((a, i) => a.at.forEach((_, k) => {
+      const q = rarityIx(i, k);
+      all[q]++;
+      if (me.tiers[i] <= k) return;
+      got[q]++;
+      if (!rare || A.held[i][k] < A.held[rare.i][rare.k]) rare = { i, k };
+    }));
+    const rareName = rare && (ACH[rare.i].names ? ACH[rare.i].names[rare.k] : `${esc(ACH[rare.i].name)}${ACH[rare.i].at.length > 1 ? ` ${ROMAN[rare.k]}` : ""}`);
     return `
       <div class="facts ach-facts">
-        <div class="fact"><small>Unlocked</small><b>${me.unlocked} <span class="ach-of">/ ${ACH.length}</span></b></div>
-        <div class="fact"><small>Categories finished</small><b>${cats} <span class="ach-of">/ ${ACH_GROUPS.length}</span></b></div>
-        <div class="fact"><small>Rarest</small><b class="txt">${rare >= 0 ? `${esc(ACH[rare].name)} <span class="ach-of">${rarity(rare)}</span>` : "&ndash;"}</b></div>
+        <div class="fact"><small>Unlocked</small><b>${me.unlocked} <span class="ach-of">/ ${ACH_TOTAL}</span></b></div>
+        <div class="fact"><small>Completed</small><b>${done} <span class="ach-of">/ ${ACH.length}</span></b></div>
+        <div class="fact"><small>Rarest</small><b class="txt">${rare ? `${rareName} <span class="ach-of">${sharePct(rare.i, rare.k)}</span>` : "&ndash;"}</b></div>
       </div>
+      <div class="ach-rar">${RARITY.map(([r], q) => `<span class="ach-q q-${r.toLowerCase()}">${r} <b>${got[q]}/${all[q]}</b></span>`).join("")}</div>
       ${achSections(p)}`;
   }
 
@@ -1940,7 +1985,7 @@ var NinjaScore = (() => {
   }
 
   // A player page shows one of these under its header, All runs when it opens
-  const PTABS = [["runs", "All runs"], ["ride", "Suggested tracks"], ["progress", "Level progress"], ["ach", "Achievements"]];
+  const PTABS = [["runs", "All runs"], ["ride", "Suggested tracks"], ["progress", "Level progress"], ...(ACH_ON ? [["ach", "Achievements"]] : [])];
   function viewPlayer(p) {
     const list = p.runs.filter(r => (!state.zeroOnly || r.Faults === 0) && match(r.Track));
     const records = p.runs.filter(r => r.trackPos === 1).length;
@@ -2147,7 +2192,7 @@ var NinjaScore = (() => {
       const [a, b] = h.split(":").slice(1).map(s => playerBySlug.get(s));
       return { view: "vs", a, b };
     }
-    if (h === "ach" || h.startsWith("ach:")) return { view: "ach", p: playerBySlug.get(h.slice(4)) };   // #ach:<player> shows their progress
+    if (ACH_ON && (h === "ach" || h.startsWith("ach:"))) return { view: "ach", p: playerBySlug.get(h.slice(4)) };   // #ach:<player> shows their progress
     if (trackBySlug.has(h)) return { view: "track", t: trackBySlug.get(h) };
     if (playerBySlug.has(h)) return { view: "player", p: playerBySlug.get(h) };
     return { view: "players" };
