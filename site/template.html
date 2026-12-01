@@ -428,7 +428,7 @@ th .sort:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; 
 .chipbtn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
 /* Podium */
-/* A turning angle, used by the rank icons and the Divine and Obsidian rings */
+/* A turning angle, used by the rank icons, the Divine and Obsidian rings and the legendary borders */
 @property --angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @keyframes spin { to { --angle: 360deg; } }
 
@@ -734,6 +734,45 @@ tr.r-Divine.in .meter i { animation: grow .8s cubic-bezier(.2,.7,.2,1) calc(var(
 @keyframes sh-ember { 0% { opacity: 0; transform: translateY(5px); } 25%, 60% { opacity: .95; } 100% { opacity: 0; transform: translateY(-16px); } }
 @keyframes sh-spark { to { transform: translateY(-4px); opacity: .5; } }
 
+/* Legendary 0fs: cards coloured by how many points they're worth, one row for each colour (--n: the most cards in a row).
+   Narrower screens wrap a row, but each colour still starts a new one */
+.lg { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: 10px; }
+.lg + .lg { margin-top: 10px; }
+@media (min-width: 1100px) { .lg { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); } }
+:root { --lg-s: #c2271d; --lg-a: #8f5f00; --lg-b: #7432c4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --lg-s: #ff7566; --lg-a: #ffc02e; --lg-b: #c08cff; } }
+:root[data-theme="dark"] { --lg-s: #ff7566; --lg-a: #ffc02e; --lg-b: #c08cff; }
+.lg-card {
+  --tc: var(--lg-b); position: relative; isolation: isolate; display: grid; gap: 12px; align-content: space-between; min-width: 0; padding: 13px 14px; border-radius: var(--radius);
+  color: var(--fg); text-decoration: none; border: 1px solid color-mix(in srgb, var(--tc) 30%, var(--line));
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tc) 9%, transparent), transparent 55%) var(--surface);
+  transition: transform .2s cubic-bezier(.2,.7,.2,1), box-shadow .2s, border-color .2s;
+}
+.lg-card.lg-s { --tc: var(--lg-s); } .lg-card.lg-a { --tc: var(--lg-a); }
+.lg-card:hover { border-color: var(--tc); transform: translateY(-3px); box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--tc) 80%, transparent); }
+.enter .lg-card { animation: lg-in .55s cubic-bezier(.2,.7,.2,1) calc(min(var(--i), 12) * 45ms) backwards; }
+@keyframes lg-in { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+.lg-card.lg-done, .lg-card.lg-done:hover {   /* Two lights run round the edge, like the top Elo ranks */
+  --lg-dim: color-mix(in srgb, var(--tc) 28%, var(--line)); --lg-hot: color-mix(in srgb, var(--tc) 45%, #fff);
+  border: 2px solid transparent; padding: 12px 13px;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--tc) 12%, var(--surface)), var(--surface) 55%) padding-box,
+    conic-gradient(from var(--angle), var(--lg-dim), var(--tc) 12%, var(--lg-hot) 20%, var(--lg-dim) 22% 50%, var(--tc) 62%, var(--lg-hot) 70%, var(--lg-dim) 72%) border-box;
+}
+.lg-card.lg-done { animation: spin 3.5s linear infinite, lg-glow 2.4s ease-in-out infinite; }
+.enter .lg-card.lg-done { animation: lg-in .55s cubic-bezier(.2,.7,.2,1) calc(min(var(--i), 12) * 45ms) backwards, spin 3.5s linear infinite, lg-glow 2.4s ease-in-out infinite; }
+@keyframes lg-glow { 0%, 100% { box-shadow: 0 0 8px -3px var(--tc); } 50% { box-shadow: 0 0 18px -2px color-mix(in srgb, var(--tc) 70%, transparent); } }
+.lg-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.lg-row > :first-child { min-width: 0; }
+.lg-row .trk { font-size: 15.5px; line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; }
+.lg-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lg-pts { flex: none; font: 700 22px/1 var(--font-display); color: var(--tc); }
+.lg-foot { padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--tc) 22%, var(--line)); }
+.lg-who { display: grid; gap: 1px; }
+.lg-who small { font-size: 12px; color: color-mix(in srgb, var(--fg) 85%, var(--muted)); }
+.lg-who b { font-size: 15px; font-weight: 600; color: var(--fg); }
+.lg-f { flex: none; padding: 4px 10px; border-radius: 999px; font: 700 15px/1.2 var(--font-data); color: var(--fg); background: color-mix(in srgb, var(--tc) 22%, var(--surface)); border: 1px solid color-mix(in srgb, var(--tc) 55%, transparent); }
+.lg-done .lg-f { color: var(--surface); background: var(--tc); border-color: var(--tc); }
 /* Player badges. Top 3 and #1 Zero Faulter use the top ranks' animations (a ring of light, flowing text, twinkles, a constant shine
    and a glow) in their own colour; the level badges are tinted by level */
 /* Shields have different reaches (--ext, half their visible width), so each is pulled in to leave the same gap before every name */
@@ -1028,6 +1067,7 @@ button.lv[aria-expanded="true"] .lv-hint, button.lv:hover:not(:disabled) .lv-hin
       <a href="#players" data-view="players">Players</a>
       <a href="#runs" data-view="runs">Top Runs</a>
       <a href="#tracks" data-view="tracks">Tracks</a>
+      <a href="#legendary" data-view="legendary">Challenge Runs</a>
       <a href="#vs" data-view="vs">Compare</a>
       <a href="#calc" data-view="calc">Calculator</a>
     </nav>
@@ -1329,7 +1369,7 @@ var NinjaScore = (() => {
   const pageName = hash => {
     const c = current(hash.slice(1));
     return c.view === "player" ? c.p.Player : c.view === "track" ? c.t.Track
-      : { runs: "top runs", points: "total points", grid: "pass grid", calc: "calculator", vs: "compare" }[c.view] || c.view;
+      : { runs: "top runs", points: "total points", grid: "pass grid", calc: "calculator", vs: "compare", legendary: "Challenge Runs" }[c.view] || c.view;
   };
   const backLink = () => {
     const prev = visits[at - 1];
@@ -2105,6 +2145,27 @@ var NinjaScore = (() => {
       </div>`;
   }
 
+  // LEGENDARY 0fs: one row for each colour, most points first. A track somebody has 0f'd is marked, with who got it first; the rest show the closest run so far
+  const LG_COLOURS = [["lg-s", 10000], ["lg-a", 8000], ["lg-b", 0]];   // Each card colour and the fewest points it takes
+  function viewLegendary() {
+    const all = trackList.filter(t => t.Legend), isDone = t => t.runs[0]?.Faults === 0;
+    const colour = t => LG_COLOURS.find(([, min]) => t.Legend >= min)[0];
+    const list = all.filter(t => match(t.Track)).sort((a, b) => b.Legend - a.Legend || b.Rating - a.Rating || a.Track.localeCompare(b.Track));
+    const card = (t, j) => {
+      const best = t.runs[0], done = isDone(t);
+      const [label, who, faults] = done ? [t.First ? "First 0f" : "Completed", t.First || best.Player, "0f"] : best ? ["Closest", best.Player, `${best.Faults}f`] : ["No passes yet", "", ""];
+      return `<a class="lg-card ${colour(t)}${done ? " lg-done" : ""}" href="#${t.slug}" style="--i:${j}">
+        <span class="lg-row"><span class="trk">${esc(t.Track)}</span><span class="lg-pts">${fmtInt(t.Legend)}</span></span>
+        <span class="lg-row lg-foot"><span class="lg-who"><small>${label}</small>${who ? `<b>${esc(who)}</b>` : ""}</span>${faults ? `<span class="lg-f">${faults}</span>` : ""}</span></a>`;
+    };
+    const byColour = ts => LG_COLOURS.map(([c]) => ts.filter(t => colour(t) === c)).filter(row => row.length);
+    const rows = byColour(list), n = Math.max(4, ...byColour(all).map(row => row.length));   // The same card size while searching
+    let j = 0;
+    return `
+      <div class="head"><div><h2>Legendary 0fs</h2></div><p>${all.filter(isDone).length} of ${all.length} completed</p></div>
+      ${list.length ? rows.map(row => `<div class="lg" style="--n:${n}">${row.map(t => card(t, j++)).join("")}</div>`).join("") : `<p class="empty">No Legendary 0fs match &ldquo;${esc(state.q)}&rdquo;.</p>`}`;
+  }
+
   // Player badges only show when the page is opened on this computer (the file itself or a local preview), not on the published site
   const BADGES_ON = location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   const ICONS = {   // Small line icons
@@ -2356,6 +2417,7 @@ var NinjaScore = (() => {
       const [a, b] = h.split(":").slice(1).map(s => playerBySlug.get(s));
       return { view: "vs", a, b };
     }
+    if (h === "legendary") return { view: "legendary" };
     if (trackBySlug.has(h)) return { view: "track", t: trackBySlug.get(h) };
     if (playerBySlug.has(h)) return { view: "player", p: playerBySlug.get(h) };
     return { view: "players" };
@@ -2375,7 +2437,7 @@ var NinjaScore = (() => {
     if (["players", "points", "runs", "tracks", "grid"].includes(c.view)) lastList = c.view;
     $('.seg a[data-view="vs"]').setAttribute("href", c.view === "player" ? `#vs:${c.p.slug}` : "#vs");   // From a player page, Compare starts with them
     document.querySelectorAll(".seg a").forEach(a => a.setAttribute("aria-current", a.dataset.view === navOf(["track", "player"].includes(c.view) ? lastList : c.view) ? "page" : "false"));
-    const html = c.view === "runs" ? viewRuns() : c.view === "tracks" ? viewTracks() : c.view === "track" ? viewTrack(c.t) : c.view === "player" ? viewPlayer(c.p) : c.view === "calc" ? viewCalc(c.t, c.p, c.f) : c.view === "vs" ? viewCompare(c.a, c.b) : c.view === "grid" ? viewGrid(c.l) : viewPlayers(c.view === "points");
+    const html = c.view === "runs" ? viewRuns() : c.view === "tracks" ? viewTracks() : c.view === "track" ? viewTrack(c.t) : c.view === "player" ? viewPlayer(c.p) : c.view === "calc" ? viewCalc(c.t, c.p, c.f) : c.view === "vs" ? viewCompare(c.a, c.b) : c.view === "grid" ? viewGrid(c.l) : c.view === "legendary" ? viewLegendary() : viewPlayers(c.view === "points");
     const app = $("#app"), entering = key !== prevKey;
     app.innerHTML = html;
     skipOffscreen(app);
