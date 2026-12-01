@@ -688,7 +688,7 @@ tr.r-Divine .meter i { background: linear-gradient(90deg, #ffd76a, #ff2e63); }
 .sh-p { fill: color-mix(in srgb, var(--rc) 60%, #fff); stroke: #0b0e14; stroke-width: 1; stroke-linejoin: round; }
 .rk .sh-p { transform: scale(1.3); transform-origin: 50% 80%; }   /* Still visible when small */
 .sh-f { flex: none; width: 78px; height: 81px; margin: 4px 4px -6px -4px; overflow: visible; }
-.rk { display: inline-grid; grid-template-columns: 37px 106px; align-items: center; justify-items: center; gap: 6px; vertical-align: middle; }   /* Shields in one line, each pill centred in a slot as wide as the longest rank */
+.rk { display: inline-grid; grid-template-columns: 37px 106px; align-items: center; justify-items: start; gap: 8px; margin-left: 22px; vertical-align: middle; }   /* Shields in one line, the pill always the same distance away; set right a little so the pair sits under Rank */
 .rk .sh-f { width: 37px; height: 39px; margin: -5px 0; }
 .g-rk { display: inline-flex; align-items: center; gap: 12px; vertical-align: middle; }
 .guide .g-rk { display: flex; }
@@ -1027,7 +1027,7 @@ button.lv[aria-expanded="true"] .lv-hint, button.lv:hover:not(:disabled) .lv-hin
   .num, thead th { font-size: 13px; }
   .rank.rank:not(.bdg) { padding: 0 8px 0 6px; } .rank.rank:not(.gem, .bdg) { padding: 0 8px; }
   .guide .sh-f { width: 28px; height: 29px; margin: -2px 0; } .g-rk { gap: 4px; }
-  .rk .sh-f { width: 26px; height: 27px; } .rk { grid-template-columns: 26px 94px; gap: 3px; }
+  .rk .sh-f { width: 26px; height: 27px; } .rk { grid-template-columns: 26px 92px; gap: 4px; margin-left: 4px; }
   .sh-f { width: 60px; height: 63px; }
   thead th { letter-spacing: .02em; }
   table.t-track .name { max-width: 92px; }
