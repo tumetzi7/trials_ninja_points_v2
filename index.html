@@ -743,7 +743,7 @@ tr.r-Divine.in .meter i { animation: grow .8s cubic-bezier(.2,.7,.2,1) calc(var(
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --lg-s: #ff7566; --lg-a: #ffc02e; --lg-b: #c08cff; } }
 :root[data-theme="dark"] { --lg-s: #ff7566; --lg-a: #ffc02e; --lg-b: #c08cff; }
 .lg-card {
-  --tc: var(--lg-b); position: relative; isolation: isolate; display: grid; gap: 12px; align-content: space-between; min-width: 0; padding: 13px 14px; border-radius: var(--radius);
+  --tc: var(--lg-b); position: relative; isolation: isolate; display: grid; gap: 12px; align-content: space-between; min-width: 0; padding: 13px 12px; border-radius: var(--radius);
   color: var(--fg); text-decoration: none; border: 1px solid color-mix(in srgb, var(--tc) 30%, var(--line));
   background: linear-gradient(160deg, color-mix(in srgb, var(--tc) 9%, transparent), transparent 55%) var(--surface);
   transition: transform .2s cubic-bezier(.2,.7,.2,1), box-shadow .2s, border-color .2s;
@@ -754,7 +754,7 @@ tr.r-Divine.in .meter i { animation: grow .8s cubic-bezier(.2,.7,.2,1) calc(var(
 @keyframes lg-in { from { opacity: 0; transform: translateY(14px) scale(.97); } }
 .lg-card.lg-done, .lg-card.lg-done:hover {   /* Two lights run round the edge, like the top Elo ranks */
   --lg-dim: color-mix(in srgb, var(--tc) 28%, var(--line)); --lg-hot: color-mix(in srgb, var(--tc) 45%, #fff);
-  border: 2px solid transparent; padding: 12px 13px;
+  border: 2px solid transparent; padding: 12px 11px;
   background:
     linear-gradient(160deg, color-mix(in srgb, var(--tc) 12%, var(--surface)), var(--surface) 55%) padding-box,
     conic-gradient(from var(--angle), var(--lg-dim), var(--tc) 12%, var(--lg-hot) 20%, var(--lg-dim) 22% 50%, var(--tc) 62%, var(--lg-hot) 70%, var(--lg-dim) 72%) border-box;
@@ -762,11 +762,12 @@ tr.r-Divine.in .meter i { animation: grow .8s cubic-bezier(.2,.7,.2,1) calc(var(
 .lg-card.lg-done { animation: spin 3.5s linear infinite, lg-glow 2.4s ease-in-out infinite; }
 .enter .lg-card.lg-done { animation: lg-in .55s cubic-bezier(.2,.7,.2,1) calc(min(var(--i), 12) * 45ms) backwards, spin 3.5s linear infinite, lg-glow 2.4s ease-in-out infinite; }
 @keyframes lg-glow { 0%, 100% { box-shadow: 0 0 8px -3px var(--tc); } 50% { box-shadow: 0 0 18px -2px color-mix(in srgb, var(--tc) 70%, transparent); } }
-.lg-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.lg-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
 .lg-row > :first-child { min-width: 0; }
-.lg-row .trk { font-size: 15.5px; line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; }
+.lg-row .trk { font-size: 15px; line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; }
 .lg-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lg-pts { flex: none; font: 700 22px/1 var(--font-display); color: var(--tc); }
+.lg-pts { flex: none; font: 700 20px/1 var(--font-display); color: var(--tc); }
+.lg-pts small { font-size: 12px; margin-left: -2px; }
 .lg-foot { padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--tc) 22%, var(--line)); }
 .lg-who { display: grid; gap: 1px; }
 .lg-who small { font-size: 12px; color: color-mix(in srgb, var(--fg) 85%, var(--muted)); }
@@ -2158,7 +2159,7 @@ var NinjaScore = (() => {
       const best = t.runs[0], done = isDone(t);
       const [label, who, faults] = done ? [t.First ? "First 0f" : "Completed", t.First || best.Player, "Complete"] : best ? ["Closest", best.Player, `${best.Faults}f`] : ["No passes yet", "", ""];
       return `<a class="lg-card ${colour(t)}${done ? " lg-done" : ""}" href="#${t.slug}" style="--i:${j}">
-        <span class="lg-row"><span class="trk">${esc(t.Track)}</span><span class="lg-pts">${fmtInt(t.Legend)}</span></span>
+        <span class="lg-row"><span class="trk">${esc(t.Track)}</span><span class="lg-pts">${fmtInt(t.Legend)} <small>pts</small></span></span>
         <span class="lg-row lg-foot"><span class="lg-who"><small>${label}</small>${who ? `<b>${esc(who)}</b>` : ""}</span>${faults ? `<span class="lg-f">${faults}</span>` : ""}</span></a>`;
     };
     const byColour = ts => LG_COLOURS.map(([c]) => ts.filter(t => colour(t) === c)).filter(row => row.length);
