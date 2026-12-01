@@ -65,7 +65,7 @@ def settings():
 
 def site_data(runs_df, votes_df):
     # Everything the page needs, and nothing more: today's date, the settings, the list of player names, the list of tracks
-    # (name, level, rating, number of votes, and the points for a Legendary 0f if it has one), and every run.
+    # (name, level, rating, number of votes, and for a Legendary 0f its points and who got it first), and every run.
     # To keep the page small, each run is written as four numbers: [which player, which track, faults, time]. "Which player" is
     # a position in the player list (0 = the first name) instead of the full name, and the same for tracks. With about 69,000 runs,
     # writing every name out in full would make the page several times bigger
@@ -74,7 +74,7 @@ def site_data(runs_df, votes_df):
         .rename({"TrackRating": "Rating"})
         .sort("Rating", "Track", descending=[True, False])
     )
-    legendary = {(track, level): points for track, level, points in pc.load_legendary(runs_df).rows()}   # Checked against the runs here
+    legendary = {(track, level): {"Legend": points} | ({"First": first} if first else {}) for track, level, points, first in pc.load_legendary(runs_df).rows()}   # Checked against the runs here
     players = runs_df.select(pl.col("Player").unique().sort())
     runs = (
         runs_df.join(players.with_row_index("pi"), on="Player")
@@ -86,7 +86,7 @@ def site_data(runs_df, votes_df):
         "generated": datetime.date.today().isoformat(),   # Shown at the top of the page as "Updated ..."
         "settings": settings(),
         "players": players["Player"].to_list(),
-        "tracks": [t | ({"Legend": legendary[t["Track"], t["Level"]]} if (t["Track"], t["Level"]) in legendary else {}) for t in tracks.to_dicts()],
+        "tracks": [t | legendary.get((t["Track"], t["Level"]), {}) for t in tracks.to_dicts()],
         "runs": runs.rows(),
     }
 

@@ -208,7 +208,7 @@ EXTRA_CP_PATTERN = r"(?i)\+|50\s*cps"
 EXPORT_PATH = "data/ninja_runs.csv"           # The game export: every player's best run on every ninja track, all levels
 CURATED_PATH = "data/runs_curated.csv"        # The hand-collected list of level 7 to 9 passes the rating sheet is built on
 TRACK_LEVELS_PATH = "data/track_levels.csv"   # Hand fixes for tracks the game files under the wrong level (Incendiary is a 7, not a 4)
-LEGENDARY_PATH = "data/legendary_0f.csv"      # Legendary 0fs: tracks whose 0f is worth a set number of points: Track, Level, Points
+LEGENDARY_PATH = "data/legendary_0f.csv"      # Legendary 0fs: tracks whose 0f is worth a set number of points: Track, Level, Points, First (the first player to 0f it, if anyone has)
 TRACKS_PATH = "data/ninja_tracks.csv"         # Every track: Name, Track ID, Level. One nobody has a run on yet is still listed on the page
 EXCLUDED_PATH = "data/excluded_runs.csv"      # Junk runs to throw out, such as bug passes with impossible times
 DROPPED_TRACKS = ["Moonlight"]                # Tracks left out entirely, every run on them (Moonlight is a duplicate)
@@ -359,16 +359,21 @@ def level_from_worth(worth):
 
 def load_legendary(runs_df=None, path=LEGENDARY_PATH):
     # Reads the Legendary 0f list (empty if the file doesn't exist): a 0f on one of these tracks is worth its set points instead of its
-    # normal score, if that's more. Given the runs, it checks every row is a real track, so a typo can't quietly do nothing
+    # normal score, if that's more. First (can be blank) is the first player to 0f it, shown on the page. Given the runs, it checks every row is a real track and
+    # every First has a 0f there, so a typo can't quietly do nothing
     if not os.path.exists(path):
-        return pl.DataFrame(schema={"Track": pl.Utf8, "Level": pl.Int64, "Legend": pl.Float64})
-    legendary = pl.read_csv(path, schema={"Track": pl.Utf8, "Level": pl.Int64, "Points": pl.Float64}).rename({"Points": "Legend"})
+        return pl.DataFrame(schema={"Track": pl.Utf8, "Level": pl.Int64, "Legend": pl.Float64, "First": pl.Utf8})
+    legendary = pl.read_csv(path, schema={"Track": pl.Utf8, "Level": pl.Int64, "Points": pl.Float64, "First": pl.Utf8}).rename({"Points": "Legend"})
     if legendary.height != legendary.select("Track", "Level").n_unique():
         raise ValueError(f"{path} lists a track more than once")
     if runs_df is not None:
         unknown = legendary.join(runs_df, on=["Track", "Level"], how="anti")
         if unknown.height:
             raise ValueError(f"{path} has tracks that aren't in the runs (check the name and level):\n{unknown}")
+        zeros = runs_df.filter(pl.col("Faults") == 0)
+        unproven = legendary.drop_nulls("First").join(zeros, left_on=["Track", "Level", "First"], right_on=["Track", "Level", "Player"], how="anti")
+        if unproven.height:
+            raise ValueError(f"{path} names first 0fers who have no 0f on that track:\n{unproven}")
     return legendary
 
 
@@ -538,7 +543,7 @@ def add_run_scores(runs_df, votes_df=None):
             .alias("RunScore"),
         )
         # Legendary 0fs: the set points, if more, at the level whose median pass is worth that many
-        .join(load_legendary(), on=["Track", "Level"], how="left")
+        .join(load_legendary().drop("First"), on=["Track", "Level"], how="left")
         .with_columns(((pl.col("Faults") == 0) & (pl.col("Legend") > pl.col("RunScore"))).fill_null(False).alias("IsLegend"))
         .with_columns(
             pl.when("IsLegend").then(pl.col("Legend")).otherwise("RunScore").alias("RunScore"),
