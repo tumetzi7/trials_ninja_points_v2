@@ -772,7 +772,7 @@ tr.r-Divine.in .meter i { animation: grow .8s cubic-bezier(.2,.7,.2,1) calc(var(
 .lg-who small { font-size: 12px; color: color-mix(in srgb, var(--fg) 85%, var(--muted)); }
 .lg-who b { font-size: 15px; font-weight: 600; color: var(--fg); }
 .lg-f { flex: none; padding: 4px 10px; border-radius: 999px; font: 700 15px/1.2 var(--font-data); color: var(--fg); background: color-mix(in srgb, var(--tc) 22%, var(--surface)); border: 1px solid color-mix(in srgb, var(--tc) 55%, transparent); }
-.lg-done .lg-f { color: var(--surface); background: var(--tc); border-color: var(--tc); }
+.lg-done .lg-f { padding: 0; color: var(--tc); background: none; border: 0; }   /* Complete: just the word */
 /* Player badges. Top 3 and #1 Zero Faulter use the top ranks' animations (a ring of light, flowing text, twinkles, a constant shine
    and a glow) in their own colour; the level badges are tinted by level */
 /* Shields have different reaches (--ext, half their visible width), so each is pulled in to leave the same gap before every name */
@@ -2156,7 +2156,7 @@ var NinjaScore = (() => {
     const list = all.filter(t => match(t.Track)).sort((a, b) => b.Legend - a.Legend || b.Rating - a.Rating || a.Track.localeCompare(b.Track));
     const card = (t, j) => {
       const best = t.runs[0], done = isDone(t);
-      const [label, who, faults] = done ? [t.First ? "First 0f" : "Completed", t.First || best.Player, "0f"] : best ? ["Closest", best.Player, `${best.Faults}f`] : ["No passes yet", "", ""];
+      const [label, who, faults] = done ? [t.First ? "First 0f" : "Completed", t.First || best.Player, "Complete"] : best ? ["Closest", best.Player, `${best.Faults}f`] : ["No passes yet", "", ""];
       return `<a class="lg-card ${colour(t)}${done ? " lg-done" : ""}" href="#${t.slug}" style="--i:${j}">
         <span class="lg-row"><span class="trk">${esc(t.Track)}</span><span class="lg-pts">${fmtInt(t.Legend)}</span></span>
         <span class="lg-row lg-foot"><span class="lg-who"><small>${label}</small>${who ? `<b>${esc(who)}</b>` : ""}</span>${faults ? `<span class="lg-f">${faults}</span>` : ""}</span></a>`;
