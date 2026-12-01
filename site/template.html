@@ -158,9 +158,9 @@ main { padding-block: 18px 56px; min-width: 0; }
 .combo-pop a.on small { color: var(--accent); }
 
 /* Charts. The level chart's three parts are one hue, lighter to darker as runs get cleaner */
-:root { --c0: #eab676; --c1: #d9822b; --c2: #9a4d00; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --c0: #8a5a1e; --c1: #c98124; --c2: #ffb84d; } }
-:root[data-theme="dark"] { --c0: #8a5a1e; --c1: #c98124; --c2: #ffb84d; }
+:root { --c0: #e9bd86; --c1: #dc7412; --c2: #7a2c00; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --c0: #87522a; --c1: #ee8a22; --c2: #ffe596; } }
+:root[data-theme="dark"] { --c0: #87522a; --c1: #ee8a22; --c2: #ffe596; }
 .chart { padding: 14px 16px 12px; margin-bottom: 14px; }
 .chart-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 12px; }
 .chart-head h3 { margin: 0; font-family: var(--font-display); font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: .01em; }
@@ -217,8 +217,11 @@ main { padding-block: 18px 56px; min-width: 0; }
 .scat .sc-on { fill: var(--fg); font-weight: 600; }
 .scat .sc-med { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
 .scat .sc-lab { pointer-events: none; }
-.scat .sc-lab text { fill: var(--fg); font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
-.scat .sc-rec { font-family: var(--font-body); font-size: 13px; }
+.scat .sc-lab text { font-family: var(--font-body); font-size: 11px; font-weight: 500; fill: var(--fg); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+.scat .sc-lab line { stroke: var(--muted); stroke-width: .75; }
+.scat .sc-lab .sc-rec { font-size: 13px; font-weight: 600; }
+.sc-key { font-size: 11px; }
+.sw-med { width: 16px; border-top: 1px dashed var(--muted); }
 .scat a { cursor: pointer; }
 .scat circle { stroke: var(--surface); stroke-width: 1.5; }
 .scat .sc0 circle { fill: var(--c0); } .scat .sc1 circle { fill: var(--c1); } .scat .sc2 circle { fill: var(--c2); }
@@ -1655,13 +1658,13 @@ var NinjaScore = (() => {
   }
 
   // Track page chart: every run as a dot, time across and faults up (the fewest faults, fastest runs sit bottom left), with the medians
-  // marked. Dots are
-  // coloured like the Elo by level bars. Searching picks out the players who match
+  // as dashed lines. Dots are coloured like the Elo by level bars. Up to 50 names are shown, best runs first, where they fit. Searching picks out
+  // the players who match
   function trackScatter(t) {
     if (t.runs.length < 3) return "";
     scoreOne ||= NinjaScore.runScorer(D, S, prep);
-    const W = Math.max(300, Math.min(1208, $("#app").clientWidth) - 34), small = W < 560, H = small ? 300 : 380;
-    const L = small ? 58 : 66, R = 20, top = 28, B = 56, pad = 12, r = t.runs.length > 300 ? 4 : 5;
+    const W = Math.max(300, Math.min(1208, $("#app").clientWidth) - 34), small = W < 560, H = small ? Math.min(560, 300 + 4 * t.runs.length) : Math.min(680, 380 + 4 * t.runs.length);   // Taller with more runs, to fit more names
+    const L = small ? 58 : 66, R = 20, top = 12, B = 56, pad = 12, r = t.runs.length > 300 ? 4 : 5;
     const times = t.runs.map(x => x.Time);
     // The medians sit in the middle of both axes. Each half is evenly spaced on its own: up to the median, then from it to the end
     const axis = (lo, mid, hi, parts, unit) => {
@@ -1677,19 +1680,42 @@ var NinjaScore = (() => {
     const catOf = x => x.Faults === 0 ? 2 : scoreOne(t.ti, x.Faults, x.Time).bonus > 0 ? 1 : 0;
     const hit = x => !state.q || match(x.Player);
     const dots = t.runs.slice().reverse().sort((a, b) => hit(a) - hit(b)).map(x => `<a href="#${x.p.slug}" tabindex="-1" class="sc${catOf(x)}${hit(x) ? "" : " sc-off"}" data-tip="${esc(`<b>${esc(x.Player)}</b><br>${x.Faults}f &middot; ${fmtTime(x.Time)} &middot; ${ord(x.trackPos)} of ${t.runs.length}<br>${fmtInt(x.Points)} points`)}"><circle cx="${X(x.Time).toFixed(1)}" cy="${Y(x.Faults).toFixed(1)}" r="${r}"/></a>`).join("");
-    const rec = t.runs[0], rx = X(rec.Time), flip = rx > W * .7;
+    // Names: each tries spots round its dot, then further out with a line back to it, and takes the first that covers no dot, name or line. At most 50
+    const rec = t.runs[0], pen = document.createElement("canvas").getContext("2d"), family = getComputedStyle(document.body).fontFamily;
+    const taken = t.runs.map(x => [X(x.Time) - r, Y(x.Faults) - r, X(x.Time) + r, Y(x.Faults) + r]), labels = [], leads = [];
+    const free = (a, b, c, d) => !taken.some(o => a < o[2] && c > o[0] && b < o[3] && d > o[1]);
+    for (const [n, x] of (state.q ? t.runs.filter(hit) : t.runs).entries()) {
+      if (labels.length >= 50) break;   // More is hard to read
+      const isRec = x === rec, size = isRec ? 13 : 11, h = size + 1, cx = X(x.Time), cy = Y(x.Faults);
+      pen.font = `${isRec ? 600 : 500} ${size}px ${family}`;
+      const w = pen.measureText(x.Player).width + 2;
+      spots: for (const far of n < 200 ? [3, 10, 18, 28, 40, 54] : [3]) for (let k = 0; k < 16; k++) {
+        const ang = (k / 16) * 2 * Math.PI - Math.PI / 4, ux = Math.cos(ang), uy = Math.sin(ang);
+        const ex = cx + ux * (r + far), ey = cy + uy * (r + far);   // Where the name's nearest edge goes
+        const x0 = ux > .3 ? ex : ux < -.3 ? ex - w : ex - w / 2, y0 = uy > .7 ? ey : uy < -.7 ? ey - h : ey - h / 2;
+        if (x0 < L + 1 || x0 + w > W - 2 || y0 < 1 || y0 + h > H - B - 1 || !free(x0, y0, x0 + w, y0 + h)) continue;
+        const line = [];
+        if (far > 10) {
+          for (let d = r + 2; d < r + far - 1; d += 3) line.push([cx + ux * d - .5, cy + uy * d - .5, cx + ux * d + .5, cy + uy * d + .5]);
+          if (!line.every(o => free(...o))) continue;
+          leads.push(`<line x1="${(cx + ux * r).toFixed(1)}" y1="${(cy + uy * r).toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}"/>`);
+        }
+        taken.push([x0, y0, x0 + w, y0 + h], ...line);
+        labels.push(`<text${isRec ? ' class="sc-rec"' : ""} x="${(x0 + 1).toFixed(1)}" y="${(y0 + size * .88).toFixed(1)}">${esc(x.Player)}</text>`);
+        break spots;
+      }
+    }
     const cats = [0, 1, 2].filter(c => t.runs.some(x => catOf(x) === c));
     return `
       <div class="card chart">
-        <div class="chart-head"><h3>All runs</h3>${cats.length > 1 ? `<div class="legend">${cats.map(c => `<span><i class="sw c${c}"></i>${CATS[c]}</span>`).join("")}</div>` : ""}</div>
+        <div class="chart-head"><h3>All runs</h3><div class="legend sc-key">${cats.length > 1 ? cats.map(c => `<span><i class="sw c${c}"></i>${CATS[c]}</span>`).join("") : ""}<span><i class="sw-med"></i>Median</span></div></div>
         <svg class="scat" viewBox="0 0 ${W} ${H}" role="img" aria-label="Every run on ${esc(t.Track)} by time and faults. The median is ${t.median} faults in ${fmtTime(Math.round(mt))}. The Leaderboard view lists every run.">
           ${yt.map(f => `<line class="sc-grid" x1="${L}" x2="${W - R}" y1="${Y(f).toFixed(1)}" y2="${Y(f).toFixed(1)}"/><text${f === t.median ? ' class="sc-on"' : ""} x="${L - 10}" y="${(Y(f) + 4).toFixed(1)}" text-anchor="end">${f}</text>`).join("")}
           ${xt.map(v => `<line class="sc-grid" x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${top}" y2="${H - B}"/><text${v === mt ? ' class="sc-on"' : ""} x="${X(v).toFixed(1)}" y="${H - B + 18}" text-anchor="middle">${clock(v)}</text>`).join("")}
           <text class="sc-ax" x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">Time</text><text class="sc-ax" transform="translate(10 ${(top + H - B) / 2}) rotate(-90)" text-anchor="middle">Faults</text>
           <line class="sc-med" x1="${mx.toFixed(1)}" x2="${mx.toFixed(1)}" y1="${top}" y2="${H - B}"/><line class="sc-med" x1="${L}" x2="${W - R}" y1="${my.toFixed(1)}" y2="${my.toFixed(1)}"/>
           ${dots}
-          <g class="sc-lab"><text x="${mx.toFixed(1)}" y="${top - 10}" text-anchor="middle">Median ${clock(mt)}</text><text x="${t.median ? L + 8 : W - R}" y="${(my - 7).toFixed(1)}" text-anchor="${t.median ? "start" : "end"}">Median ${t.median}f</text>
-          <text class="sc-rec" x="${(rx + (flip ? 6 : -6)).toFixed(1)}" y="${(Y(rec.Faults) - 11).toFixed(1)}" text-anchor="${flip ? "end" : "start"}">${esc(rec.Player)}</text></g>
+          <g class="sc-lab">${leads.join("")}${labels.join("")}</g>
         </svg>
       </div>`;
   }
@@ -2147,7 +2173,7 @@ var NinjaScore = (() => {
   }
 
   // LEGENDARY 0fs: one row for each colour, most points first. A track somebody has 0f'd is marked, with who got it first; the rest show the closest run so far
-  const LG_COLOURS = [["lg-s", 10000], ["lg-a", 8000], ["lg-b", 0]];   // Each card colour and the fewest points it takes
+  const LG_COLOURS = [["lg-s", 9500], ["lg-a", 8000], ["lg-b", 0]];   // Each card colour and the fewest points it takes
   function viewLegendary() {
     const all = trackList.filter(t => t.Legend), isDone = t => t.runs[0]?.Faults === 0;
     const colour = t => LG_COLOURS.find(([, min]) => t.Legend >= min)[0];
