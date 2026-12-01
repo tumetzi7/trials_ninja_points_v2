@@ -920,7 +920,7 @@ tr.r-Obsidian .meter i { background: linear-gradient(90deg, #c4a8ff, #7c3aed); }
 .enter .ach.ach-legend { animation: ach-in .55s cubic-bezier(.2,.7,.2,1) calc(min(var(--i), 12) * 45ms) backwards, spin 3.5s linear infinite, legend-glow 2.4s ease-in-out infinite; }
 @keyframes legend-glow { 0%, 100% { box-shadow: 0 0 8px -3px var(--tc); } 50% { box-shadow: 0 0 18px -2px color-mix(in srgb, var(--tc) 70%, transparent); } }
 /* Rank guide */
-.th-i { position: relative; } .th-i .info { position: absolute; left: calc(100% + 7px); top: 50%; translate: 0 -50%; }
+.th-i { display: inline-flex; align-items: center; gap: 7px; } .th-i .info { margin: 0; }   /* The word and its i button are centred as one */
 button.info {
   display: inline-grid; place-items: center; width: 16px; height: 16px; margin-left: 4px; padding: 0; vertical-align: 1px;
   border: 1.5px solid color-mix(in srgb, var(--fg) 45%, transparent); border-radius: 50%; background: var(--surface-2); color: color-mix(in srgb, var(--fg) 80%, transparent);
