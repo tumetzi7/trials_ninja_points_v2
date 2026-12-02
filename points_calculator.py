@@ -180,10 +180,10 @@ LOW_FAULT_REACH = 0.20
 # median of all tracks at that level, as if 5 extra runs at the level median had been ridden there. Tracks with lots of runs barely move
 FAULT_MEDIAN_PRIOR_RUNS = 5
 
-# Time. Being faster or slower than the track's median time nudges the level a run is scored at, by at most 0.01 of a level.
-# Half the median time = +0.005 levels; slower loses the same way. It's kept tiny on purpose: fast runs usually also have fewer faults,
-# which already counts, and time is mostly a tiebreaker
-TIME_SHIFT_MAX = 0.01
+# Time. Being faster or slower than the track's median time nudges the level a run is scored at, by at most 0.05 of a level.
+# Half the median time = +0.025 levels (about 1.75% more points at level 8); slower loses the same way. It's kept small on purpose: fast runs usually also have fewer faults,
+# which already counts, so a bigger nudge would mostly reward low faults twice
+TIME_SHIFT_MAX = 0.05
 
 # Track ratings come from the median vote on the rating sheet (see rating_sheet.py). A track nobody voted on counts at its flat level
 # (an unvoted level 7 track is exactly 7.0). This file holds hand-set ratings, which beat the votes for any track listed
@@ -496,7 +496,7 @@ def zero_fault_shift(faults, median_faults, track_rating):
 
 
 def time_scaler(time, median_time):
-    # The tiny level nudge for time: up to +0.01 for being much faster than the median, down to -0.01 for being much slower
+    # The small level nudge for time: up to +0.05 for being much faster than the median, down to -0.05 for being much slower
     return TIME_SHIFT_MAX * max(-1.0, (median_time - time) / median_time)
 
 

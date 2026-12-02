@@ -217,6 +217,7 @@ main { padding-block: 18px 56px; min-width: 0; }
 .scat .sc-on { fill: var(--fg); font-weight: 600; }
 .scat .sc-med { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
 .scat .sc-lab { pointer-events: none; }
+.scat .sc-mkey text { font-family: var(--font-body); font-size: 11px; }
 .scat .sc-lab text { font-family: var(--font-body); font-size: 11px; font-weight: 500; fill: var(--fg); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
 .scat .sc-lab line { stroke: var(--muted); stroke-width: .75; }
 .scat .sc-lab .sc-rec { font-size: 13px; font-weight: 600; }
@@ -276,17 +277,29 @@ main { padding-block: 18px 56px; min-width: 0; }
 .calc-field { display: grid; gap: 6px; }
 .calc-field > span:first-child { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .calc-in { display: flex; gap: 6px; align-items: center; }
+.calc-in input { flex: 1 1 60px; }
+.calc-in .toggles { flex: none; margin-left: 4px; flex-wrap: nowrap; justify-content: flex-end; min-width: 154px; }   /* Same width on both rows, so the boxes end level */
+@media (max-width: 480px) { .calc-in .toggles { min-width: 124px; gap: 4px; margin-left: 2px; } .calc-in .chipbtn { padding-inline: 8px; } .calc-in input { padding-inline: 8px; } }   /* Room for the seconds on a phone */
+.calc-in > span:not(.toggles) { color: var(--muted); font-family: var(--font-data); }
 .calc-form input {
   width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2);
   font-family: var(--font-data); font-size: 14px;
 }
 .calc-form input:focus { outline: none; border-color: var(--accent); }
-.calc-in .chipbtn { flex: none; padding: 7px 12px; }
-.calc-out { padding: 16px; }
+.calc-out { padding: 16px; display: grid; gap: 16px; }
 .foot { padding-top: 8px; padding-bottom: 28px; text-align: center; color: var(--muted); font-size: 13px; }
 .foot .lnk { color: var(--accent); }
 .calc-set { display: grid; gap: 14px; }
-.calc-set.many { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.calc-col { display: grid; gap: 12px; min-width: 0; }
+.calc-side { padding: 0; overflow: visible; }
+.calc-player { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.calc-player > span { flex: none; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.calc-player em { font-style: normal; font-weight: 500; letter-spacing: .04em; text-transform: none; opacity: .8; margin-left: 4px; }
+.calc-player input {
+  flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--fg);
+  font-family: var(--font-data); font-size: 14px;
+}
+.calc-player input:focus { outline: none; border-color: var(--accent); }
 .calc-set-h { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
 .calc-add { justify-self: start; }
 .calc-run { border-bottom: 1px solid var(--line); }
@@ -296,30 +309,60 @@ main { padding-block: 18px 56px; min-width: 0; }
 .calc-run summary b { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
 .calc-run-t { min-width: 0; font-weight: 600; }
 .calc-run-t small { display: block; color: var(--muted); font-weight: 500; font-size: 12px; }
-.calc-run[open] .calc-lines { padding: 0 0 10px 12px; }
+.calc-run[open] .calc-lines { padding-bottom: 10px; }
 .calc-run.off summary b, .calc-run.off .calc-run-t { color: var(--muted); }
 .calc-empty { margin: 0; color: var(--muted); }
-.calc-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 20px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
-.calc-top small { display: block; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.calc-pts { font-family: var(--font-data); font-size: 40px; font-weight: 600; line-height: 1.1; color: var(--accent); font-variant-numeric: tabular-nums; }
-.calc-place { display: grid; gap: 2px; text-align: right; color: var(--muted); font-size: 14px; }
-.calc-place b { color: var(--fg); font-family: var(--font-data); }
-.calc-lines { display: grid; }
-.calc-line { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 0 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
-.calc-line:last-child { border-bottom: 0; }
-.calc-line span { color: var(--muted); font-size: 13px; }
-.calc-line b { font-family: var(--font-data); font-weight: 600; font-variant-numeric: tabular-nums; }
-.calc-line small { grid-column: 2; color: var(--muted); font-size: 12px; }
-@media (max-width: 760px) { .calc { grid-template-columns: minmax(0, 1fr); } .calc-place { text-align: left; } }
+.calc-part { display: grid; gap: 8px; min-width: 0; }
+.calc-part h3 { margin: 0; font: 600 11px/1.4 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.calc-part h3 .lnk { color: var(--fg); }
+.calc-part .facts { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.calc-part .fact { align-content: start; }
+.calc-out .fact b:has(.rank) { display: flex; align-items: center; overflow: visible; font-family: var(--font-body); }   /* The rank as its pill, as on player pages */
+@media (max-width: 480px) { .calc-part .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } .calc-part .fact:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+.calc-part .fact i { font-style: normal; color: var(--muted); font-size: 12px; }
+.calc-part .fact.up b { color: var(--accent); }
+/* The breakdown: a waterfall. Each striped piece is what that step adds (green) or takes off (red), starting where the row above ended */
+:root { --wf-add: #12855c; --wf-off: #d23b45; --wf-base: #7c879c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --wf-add: #1fa97a; --wf-off: #f0555a; --wf-base: #66728a; } }
+:root[data-theme="dark"] { --wf-add: #1fa97a; --wf-off: #f0555a; --wf-base: #66728a; }
+.calc-part h3.wf-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 14px; }
+.wf-h .legend { letter-spacing: 0; text-transform: none; font-weight: 500; }
+.sw.wf-add, .calc-line.add .step { --wf-c: var(--wf-add); } .sw.wf-off, .calc-line.off .step { --wf-c: var(--wf-off); }
+.sw:is(.wf-add, .wf-off), .calc-line:is(.add, .off) .step { box-sizing: border-box; border: 1px solid var(--wf-c); background: repeating-linear-gradient(-45deg, var(--wf-c) 0 2px, color-mix(in srgb, var(--wf-c) 22%, var(--surface)) 2px 6px); }
+.calc-line { display: grid; grid-template-columns: 158px minmax(0, 1fr) 84px; align-items: center; gap: 0 16px; height: 58px; }
+.calc-line.sum { border-top: 1px solid var(--line); }
+.calc-line span { min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.35; }
+.calc-line small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; white-space: nowrap; }
+.calc-line b { font-family: var(--font-data); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.calc-line .calc-v { text-align: right; }
+.calc-line.add b { color: var(--wf-add); } .calc-line.off b { color: var(--wf-off); } .calc-line.same b { color: var(--muted); }
+.calc-line.sum b { color: var(--accent); font-size: 18px; }
+.wf { position: relative; height: 22px; }
+.wf i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 4px; background: var(--wf-base); }
+.wf .cut { -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / .25), #000 min(52px, 100%)); mask-image: linear-gradient(90deg, rgb(0 0 0 / .25), #000 min(52px, 100%)); }
+.wf .step { margin-left: -1px; border-radius: 3px; }   /* Its edges sit on the same pixels as the dashed lines */
+.calc-line.same .step { background: var(--muted); border-radius: 0; }
+.calc-line.sum .wf i { background: var(--accent); }
+.wf u { position: absolute; top: 27px; height: 26px; margin-left: -1px; border-left: 1px dashed var(--muted); opacity: .8; }   /* Where the points stand, carried down to the next row */
+/* Built left to right, row by row: the bar sweeps in (a loss sweeps back from its right end), its number fades in, and the dashed line drops to the next row */
+@media (prefers-reduced-motion: no-preference) {
+  .build .calc-line { --at: calc(var(--i) * .17s); }
+  .build .wf i { animation: wf-sweep .24s cubic-bezier(.3,.7,.2,1) var(--at) backwards; }
+  .build .calc-line.off .step { animation-name: wf-cut; }
+  .build .wf u { animation: wf-drop .11s linear calc(var(--at) + .15s) backwards; }
+  .build .calc-v { animation: wf-num .19s ease-out calc(var(--at) + .08s) backwards; }
+  .build .calc-line.sum .wf i { animation-duration: .33s; }
+}
+@keyframes wf-sweep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes wf-cut { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+@keyframes wf-drop { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes wf-num { from { opacity: 0; transform: translateX(-8px); } }
+@media (max-width: 520px) {
+  .calc-line { grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 7px 12px; height: 80px; }
+  .wf { grid-column: 1 / -1; grid-row: 2; height: 14px; } .wf u { display: none; }
+}
+@media (max-width: 760px) { .calc { grid-template-columns: minmax(0, 1fr); } }
 .calc-field em { font-style: normal; font-weight: 500; letter-spacing: .04em; text-transform: none; opacity: .8; margin-left: 4px; }
-.calc-elo { padding: 14px 0; border-bottom: 1px solid var(--line); display: grid; gap: 6px; }
-.calc-elo > small { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.calc-elo > small .lnk { text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--fg); }
-.calc-elo-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
-.calc-elo-top span { color: var(--muted); font-family: var(--font-data); font-variant-numeric: tabular-nums; }
-.calc-pts.flat { color: var(--muted); }
-.calc-as { text-transform: none; letter-spacing: 0; font-weight: 500; }
-.calc-elo .calc-line b small { color: var(--muted); font-family: var(--font-body); font-weight: 500; margin-left: 4px; }
 
 /* Pass grid */
 .g-levels { margin: -2px 0 12px; }
@@ -704,6 +747,36 @@ tr.r-Divine.in .meter i { animation: grow .8s cubic-bezier(.2,.7,.2,1) calc(var(
 .sh-f { flex: none; width: 78px; height: 81px; margin: 4px 4px -6px -4px; overflow: visible; }
 .rk { display: inline-grid; grid-template-columns: 37px 106px; align-items: center; justify-items: start; gap: 8px; margin-left: 22px; vertical-align: middle; }   /* Shields in one line, the pill always the same distance away; set right a little so the pair sits under Rank */
 .rk .sh-f { width: 37px; height: 39px; margin: -5px 0; }
+/* On the Players board and in the Elo rank guide, the rank is lettering beside its shield, no pill (player pages and the gems keep their pills). Low ranks: plain text in their colour. Diamond up: the lettering shimmers, faster
+   each rank, and keeps its twinkles. Mythic and Divine keep their flowing gradients */
+:is(.rk, .g-rk) .rank:not(.gem) {
+  padding: 0; border: 0 !important; background: none !important; box-shadow: none !important; overflow: visible; gap: 0;
+  font-size: 13px; font-weight: 700; letter-spacing: .01em; animation: none;
+  color: color-mix(in srgb, var(--rc) 85%, var(--fg));
+}
+:is(.rk, .g-rk) .rank:not(.gem)::before, :is(.rk, .g-rk) .rank:not(.gem)::after, :is(.rk, .g-rk) .rank:not(.gem) :is(.ring, .plate, .sky) { display: none !important; }
+:is(.rk, .g-rk) .rank:is(.r-Iron, .r-Bronze, .r-Silver) { font-weight: 600; }
+:is(.rk, .g-rk) .rank:is(.r-Diamond, .r-Champ, .r-Grand-Champ) {
+  background: linear-gradient(90deg, var(--rc) 0 30%, color-mix(in srgb, var(--rc) 25%, #fff) 50%, var(--rc) 70% 100%) 0 0 / 250% 100% !important;
+  -webkit-background-clip: text !important; background-clip: text !important; -webkit-text-fill-color: transparent;
+  animation: tx-shim 4s linear infinite;
+}
+:is(.rk, .g-rk) .rank.r-Champ { animation-duration: 3.2s; }
+:is(.rk, .g-rk) .rank.r-Grand-Champ { animation-duration: 2.4s; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--rc) 45%, transparent)); }
+:is(.rk, .g-rk) .rank.r-Mythic { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--rc) 55%, transparent)); }
+:is(.rk, .g-rk) .rank.r-Divine .dv { font-size: 14px; }
+:is(.rk, .g-rk) .rank.r-Divine { filter: drop-shadow(0 0 8px rgb(255 46 99 / .6)); }
+:is(.rk, .g-rk) .rank:not(.gem) .tw, :is(.rk, .g-rk) .rank:not(.gem) .sp { -webkit-text-fill-color: initial; }
+:is(.rk, .g-rk) .rank:not(.gem) .tw1, :is(.rk, .g-rk) .rank:not(.gem) .sp:nth-child(5) { top: -5px; right: -7px; }
+:is(.rk, .g-rk) .rank:not(.gem) .tw2, :is(.rk, .g-rk) .rank:not(.gem) .sp:nth-child(4) { bottom: -4px; left: 40%; }
+:is(.rk, .g-rk) .rank:not(.gem) .tw3, :is(.rk, .g-rk) .rank:not(.gem) .sp:nth-child(3) { top: -5px; left: 18%; }
+:is(.rk, .g-rk) .rank:not(.gem) .tw4, :is(.rk, .g-rk) .rank:not(.gem) .sp:nth-child(6) { bottom: -4px; right: 8%; }
+:is(.rk, .g-rk) .rank:not(.gem) .tw5, :is(.rk, .g-rk) .rank:not(.gem) .sp:nth-child(7) { top: -6px; left: 62%; }
+:is(.rk, .g-rk) .rank:not(.gem) .tw6 { bottom: -4px; left: -6px; }
+@keyframes tx-shim { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+:root:not([data-theme="dark"]) :is(.rk, .g-rk) .rank.r-Divine .dv { background-image: linear-gradient(90deg, #b3123f, #e0518a, #c98a1a, #b3123f); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.rk, .g-rk) .rank.r-Divine .dv { background-image: linear-gradient(90deg, #ffd76a, #fff, #ff8fa8, #ffd76a); } }
+@media (max-width: 640px) { :is(.rk, .g-rk) .rank:not(.gem) { font-size: 12px; } :is(.rk, .g-rk) .rank.r-Divine .dv { font-size: 13px; } }
 .g-rk { display: inline-flex; align-items: center; gap: 12px; vertical-align: middle; }
 .guide .g-rk { display: inline-grid; grid-template-columns: 46px 84px; justify-items: start; gap: 10px; position: relative; left: 10px; }
 .guide .sh-f { width: 46px; height: 48px; margin: -6px 0; }
@@ -775,8 +848,25 @@ tr.r-Divine.in .meter i { animation: grow .8s cubic-bezier(.2,.7,.2,1) calc(var(
 .lg-who { display: grid; gap: 1px; }
 .lg-who small { font-size: 12px; color: color-mix(in srgb, var(--fg) 85%, var(--muted)); }
 .lg-who b { font-size: 15px; font-weight: 600; color: var(--fg); }
-.lg-f { flex: none; padding: 4px 10px; border-radius: 999px; font: 700 15px/1.2 var(--font-data); color: var(--fg); background: color-mix(in srgb, var(--tc) 22%, var(--surface)); border: 1px solid color-mix(in srgb, var(--tc) 55%, transparent); }
-.lg-done .lg-f { padding: 0; color: var(--tc); background: none; border: 0; }   /* Complete: just the word */
+.lg-f { flex: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 38px; height: 28px; padding: 0 7px; border-radius: 999px; font: 700 15px/1 var(--font-data); color: var(--fg); background: color-mix(in srgb, var(--tc) 22%, var(--surface)); border: 1px solid color-mix(in srgb, var(--tc) 55%, transparent); }
+/* Completed: a tick in a softly tinted badge. A faint light sweeps across it, and the tick draws itself in when the page opens */
+.lg-done .lg-f {
+  position: relative; overflow: hidden; isolation: isolate; color: color-mix(in srgb, var(--tc) 45%, #fff); border-color: color-mix(in srgb, var(--tc) 60%, transparent);
+  background: radial-gradient(120% 120% at 30% 20%, color-mix(in srgb, var(--tc) 38%, var(--surface)), color-mix(in srgb, var(--tc) 22%, var(--surface)));
+  box-shadow: 0 0 10px -4px var(--tc);
+}
+:root:not([data-theme="dark"]) .lg-done .lg-f { color: color-mix(in srgb, var(--tc) 70%, #000); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lg-done .lg-f { color: color-mix(in srgb, var(--tc) 45%, #fff); } }
+.lg-done .lg-f::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / .16) 50%, transparent 70%); transform: translateX(-120%);
+  animation: lg-tick-shine 3.2s ease-in-out infinite;
+}
+.lg-f svg { width: 17px; height: 17px; }
+.lg-f svg path { stroke-dasharray: 14; }
+.enter .lg-f svg path { animation: lg-tick .5s cubic-bezier(.3,.7,.2,1) calc(min(var(--i), 12) * 45ms + .35s) backwards; }
+@keyframes lg-tick { from { stroke-dashoffset: 14; } }
+@keyframes lg-tick-shine { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
 /* Player badges. Top 3 and #1 Zero Faulter use the top ranks' animations (a ring of light, flowing text, twinkles, a constant shine
    and a glow) in their own colour; the level badges are tinted by level */
 /* Shields have different reaches (--ext, half their visible width), so each is pulled in to leave the same gap before every name */
@@ -1134,6 +1224,8 @@ var NinjaScore = (() => {
   }
   // Points a median pass on a track of this rating is worth
   const worthFn = S => { const { llw, scale } = curve(S); return l => scale * Math.exp(interp(l, llw)); };
+  // And back: the level whose median pass is worth this many points
+  const levelFn = S => { const { llw, scale } = curve(S), inv = llw.map(([l, w]) => [w, l]); return w => interp(Math.log(w / scale), inv); };
 
   // Scores one run: the level it's scored at (rating + 0f bonus + time nudge) and its points. Every step is kept so the
   // Calculator tab can show its working
@@ -1167,9 +1259,7 @@ var NinjaScore = (() => {
   // best first; `highestLevel` is the hardest official level they've passed (the rank gate). score() uses it for everyone, and the
   // "Suggested tracks" panel uses it to try out runs a player hasn't ridden yet
   function playerScorer(S) {
-    const { llw, scale } = curve(S);
-    const inv = llw.map(([l, w]) => [w, l]);
-    const levelFromWorth = w => interp(Math.log(w / scale), inv);
+    const levelFromWorth = levelFn(S);
     const eloFromLevel = l => Math.max(0, roundEven(interp(l, S.elo_curve)));
     const rankFromLevel = l => {
       const R = S.ranks, T = S.rank_tiers;
@@ -1214,7 +1304,7 @@ var NinjaScore = (() => {
     return { runScore, runLevel, players };
   }
 
-  return { interp, roundEven, prepare, score, worthFn, runScorer, playerScorer };
+  return { interp, roundEven, prepare, score, worthFn, levelFn, runScorer, playerScorer };
 })();
 </script>
 <script>
@@ -1353,7 +1443,8 @@ var NinjaScore = (() => {
   // What the page currently has switched on: the search text, which levels are filtered, the sort order, "0f only", and so on.
   // Every redraw reads from here. A few choices (like Level progress) are remembered by your browser for next time
   const PAGE = 100;   // Rows per page in long tables; "Show more" adds another page
-  const state = { q: "", totalLevels: new Set(), totalSort: { key: "points", dir: -1 }, zeroOnly: false, shown: PAGE, levels: new Set(), sorts: {}, trackTab: "board", eloBar: null, missing: null, gridLevel: 8, gridSort: { key: "rating", dir: -1 }, ptab: "runs", rideAll: false, runLevels: new Set(), calc: { runs: [{ track: null, trackText: "", faults: "", time: "" }], player: null, playerText: "" } };
+  const newCalcRun = () => ({ track: null, trackText: "", faults: "", min: "", sec: "", autoF: 1, autoT: 1 });
+  const state = { q: "", totalLevels: new Set(), totalSort: { key: "points", dir: -1 }, zeroOnly: false, shown: PAGE, levels: new Set(), sorts: {}, trackTab: "board", eloBar: null, missing: null, gridLevel: 8, gridSort: { key: "rating", dir: -1 }, ptab: "runs", rideAll: false, runLevels: new Set(), calc: { runs: [newCalcRun()], player: null, playerText: "" } };
   const match = (...fields) => !state.q || fields.some(f => f.toLowerCase().includes(state.q));
   let lastList = "players";
   // BACK. Every page you open in this tab is remembered with how you left it (scroll, search, tabs, filters, sorting and anything
@@ -1664,7 +1755,7 @@ var NinjaScore = (() => {
     if (t.runs.length < 3) return "";
     scoreOne ||= NinjaScore.runScorer(D, S, prep);
     const W = Math.max(300, Math.min(1208, $("#app").clientWidth) - 34), small = W < 560, H = small ? Math.min(560, 300 + 4 * t.runs.length) : Math.min(680, 380 + 4 * t.runs.length);   // Taller with more runs, to fit more names
-    const L = small ? 58 : 66, R = 20, top = 12, B = 56, pad = 12, r = t.runs.length > 300 ? 4 : 5;
+    const L = small ? 58 : 66, R = 20, top = 30, B = 56, pad = 12, r = t.runs.length > 300 ? 4 : 5;
     const times = t.runs.map(x => x.Time);
     // The medians sit in the middle of both axes. Each half is evenly spaced on its own: up to the median, then from it to the end
     const axis = (lo, mid, hi, parts, unit) => {
@@ -1682,7 +1773,7 @@ var NinjaScore = (() => {
     const dots = t.runs.slice().reverse().sort((a, b) => hit(a) - hit(b)).map(x => `<a href="#${x.p.slug}" tabindex="-1" class="sc${catOf(x)}${hit(x) ? "" : " sc-off"}" data-tip="${esc(`<b>${esc(x.Player)}</b><br>${x.Faults}f &middot; ${fmtTime(x.Time)} &middot; ${ord(x.trackPos)} of ${t.runs.length}<br>${fmtInt(x.Points)} points`)}"><circle cx="${X(x.Time).toFixed(1)}" cy="${Y(x.Faults).toFixed(1)}" r="${r}"/></a>`).join("");
     // Names: each tries spots round its dot, then further out with a line back to it, and takes the first that covers no dot, name or line. At most 50
     const rec = t.runs[0], pen = document.createElement("canvas").getContext("2d"), family = getComputedStyle(document.body).fontFamily;
-    const taken = t.runs.map(x => [X(x.Time) - r, Y(x.Faults) - r, X(x.Time) + r, Y(x.Faults) + r]), labels = [], leads = [];
+    const taken = t.runs.map(x => [X(x.Time) - r, Y(x.Faults) - r, X(x.Time) + r, Y(x.Faults) + r]).concat([[L, 0, L + 80, top - 4]]), labels = [], leads = [];   // Names keep off the median key
     const free = (a, b, c, d) => !taken.some(o => a < o[2] && c > o[0] && b < o[3] && d > o[1]);
     for (const [n, x] of (state.q ? t.runs.filter(hit) : t.runs).entries()) {
       if (labels.length >= 50) break;   // More is hard to read
@@ -1708,11 +1799,12 @@ var NinjaScore = (() => {
     const cats = [0, 1, 2].filter(c => t.runs.some(x => catOf(x) === c));
     return `
       <div class="card chart">
-        <div class="chart-head"><h3>All runs</h3><div class="legend sc-key">${cats.length > 1 ? cats.map(c => `<span><i class="sw c${c}"></i>${CATS[c]}</span>`).join("") : ""}<span><i class="sw-med"></i>Median</span></div></div>
-        <svg class="scat" viewBox="0 0 ${W} ${H}" role="img" aria-label="Every run on ${esc(t.Track)} by time and faults. The median is ${t.median} faults in ${fmtTime(Math.round(mt))}. The Leaderboard view lists every run.">
-          ${yt.map(f => `<line class="sc-grid" x1="${L}" x2="${W - R}" y1="${Y(f).toFixed(1)}" y2="${Y(f).toFixed(1)}"/><text${f === t.median ? ' class="sc-on"' : ""} x="${L - 10}" y="${(Y(f) + 4).toFixed(1)}" text-anchor="end">${f}</text>`).join("")}
+        <div class="chart-head"><h3>All runs</h3><div class="legend sc-key">${cats.length > 1 ? cats.map(c => `<span><i class="sw c${c}"></i>${CATS[c]}</span>`).join("") : ""}</div></div>
+        <svg class="scat" viewBox="0 0 ${W} ${H}" role="img" aria-label="Every run on ${esc(t.Track)} by time and faults. The median is ${Math.round(t.median)} faults in ${fmtTime(Math.round(mt))}. The Leaderboard view lists every run.">
+          ${yt.map(f => `<line class="sc-grid" x1="${L}" x2="${W - R}" y1="${Y(f).toFixed(1)}" y2="${Y(f).toFixed(1)}"/><text${f === t.median ? ' class="sc-on"' : ""} x="${L - 10}" y="${(Y(f) + 4).toFixed(1)}" text-anchor="end">${Math.round(f)}</text>`).join("")}
           ${xt.map(v => `<line class="sc-grid" x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${top}" y2="${H - B}"/><text${v === mt ? ' class="sc-on"' : ""} x="${X(v).toFixed(1)}" y="${H - B + 18}" text-anchor="middle">${clock(v)}</text>`).join("")}
           <text class="sc-ax" x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">Time</text><text class="sc-ax" transform="translate(10 ${(top + H - B) / 2}) rotate(-90)" text-anchor="middle">Faults</text>
+          <g class="sc-mkey"><line class="sc-med" x1="${L}" x2="${L + 18}" y1="${top - 12}" y2="${top - 12}"/><text x="${L + 24}" y="${top - 8}">Median</text></g>
           <line class="sc-med" x1="${mx.toFixed(1)}" x2="${mx.toFixed(1)}" y1="${top}" y2="${H - B}"/><line class="sc-med" x1="${L}" x2="${W - R}" y1="${my.toFixed(1)}" y2="${my.toFixed(1)}"/>
           ${dots}
           <g class="sc-lab">${leads.join("")}${labels.join("")}</g>
@@ -1741,7 +1833,7 @@ var NinjaScore = (() => {
         <div class="facts">
           <div class="fact"><small>Rating</small><b>${t.Rating.toFixed(2)}</b></div>
           <div class="fact"><small>Passes</small><b>${t.runs.length}</b></div>
-          <div class="fact"><small>Median faults</small><b>${t.median ?? "&ndash;"}</b></div>
+          <div class="fact"><small>Median faults</small><b>${t.median == null ? "&ndash;" : Math.round(t.median)}</b></div>
           <div class="fact"><small>Fastest</small><b>${rec ? fmtTime(fastest.Time) : "&ndash;"}</b></div>
           <div class="fact"><small>Record</small><b class="txt">${rec ? esc(rec.Player) : "&ndash;"}</b></div>
         </div>
@@ -1764,13 +1856,9 @@ var NinjaScore = (() => {
   const findTrack = s => { const k = s.trim().toLowerCase(); return trackByLabel.get(k) || byName.get(k) || null; };
   // "1:23.456", "1:23", "83.456" or "83" (seconds) to ms; null if it isn't a time
   const parseTime = s => {
-    s = s.trim();
-    let m = s.match(/^(\d+):(\d{1,2})(?:\.(\d{1,3}))?$/);
-    if (m) return +m[1] * 60000 + +m[2] * 1000 + +(m[3] || "0").padEnd(3, "0");
-    m = s.match(/^(\d+)(?:\.(\d{1,3}))?$/);
-    return m ? +m[1] * 1000 + +(m[2] || "0").padEnd(3, "0") : null;
+    const m = s.trim().match(/^(?:(\d+):)?(\d*)(?:\.(\d{0,3}))?$/);
+    return m ? +(m[1] || 0) * 60000 + +m[2] * 1000 + +(m[3] || "").padEnd(3, "0") : null;
   };
-  const fmtSigned = (v, d) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(d);
   const playerByLower = new Map(players.map(p => [p.Player.toLowerCase(), p]));
   const findPlayer = s => playerByLower.get(s.trim().toLowerCase()) || null;
 
@@ -1800,28 +1888,27 @@ var NinjaScore = (() => {
   function eloImpact({ p, live, res }, runs) {
     if (!live.length) {
       const own = runs[0].own;
-      return `<div class="calc-elo"><small>For ${pLink(p)}</small><p class="calc-empty">${runs.length > 1 ? "Their own runs on these tracks are better, so these" : `Their own run here (${own.Faults}f, ${fmtTime(own.Time)}) is better, so this`} wouldn't change anything.</p></div>`;
+      return part(`For ${pLink(p)}`, `<p class="calc-empty">${runs.length > 1 ? "Their own runs on these tracks are better, so these" : `Their own run here (${own.Faults}f, ${fmtTime(own.Time)}) is better, so this`} wouldn't change anything.</p>`);
     }
     const after = res.players[p.pi];
     const order = res.players.map((s, i) => i).filter(i => res.players[i].Ranked)
       .sort((a, b) => res.players[b].Elo - res.players[a].Elo || res.players[b].PlayerScore - res.players[a].PlayerScore);
-    const place = after.Ranked ? order.indexOf(p.pi) + 1 : null;
-    const dElo = after.Elo - p.Elo, dPts = Math.round(after.TotalPoints - p.TotalPoints);
-    const placeText = pl => pl ? ord(pl) : "unranked";
-    const change = (a, b) => a === b ? `<b>${a}</b> <small>no change</small>` : `${a} &rarr; <b>${b}</b>`;
+    const place = after.Ranked ? ord(order.indexOf(p.pi) + 1) : "Unranked", was = p.Place ? ord(p.Place) : "Unranked";
     const own = runs.length === 1 ? runs[0].own : null;
-    return `
-      <div class="calc-elo">
-        <small>For ${pLink(p)}${own ? ` &middot; replaces their ${own.Faults}f run` : runs.length > 1 ? ` &middot; ${live.length} run${live.length === 1 ? "" : "s"} together` : ""}</small>
-        <div class="calc-elo-top"><b class="calc-pts${dElo > 0 ? "" : " flat"}">${dElo > 0 ? "+" : dElo < 0 ? "−" : "±"}${fmtInt(Math.abs(dElo))}</b><span>Elo, ${fmtInt(p.Elo)} &rarr; ${fmtInt(after.Elo)}</span></div>
-        <div class="calc-lines">
-          ${line("Place", change(placeText(p.Place), placeText(place)))}
-          ${line("Rank", change(esc(p.Rank), esc(after.Rank)))}
-          ${line("Total points", `${dPts < 0 ? "−" : "+"}${fmtInt(Math.abs(dPts))}`, `${fmtInt(Math.round(p.TotalPoints))} &rarr; ${fmtInt(Math.round(after.TotalPoints))}${own ? `; this run's ${fmtInt(runs[0].points)} replaces their old ${fmtInt(own.Points)}` : ""}`)}
-        </div>
-      </div>`;
+    const change = (k, a, b) => fact(k, fmtChange(b - a), `${fmtInt(a)} &rarr; ${fmtInt(b)}`, b > a ? "up" : "");
+    return part(`For ${pLink(p)}${own ? ` &middot; Replaces their ${own.Faults}f run` : ""}`, `<div class="facts">
+          ${change("Elo", p.Elo, after.Elo)}
+          ${change("Total points", Math.round(p.TotalPoints), Math.round(after.TotalPoints))}
+          ${fact("Place", place, place === was ? "No change" : `From ${was}`)}
+          ${fact("Rank", rankChip(after.Rank), after.Rank === p.Rank ? "No change" : `From ${esc(p.Rank)}`)}
+        </div>`);
   }
-  const line = (k, v, note) => `<div class="calc-line"><span>${k}</span><b>${v}</b>${note ? `<small>${note}</small>` : ""}</div>`;
+  // The result box is made of these: a titled part, a fact in a row of facts, and a line of the breakdown
+  const fmtChange = v => (v > 0 ? "+" : v < 0 ? "−" : "") + fmtInt(Math.abs(v));
+  const part = (title, html) => `<section class="calc-part"><h3>${title}</h3>${html}</section>`;
+  const breakdown = html => `<section class="calc-part"><h3 class="wf-h">Breakdown<span class="legend"><span><i class="sw wf-add"></i>Added</span><span><i class="sw wf-off"></i>Removed</span></span></h3>${html}</section>`;
+  const fact = (k, v, note, cls = "") => `<div class="fact ${cls}"><small>${k}</small><b>${v}</b><i>${note}</i></div>`;
+  const line = (k, v, note, cls, bar, sub = "", i = 0) => `<div class="calc-line ${cls}" style="--i:${i}"><span>${k}<small>${note}</small></span><div class="wf">${bar}</div><span class="calc-v"><b>${v}</b>${sub && `<small>${sub}</small>`}</span></div>`;
 
   // The medians the calculator fills in, rounded: the ones the track would have with the new run counted (in place of the picked
   // player's own run there), so a median run scores as one. The faults median is blended with the level's, so adding a run at it
@@ -1842,29 +1929,50 @@ var NinjaScore = (() => {
     p2[t.ti] = { ...prep[t.ti], runs: t.runs.length + 1, rawMedianFaults: midOf([...t.runs.map(r => r.Faults), f].sort(by)), medianTime: midOf([...t.runs.map(r => r.Time), tm].sort(by)) };
     return p2;
   }
-  // Refills the boxes the Median buttons filled, after the track or player changes
+  // Each run's faults and time can follow the track's median, or a share of it (autoF and autoT: 1, 1/2 or 1/3; null once typed over)
+  const SHARES = [[1, "Median"], [1 / 2, "½"], [1 / 3, "⅓"]];
+  const setTime = (x, ms) => { [x.min, x.sec] = ms ? fmtTime(ms).split(":") : ["", ""]; };
+  const noTime = x => !x.min.trim() && !x.sec.trim();   // Both boxes blank: the median
+  const runTime = x => parseTime(`${x.min.trim() || 0}:${x.sec.trim()}`);
+  const calcOn = (x, k, v) => k === "zero" ? x.faults.trim() === "0" : x[k] === v;
+  // Refills the boxes that follow the median (after the track or player changes), and marks the buttons in use
   function calcRefill() {
     state.calc.runs.forEach((x, i) => {
-      if (!x.track || !(x.autoF || x.autoT)) return;
-      const m = calcMedians(x.track, state.calc.player);
-      if (x.autoF) x.faults = String(m.faults);
-      if (x.autoT) x.time = m.time ? fmtTime(m.time) : "";
-      const f = $(`[data-calc="faults"][data-i="${i}"]`), t = $(`[data-calc="time"][data-i="${i}"]`);
-      if (f) { f.value = x.faults; t.value = x.time; }
+      if (x.track && (x.autoF || x.autoT)) {
+        const m = calcMedians(x.track, state.calc.player);
+        if (x.autoF) x.faults = String(Math.max(1, Math.round(m.faults * x.autoF)));
+        if (x.autoT) setTime(x, Math.round(m.time * x.autoT));
+      }
+      ["faults", "min", "sec"].forEach(k => { const el = $(`[data-calc="${k}"][data-i="${i}"]`); if (el && el.value !== x[k]) el.value = x[k]; });
+      document.querySelectorAll(`[data-calc-set][data-i="${i}"]`).forEach(b => b.setAttribute("aria-pressed", calcOn(x, b.dataset.calcSet, +b.dataset.v)));
     });
   }
-  // One made-up run's points, step by step
-  function calcLines({ r, f, tm, points }) {
-    if (r.legend) return line("Legendary 0f", fmtInt(r.legend), "set points for a 0f on this track");
-    const fadeAt = Math.max(S.low_fault_reach * r.medianFaults, 2);
-    const bonusText = f === 0 ? `full bonus` : r.bonus > 0 ? `${Math.round(r.bonus / r.fullBonus * 100)}% kept (1f keeps ${tidy(S.low_fault_share * 100)}%), gone at ${tidy(fadeAt).toFixed(1)}f` : `none from ${tidy(fadeAt).toFixed(1)}f`;
+  // One made-up run's points, step by step: what each step adds. Each is the change between two rounded totals, so they always add up
+  function calcLines({ r, f, tm, points, scorer, t }) {
+    if (r.legend) return line("Legendary 0f", fmtInt(points), "Set points for a 0f", "sum", `<i style="width:100%"></i>`);
+    // It starts from what a run at the track's median faults and time scores (the same medians the Median buttons fill in), so a run
+    // at the medians shows 0 for both. The faults step is everything they do: the 0f bonus (what's left of it, when it isn't a 0f) and the fault multiplier.
+    // Then time. Each step is scored for real, so they add up to the points
+    const levelOf = NinjaScore.levelFn(S), med = calcMedians(t, state.calc.player), mt = med.time || tm;
+    const base = scorer(t.ti, med.faults, mt).points, timeless = scorer(t.ti, f, mt).points;   // Before time counts
+    const at = [base, timeless].map(v => NinjaScore.roundEven(v)).concat(points);
+    // The same steps in levels: how far each moves the run's effective level (the level whose median pass is worth as much)
+    const lv = [base, timeless, r.points].map(v => Math.round(levelOf(v) * 100));
+    const shift = i => { const d = lv[i] - lv[i - 1]; return `${d > 0 ? "+" : d < 0 ? "−" : ""}${(Math.abs(d) / 100).toFixed(2)} levels`; };
+    // Where each total is drawn: a step too small to see is drawn a little wider, and everything after it moves along, so the rows line up
+    // The bars start at 75% of the lowest total (and fade in there, to show they're cut), so the steps are big enough to compare
+    const from = Math.min(...at) * .75, least = (Math.max(...at) - from) * .012, x = [at[0]];
+    for (const i of [1, 2]) { const d = at[i] - at[i - 1]; x[i] = x[i - 1] + Math.sign(d) * Math.max(Math.abs(d), least); }
+    const top = Math.max(...x), wide = v => `${(v / (top - from) * 100).toFixed(2)}%`, pos = v => wide(v - from), drop = i => `<u style="left:${pos(x[i])}"></u>`;
+    const step = (i, k, note) => {
+      const d = at[i] - at[i - 1], lo = Math.min(x[i], x[i - 1]);
+      return line(k, fmtChange(d), note, d > 0 ? "add" : d < 0 ? "off" : "same", `<i class="step" style="left:${pos(lo)};width:calc(${wide(Math.abs(x[i] - x[i - 1]))} + 1px)"></i>${drop(i)}`, shift(i), i);
+    };
     return `
-        ${line("Track rating", r.rating.toFixed(2), (r.scoredRating !== r.rating ? `scored as ${r.scoredRating.toFixed(3)} (level 9 and up count ${tidy(S.top_rating_spread * 100)}% of the decimals)` : ""))}
-        ${line("0f bonus", `${fmtSigned(r.bonus, 2)} levels`, `${bonusText} (up to ${r.fullBonus.toFixed(2)})`)}
-        ${line("Time", `${fmtSigned(r.timeShift, 3)} levels`, r.medianTime > 0 ? `${fmtTime(Math.round(tm))} against a median of ${fmtTime(Math.round(r.medianTime))}` : "no runs yet to compare with")}
-        ${line("Scored at", `level ${r.level.toFixed(2)}`, `a median pass there is worth ${fmtInt(Math.round(r.worth))}`)}
-        ${line("Faults", `×${r.mult.toFixed(3)}`, `${+f.toFixed(1)}f against a median of ${Math.round(r.medianFaults)}; most faults can move it is ±${tidy(r.cap * 100)}%`)}
-        ${line("Points", fmtInt(points), `${fmtInt(Math.round(r.worth))} × ${r.mult.toFixed(3)}`)}`;
+        ${line("Track rating", fmtInt(at[0]), `Median pass, level ${r.rating.toFixed(2)}`, "", `<i class="cut" style="width:${pos(x[0])}"></i>${drop(0)}`)}
+        ${step(1, f === 0 ? "0f bonus" : "Faults", `${f}f, median ${med.faults}f`)}
+        ${step(2, "Time", r.medianTime > 0 ? `${fmtTime(tm)}, median ${fmtTime(mt)}` : "No runs yet to compare")}
+        ${line("Points", fmtInt(points), `Effective level ${(lv[2] / 100).toFixed(2)}`, "sum", `<i class="cut" style="width:${pos(x[2])}"></i>`, "", 3)}`;
   }
   // The result box. One run shows its full breakdown; several show their total, and each run opens to its own breakdown
   function calcResult() {
@@ -1875,10 +1983,10 @@ var NinjaScore = (() => {
       const t = x.track;
       if (!t) { bad.push("No track by that name. Pick one from the list."); return; }
       const med = calcMedians(t, c.player);
-      const f = x.faults.trim() === "" ? med.faults : Number(x.faults), tm = x.time.trim() === "" ? med.time : parseTime(x.time);
+      const f = x.faults.trim() === "" ? med.faults : Number(x.faults), tm = noTime(x) ? med.time : runTime(x);
       const on = filled.length > 1 ? `${esc(t.Track)}: ` : "";
-      if (tm == null || (tm <= 0 && !(x.time.trim() === "" && !t.runs.length)) || tm >= 1800000) bad.push(`${on}${tm == null ? "Times look like 1:23.456" : "Times go up to 30 minutes"}.`);
-      else if (!(Number.isFinite(f) && f >= 0 && f <= 499)) bad.push(`${on}Faults go from 0 to 499.`);
+      if (tm == null || (tm <= 0 && !(noTime(x) && !t.runs.length)) || tm >= 1800000) bad.push(`${on}${tm == null ? "Times are minutes and seconds, like 1 and 23.456" : "Times are over 0 and under 30 minutes"}.`);
+      else if (!(Number.isInteger(f) && f >= 0 && f <= 499)) bad.push(`${on}Faults are whole numbers from 0 to 499.`);
       else runs.push({ t, f, tm });
     });
     const errors = bad.map(m => `<p class="calc-empty">${m}</p>`).join("");
@@ -1887,8 +1995,9 @@ var NinjaScore = (() => {
     const score2 = sim?.live.length ? NinjaScore.runScorer(D, S, sim.prep2) : null;
     runs.forEach(x => {
       x.live = !!sim && !x.why;
-      x.r = (x.live ? score2 : p ? scoreRun : NinjaScore.runScorer(D, S, prepWith(x.t, x.f, x.tm)))(x.t.ti, x.f, x.tm);
-      x.points = Math.round(x.r.points);
+      x.scorer = x.live ? score2 : p ? scoreRun : NinjaScore.runScorer(D, S, prepWith(x.t, x.f, x.tm));
+      x.r = x.scorer(x.t.ti, x.f, x.tm);
+      x.points = NinjaScore.roundEven(x.r.points);
       // Places: against the other runs, without the player's own run on this track if this one replaces it
       const others = x.live && x.own ? x.t.runs.filter(y => y !== x.own) : x.t.runs;
       x.of = others.length + 1;
@@ -1896,65 +2005,85 @@ var NinjaScore = (() => {
       x.overall = x.live ? sim.res.runScore.filter((v, i) => i !== x.idx && v > x.r.points).length + 1 : allRuns.filter(y => y.score > x.r.points).length + 1;
       x.overallOf = x.live ? sim.D2.runs.length : allRuns.length + 1;
     });
-    const impact = sim ? eloImpact(sim, runs) : c.playerText.trim() ? `<div class="calc-elo"><p class="calc-empty">No player by that name. Pick one from the list.</p></div>` : "";
+    const impact = sim ? eloImpact(sim, runs) : c.playerText.trim() ? `<p class="calc-empty">No player by that name. Pick one from the list.</p>` : "";
     if (runs.length === 1) {
       const x = runs[0];
-      return `
-      ${errors}
-      <div class="calc-top">
-        <div><small>Points${x.live ? ` <span class="calc-as">as ${esc(p.Player)}'s run</span>` : ""}</small><b class="calc-pts">${fmtInt(x.points)}</b></div>
-        <div class="calc-place">
-          <span><b>${ord(x.place)}</b> of ${fmtInt(x.of)} on ${esc(x.t.Track)}</span>
-          <span><b>${ord(x.overall)}</b> of ${fmtInt(x.overallOf)} runs overall</span>
-        </div>
-      </div>
+      return `${errors}
+      ${part(`${esc(x.t.Track)}${x.live ? ` &middot; As ${esc(p.Player)}'s run` : ""}`, `<div class="facts">
+          ${fact("Points", fmtInt(x.points), `${x.f}f${x.tm ? ` in ${fmtTime(x.tm)}` : ""}`, "up")}
+          ${fact("On this track", ord(x.place), `Of ${fmtInt(x.of)} run${x.of === 1 ? "" : "s"}`)}
+          ${fact("Overall", ord(x.overall), `Of ${fmtInt(x.overallOf)} runs`)}
+        </div>`)}
       ${impact}
-      <div class="calc-lines">${calcLines(x)}</div>`;
+      ${breakdown(`<div class="calc-lines">${calcLines(x)}</div>`)}`;
     }
-    const why = x => x.why === "own" ? "their own run is better" : x.why === "other" ? "another run here is better" : `${ord(x.place)} of ${fmtInt(x.of)}`;
+    const why = x => x.why === "own" ? "Their own run is better" : x.why === "other" ? "Another run here is better" : `${ord(x.place)} of ${fmtInt(x.of)}`;
     const counted = runs.filter(x => !x.why);
-    return `
-      ${errors}
-      <div class="calc-top">
-        <div><small>Points <span class="calc-as">${counted.length} run${counted.length === 1 ? "" : "s"}${p ? ` as ${esc(p.Player)}'s` : ""}</span></small><b class="calc-pts">${fmtInt(counted.reduce((s, x) => s + x.points, 0))}</b></div>
-      </div>
+    return `${errors}
+      ${part("All runs", `<div class="facts">
+          ${fact("Points", fmtInt(counted.reduce((s, x) => s + x.points, 0)), "Added together", "up")}
+          ${fact("Runs", counted.length, counted.length < runs.length ? `${runs.length - counted.length} not counted` : "All counted")}
+        </div>`)}
       ${impact}
-      <div class="calc-runs">${runs.map(x => `
+      ${breakdown(`<div>${runs.map(x => `
         <details class="calc-run${x.why ? " off" : ""}">
-          <summary><span class="calc-run-t">${esc(x.t.Track)} <small>${+x.f.toFixed(1)}f &middot; ${x.tm ? `${fmtTime(Math.round(x.tm))} &middot; ` : ""}${why(x)}</small></span><b>${fmtInt(x.points)}</b></summary>
+          <summary><span class="calc-run-t">${esc(x.t.Track)} <small>${x.f}f &middot; ${x.tm ? `${fmtTime(x.tm)} &middot; ` : ""}${why(x)}</small></span><b>${fmtInt(x.points)}</b></summary>
           <div class="calc-lines">${calcLines(x)}</div>
-        </details>`).join("")}</div>`;
+        </details>`).join("")}</div>`)}`;
+  }
+  // Redraws the result box. build: the breakdown builds itself again. Otherwise (while typing) its bars slide from where they were
+  function showCalc(build) {
+    const out = $("#calc-out"), bars = () => [...out.querySelectorAll(".calc-lines")].map(l => [...l.querySelectorAll(".wf i, .wf u")]);
+    const still = build || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const was = still ? [] : bars().map(l => l.map(el => { const { left, width } = getComputedStyle(el); return { left, width }; }));
+    const open = [...out.querySelectorAll(".calc-run")].map(d => d.open);
+    out.classList.toggle("build", build);
+    out.innerHTML = calcResult();
+    const runs = out.querySelectorAll(".calc-run");
+    if (runs.length === open.length) runs.forEach((d, i) => { d.open = open[i]; });   // Opened runs stay open
+    if (was.length) bars().forEach((l, i) => {
+      if (was[i]?.length !== l.length) return;
+      l.forEach((el, j) => { if (was[i][j].left !== "auto") { const { left, width } = getComputedStyle(el); el.animate([was[i][j], { left, width }], { duration: 215, easing: "cubic-bezier(.3,.7,.2,1)" }); } });
+    });
   }
   const CALC_MAX = 10;   // Most runs the calculator takes at once
-  const newCalcRun = () => ({ track: null, trackText: "", faults: "", time: "" });
   function viewCalc(fromTrack, fromPlayer, fromFaults) {
     const c = state.calc;
     if (location.hash !== prevKey && !restoring) {   // Only when the link is first opened, so a redraw doesn't undo what's been typed since
-      if (fromTrack) c.runs = [{ ...newCalcRun(), track: fromTrack, trackText: trackLabel(fromTrack), faults: fromFaults ?? "" }];
+      if (fromTrack) c.runs = [{ ...newCalcRun(), track: fromTrack, trackText: trackLabel(fromTrack), ...(fromFaults != null && { faults: fromFaults, autoF: null }) }];
       if (fromPlayer) { c.player = fromPlayer; c.playerText = fromPlayer.Player; }
       calcRefill();
     }
     const many = c.runs.length > 1;
+    const chip = (x, i, k, v, text, name) => `<button type="button" class="chipbtn" data-calc-set="${k}" data-v="${v}" data-i="${i}" aria-pressed="${calcOn(x, k, v)}" aria-label="${name}">${text}</button>`;
+    // Faults get Median, ½ and 0f, time gets Median, ½ and ⅓, so the two rows of buttons line up
+    const chips = (x, i, k, what) => SHARES.filter(([v]) => k === "autoT" || v !== 1 / 3).map(([v, text]) => chip(x, i, k, v, text, `${v === 1 ? "Median" : `${text} of the median`} ${what}`)).join("");
     const form = c.runs.map((x, i) => `
-          <div class="calc-set${many ? " many" : ""}">
+          <div class="card calc-form calc-set">
             ${many ? `<div class="calc-set-h"><span>Run ${i + 1}</span><button type="button" class="chipbtn" data-calc-del="${i}" aria-label="Remove run ${i + 1}">Remove</button></div>` : ""}
             <label class="calc-field"><span>Track</span>
               <input data-calc="track" data-i="${i}" data-combo="tracks" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="Type a track name" autocomplete="off" value="${esc(x.trackText)}"></label>
-            <label class="calc-field"><span>Faults</span>
-              <span class="calc-in"><input data-calc="faults" data-i="${i}" type="number" inputmode="decimal" min="0" max="499" step="any" placeholder="median" value="${esc(x.faults)}"><button type="button" class="chipbtn" data-calc-median="faults" data-i="${i}">Median</button><button type="button" class="chipbtn" data-calc-zero data-i="${i}">0f</button></span></label>
-            <label class="calc-field"><span>Time</span>
-              <span class="calc-in"><input data-calc="time" data-i="${i}" inputmode="decimal" placeholder="median, or 1:23.456" autocomplete="off" value="${esc(x.time)}"><button type="button" class="chipbtn" data-calc-median="time" data-i="${i}">Median</button></span></label>
+            <div class="calc-field">
+              <span>Faults</span>
+              <div class="calc-in"><input data-calc="faults" data-i="${i}" inputmode="numeric" aria-label="Faults" placeholder="Median" autocomplete="off" value="${esc(x.faults)}"><span class="toggles">${chips(x, i, "autoF", "faults")}${chip(x, i, "zero", 0, "0f", "0 faults")}</span></div></div>
+            <div class="calc-field">
+              <span>Time</span>
+              <div class="calc-in"><input data-calc="min" data-i="${i}" inputmode="decimal" aria-label="Minutes" placeholder="Minutes" autocomplete="off" value="${esc(x.min)}"><span>:</span><input data-calc="sec" data-i="${i}" inputmode="decimal" aria-label="Seconds" placeholder="Seconds" autocomplete="off" value="${esc(x.sec)}"><span class="toggles">${chips(x, i, "autoT", "time")}</span></div></div>
           </div>`).join("");
+    // Left: a box for each run, with Add another run under the last one. Right: the result, with the player as its first row. The
+    // player row sits outside #calc-out, which is redrawn as you type
     return `
       <div class="head"><div><h2>Points calculator</h2></div></div>
       <div class="calc">
-        <div class="card calc-form">
+        <div class="calc-col">
           ${form}
           ${c.runs.length < CALC_MAX ? `<button type="button" class="chipbtn calc-add" id="calc-add">Add another run</button>` : ""}
-          <label class="calc-field"><span>Player <em>optional</em></span>
-            <input id="calc-player" data-combo="players" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="Whose Elo ${many ? "they" : "it"} would change" autocomplete="off" value="${esc(c.playerText)}"></label>
         </div>
-        <div class="card calc-out" id="calc-out" aria-live="polite">${calcResult()}</div>
+        <div class="card calc-side">
+          <label class="calc-player"><span>Player <em>Optional</em></span>
+            <input id="calc-player" data-combo="players" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="Whose Elo ${many ? "they" : "it"} would change" autocomplete="off" value="${esc(c.playerText)}"></label>
+          <div class="calc-out build" id="calc-out" aria-live="polite">${calcResult()}</div>
+        </div>
       </div>`;
   }
 
@@ -2180,7 +2309,7 @@ var NinjaScore = (() => {
     const list = all.filter(t => match(t.Track)).sort((a, b) => b.Legend - a.Legend || b.Rating - a.Rating || a.Track.localeCompare(b.Track));
     const card = (t, j) => {
       const best = t.runs[0], done = isDone(t);
-      const [label, who, faults] = done ? [t.First ? "First 0f" : "Completed", t.First || best.Player, "Complete"] : best ? ["Closest", best.Player, `${best.Faults}f`] : ["No passes yet", "", ""];
+      const [label, who, faults] = done ? [t.First ? "First 0f" : "Completed", t.First || best.Player, `<svg viewBox="0 0 16 16" role="img" aria-label="Completed"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`] : best ? ["Closest", best.Player, `${best.Faults}f`] : ["No passes yet", "", ""];
       return `<a class="lg-card ${colour(t)}${done ? " lg-done" : ""}" href="#${t.slug}" style="--i:${j}">
         <span class="lg-row"><span class="trk">${esc(t.Track)}</span><span class="lg-pts">${fmtInt(t.Legend)} <small>pts</small></span></span>
         <span class="lg-row lg-foot"><span class="lg-who"><small>${label}</small>${who ? `<b>${esc(who)}</b>` : ""}</span>${faults ? `<span class="lg-f">${faults}</span>` : ""}</span></a>`;
@@ -2525,7 +2654,7 @@ var NinjaScore = (() => {
   const COMBO_MAX = 200;   // Most names listed at once; typing narrows it
   const comboOpts = {
     tracks: () => trackList.map(t => ({ v: trackLabel(t), label: t.Track, note: `Lvl ${t.Rating.toFixed(2)}` })),
-    players: () => players.map(p => ({ v: p.Player, label: p.Player, note: p.Ranked ? `${fmtInt(p.Elo)} Elo` : "unranked" })),
+    players: () => players.map(p => ({ v: p.Player, label: p.Player, note: p.Ranked ? `${fmtInt(p.Elo)} Elo` : "Unranked" })),
   };
   const combo = document.createElement("div");
   combo.className = "q-pop combo-pop"; combo.id = "combo-pop"; combo.setAttribute("role", "listbox"); combo.hidden = true;
@@ -2615,12 +2744,19 @@ var NinjaScore = (() => {
   // Typing in the calculator only redraws the result box, not the whole page, so your typing isn't interrupted
   $("#app").addEventListener("input", e => {
     const c = state.calc, key = e.target.dataset.calc, x = key && c.runs[+e.target.dataset.i];
-    if (x && key === "track") { x.trackText = e.target.value; x.track = findTrack(e.target.value); }
-    else if (x) { x[key] = e.target.value; x[key === "faults" ? "autoF" : "autoT"] = false; }
+    let picked = false;   // A new track
+    if (x && key === "track") { x.trackText = e.target.value; const t = findTrack(e.target.value); picked = t && t !== x.track; x.track = t; }
+    else if (x) {
+      x[key] = e.target.value; x[key === "faults" ? "autoF" : "autoT"] = null;
+      // A separator typed in the minutes box moves on to the seconds, and a whole time pasted there (1:23.456) is split
+      const m = key === "min" && x.min.match(/^\s*(\d+)[:.,\s]+(.*)$/);
+      if (m) { x.min = m[1]; x.sec = m[2].trim(); const el = $(`[data-calc="sec"][data-i="${e.target.dataset.i}"]`); el.focus(); }
+      x.sec = x.sec.replace(",", ".");
+    }
     else if (e.target.id === "calc-player") { c.playerText = e.target.value; c.player = findPlayer(e.target.value); }
     else return;
-    if (key !== "faults" && key !== "time") calcRefill();
-    $("#calc-out").innerHTML = calcResult();
+    calcRefill();
+    showCalc(!!picked);
   });
   // Compare pickers: picking a name (from the list, or typing it and leaving the box) opens that pair
   $("#app").addEventListener("change", e => {
@@ -2640,16 +2776,15 @@ var NinjaScore = (() => {
   $("#app").addEventListener("click", e => {
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.dataset.calcMedian || b.dataset.calcZero != null) {
-      const i = +b.dataset.i, x = state.calc.runs[i], t = x.track;
-      if (b.dataset.calcZero != null) { x.faults = "0"; x.autoF = false; }
-      else if (t) { x[b.dataset.calcMedian === "faults" ? "autoF" : "autoT"] = true; calcRefill(); }
-      $(`[data-calc="faults"][data-i="${i}"]`).value = x.faults;
-      $(`[data-calc="time"][data-i="${i}"]`).value = x.time;
-      $("#calc-out").innerHTML = calcResult();
+    if (b.dataset.calcSet) {
+      const x = state.calc.runs[+b.dataset.i], k = b.dataset.calcSet;
+      if (k === "zero") { x.faults = "0"; x.autoF = null; }
+      else x[k] = +b.dataset.v;
+      calcRefill();
+      showCalc(true);
       return;
     }
-    if (b.id === "calc-add") { const R = state.calc.runs; R.push(newCalcRun()); render(); $(`[data-calc="track"][data-i="${R.length - 1}"]`)?.focus(); return; }
+    if (b.id === "calc-add") { const R = state.calc.runs; R.push(newCalcRun()); render(); const el = $(`[data-calc="track"][data-i="${R.length - 1}"]`); el?.focus({ preventScroll: true }); el?.closest(".calc-set").scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
     if (b.dataset.calcDel != null) { state.calc.runs.splice(+b.dataset.calcDel, 1); render(); $("#calc-add")?.focus(); return; }
     if (b.dataset.ptab) { state.ptab = b.dataset.ptab; if (state.ptab === "runs") state.zeroOnly = false; state.missing = null; state.rideAll = false; delete state.sorts.ride; render(); $(`[data-ptab="${b.dataset.ptab}"]`)?.focus(); return; }
     if (b.dataset.gsort) {
@@ -2694,9 +2829,6 @@ var NinjaScore = (() => {
     }
     else if (b.dataset.level) { const l = +b.dataset.level; state.levels.has(l) ? state.levels.delete(l) : state.levels.add(l); render(); }
   });
-
-
-  const tidy = v => +v.toFixed(6);
 
   rescore();
   renderStats();
