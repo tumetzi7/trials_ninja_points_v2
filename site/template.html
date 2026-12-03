@@ -18,6 +18,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// SAVED SETTINGS: who you are, light or dark, and the language, kept in this browser only (localStorage, as JSON under "np-prefs").
+// Nothing is sent anywhere. Read here, before the page draws, so a saved theme shows straight away instead of flashing the other one
+window.NP_PREFS = (() => { try { const p = JSON.parse(localStorage.getItem("np-prefs")); return p && typeof p === "object" ? p : {}; } catch (e) { return {}; } })();
+if (NP_PREFS.theme === "light" || NP_PREFS.theme === "dark") document.documentElement.dataset.theme = NP_PREFS.theme;
+if (NP_PREFS.lang === "fr") document.documentElement.lang = "fr";
+</script>
 <title>Ninja Points Leaderboard</title>
 <meta name="description" content="Trials Fusion ninja Elo leaderboard, every scored run, and a leaderboard for each track.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,7 +38,7 @@
   --surface: #ffffff;
   --surface-2: #f6f7fa;
   --fg: #141821;
-  --muted: #5f6677;
+  --muted: #535a6a;
   --line: #dde1e9;
   --accent: #b85d00;
   --accent-soft: #fbead6;
@@ -57,14 +64,14 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0d1119; --surface: #151b26; --surface-2: #1b2230; --fg: #e9ecf2; --muted: #8e97a9; --line: #263042;
+    --bg: #0d1119; --surface: #151b26; --surface-2: #1b2230; --fg: #e9ecf2; --muted: #a2abbc; --line: #263042;
     --accent: #ffad33; --accent-soft: #3a2a12; --bad: #ff6b6b; --gold: #f2c14e; --silver: #c3cad6; --bronze: #d99361;
     --r-iron: #9aa0aa; --r-bronze: #d18a55; --r-silver: #aeb8c8; --r-gold: #e8bb3a; --r-plat: #4fd1c1; --r-diamond: #6aa8ff; --r-champ: #b48bff; --r-gc: #ff6fb8; --r-mythic: #ffad33;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0d1119; --surface: #151b26; --surface-2: #1b2230; --fg: #e9ecf2; --muted: #8e97a9; --line: #263042;
+  --bg: #0d1119; --surface: #151b26; --surface-2: #1b2230; --fg: #e9ecf2; --muted: #a2abbc; --line: #263042;
   --accent: #ffad33; --accent-soft: #3a2a12; --bad: #ff6b6b; --gold: #f2c14e; --silver: #c3cad6; --bronze: #d99361;
   --r-iron: #9aa0aa; --r-bronze: #d18a55; --r-silver: #aeb8c8; --r-gold: #e8bb3a; --r-plat: #4fd1c1; --r-diamond: #6aa8ff; --r-champ: #b48bff; --r-gc: #ff6fb8; --r-mythic: #ffad33;
   color-scheme: dark;
@@ -112,6 +119,30 @@ button, input { font: inherit; color: inherit; }
 .stat { display: grid; gap: 2px; }
 .stat b { font-family: var(--font-data); font-weight: 600; font-size: 20px; font-variant-numeric: tabular-nums; }
 .stat small { color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+/* Your settings, top right: who you are, light or dark, and the language. The stats sit under them */
+.mast-r { display: grid; justify-items: end; gap: 14px; }
+.prefs { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; }
+.me-pick { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 5px 0 11px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; }
+.me-pick:focus-within { border-color: var(--accent); }
+.me-pick > svg { flex: none; color: var(--muted); }
+.me-pick input { width: 100px; min-width: 0; border: 0; background: transparent; outline: none; font-size: 13px; font-weight: 600; }
+.me-pick input::placeholder { color: var(--muted); font-weight: 500; }
+.me-go { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: var(--accent); }
+.me-go:hover { background: var(--accent-soft); }
+.me-go svg { width: 14px; height: 10px; }
+.pref-btn { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--muted); cursor: pointer; }
+.pref-btn:hover { color: var(--accent); border-color: var(--accent); }
+.theme-btn .sun, .theme-btn.is-dark .moon { display: none; }
+.theme-btn.is-dark .sun { display: block; }
+.lang { padding: 2px; gap: 2px; }
+.lang button { display: grid; place-items: center; height: 28px; padding: 0 8px; border: 0; border-radius: 999px; background: none; cursor: pointer; opacity: .5; filter: grayscale(.5); transition: opacity .15s, filter .15s, background .15s; }
+.lang button:hover { opacity: .9; filter: none; }
+.lang button[aria-pressed="true"] { opacity: 1; filter: none; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.lang svg { display: block; width: 21px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 1px rgb(0 0 0 / .15); }
+@media (max-width: 560px) { .mast-r { justify-items: start; } .prefs { justify-content: flex-start; } .me-pick input { width: 100px; } }
+/* Your own rows in the tables */
+tr.me td { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+tr.me td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
 
 /* Sticky bar */
 .bar {
@@ -272,36 +303,88 @@ main { padding-block: 18px 56px; min-width: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Points calculator */
-.calc { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 14px; align-items: start; }
+.calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }   /* Each card as tall as its content */
+.calc:has(.calc-out > .calc-empty) { align-items: stretch; }   /* Before a result, the two cards match */
 .calc-form { padding: 16px; display: grid; gap: 14px; }
 .calc-field { display: grid; gap: 6px; }
 .calc-field > span:first-child { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .calc-in { display: flex; gap: 6px; align-items: center; }
-.calc-in input { flex: 1 1 60px; }
-.calc-in .toggles { flex: none; margin-left: 4px; flex-wrap: nowrap; justify-content: flex-end; min-width: 154px; }   /* Same width on both rows, so the boxes end level */
-@media (max-width: 480px) { .calc-in .toggles { min-width: 124px; gap: 4px; margin-left: 2px; } .calc-in .chipbtn { padding-inline: 8px; } .calc-in input { padding-inline: 8px; } }   /* Room for the seconds on a phone */
+.calc-in input { flex: 1 1 0; min-width: 0; }
 .calc-in > span:not(.toggles) { color: var(--muted); font-family: var(--font-data); }
+/* Faults and time side by side, half each (stacked on a phone): the box on top, its Median / ½ / 0f (or ⅓) buttons under it, sharing its width */
+.calc-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+@media (max-width: 480px) { .calc-pair { grid-template-columns: minmax(0, 1fr); } }
+.calc-form .calc-in input:is([data-calc="min"], [data-calc="sec"]) { flex: 1 1 0; text-align: center; }   /* Minutes and seconds: the same width */
+.calc-btns { flex-wrap: nowrap; margin-top: 4px; }   /* A little more room under the box than the 6px between label and box */
+.calc-btns .chipbtn { flex: 1 1 0; padding-inline: 6px; }
+.calc-form .calc-in input.calc-lv { flex: 1 1 0; }
+.calc-in input[hidden] { display: none; }
+.chip-seg.calc-mode { flex: none; align-self: stretch; height: auto; padding: 2px; }   /* Track | Level, at the start of the track bar, as tall as the box */
+.chip-seg.calc-mode > button { height: auto; }
+.chip-seg.calc-mode > :is(:first-child, :last-child) { width: 64px; }
+.calc-form .calc-track input { font-size: 13px; }   /* The track search and level box */
+@media (max-width: 480px) { .calc-in input { padding-inline: 8px; } }
+.calc-form input.is-custom { color: var(--accent); font-weight: 600; }
 .calc-form input {
   width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2);
   font-family: var(--font-data); font-size: 14px;
 }
 .calc-form input:focus { outline: none; border-color: var(--accent); }
-.calc-out { padding: 16px; display: grid; gap: 16px; }
+.calc-out { padding: 16px; display: grid; gap: 4px; align-content: start; }
+/* Nothing to show yet (or just a problem to fix): a quiet line, level with the left card's bottom row */
+.calc-out > .calc-empty { font-size: 13px; }
+/* The results: under a line, with room between the parts */
+.calc-out:has(.calc-part) { gap: 16px; }
 .foot { padding-top: 8px; padding-bottom: 28px; text-align: center; color: var(--muted); font-size: 13px; }
 .foot .lnk { color: var(--accent); }
 .calc-set { display: grid; gap: 14px; }
 .calc-col { display: grid; gap: 12px; min-width: 0; }
 .calc-side { padding: 0; overflow: visible; }
-.calc-player { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
-.calc-player > span { flex: none; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+/* The right card starts like the left one: a label, then a box the same size, so the two cards line up row for row */
+.calc-player { display: grid; gap: 8px; margin-bottom: 10px; }   /* Heads the left card */
+.calc-player > span { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-left: 1px; }
 .calc-player em { font-style: normal; font-weight: 500; letter-spacing: .04em; text-transform: none; opacity: .8; margin-left: 4px; }
 .calc-player input {
-  flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--fg);
-  font-family: var(--font-data); font-size: 14px;
+  width: 100%; min-width: 0; height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--fg);
+  font-family: var(--font-data); font-size: 13px; word-spacing: -.3em; text-overflow: ellipsis;
 }
 .calc-player input:focus { outline: none; border-color: var(--accent); }
 .calc-set-h { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
-.calc-add { justify-self: start; }
+.calc-add { justify-self: start; white-space: nowrap; flex: none; }
+/* The runs: one card, a row each (track or level | faults | time | remove), like the site's tables */
+.calc-runs { padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.calc-col > .calc-runs { height: 100%; box-sizing: border-box; }
+.cr-row { display: grid; grid-template-columns: minmax(0, 1fr) 120px 128px; gap: 8px; align-items: center; }
+.cr-many .cr-row { grid-template-columns: minmax(0, 1fr) 120px 128px 24px; }   /* With more than one run, a column for each row's remove button */
+.cr-head > span { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding-left: 1px; }   /* In line with the edge of the box under it */
+/* The data font gives a space a whole letter's width, which spreads "ex. 107" apart: word-spacing pulls the words back together */
+.cr-row input { width: 100%; min-width: 0; height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); color: var(--fg); font-family: var(--font-data); font-size: 13px; word-spacing: -.3em; text-overflow: ellipsis; }
+.cr-row input:focus { outline: none; border-color: var(--accent); }
+.cr-row input[data-calc="faults"], .cr-row input[data-calc="time"] { text-align: center; padding: 0 5px; }
+/* The faults box holds a 0f button at its right end: one click for a 0f, another to clear it */
+/* Quick picks: clicking into a run opens a line under it on the same columns: under the faults box a switch for 0f, ½ or the
+   median, under the time box one for ⅓, ½ or the median, each exactly as wide as its box. Other runs stay closed */
+.cr-run { display: grid; gap: 6px; }   /* The switches sit 6px under their boxes */
+.cr-quick { display: none; }
+.cr-run:focus-within .cr-quick { display: grid; }
+.cr-run:focus-within:not(:last-of-type) { margin-bottom: 8px; }   /* And the run that's open stands apart from the next one */
+.cr-q { grid-column: span 1; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 6fr);   /* Median gets the extra room */ height: 30px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); overflow: hidden; }
+.cr-q:first-child { grid-column: 2; }
+.cr-q button { min-width: 0; padding: 0; border: 0; border-left: 1px solid var(--line); background: none; color: var(--muted); font: 600 11px var(--font-body); cursor: pointer; }
+.cr-q button:first-child { border-left: 0; }
+.cr-q button:hover { color: var(--fg); }
+.cr-q button[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }
+.cr-row input.is-custom { color: var(--accent); font-weight: 600; }
+.cr-del { width: 24px; height: 24px; border: 0; border-radius: 50%; background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
+.cr-del:hover { color: var(--fg); background: var(--surface-2); }
+.cr-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 4px; }
+.cr-acts { display: flex; gap: 8px; flex: none; }
+.cr-foot small { font-size: 12px; color: var(--muted); text-align: right; }
+@media (max-width: 560px) {
+  .cr-row { grid-template-columns: minmax(0, 1fr) 72px 112px; gap: 6px; } .cr-many .cr-row { grid-template-columns: minmax(0, 1fr) 72px 112px 20px; }
+  .cr-quick.cr-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cr-many .cr-quick { margin-right: 26px; } .cr-q:first-child { grid-column: 1; }   /* Too narrow to sit under the boxes: two halves */
+  .cr-row input[data-calc="faults"], .cr-row input[data-calc="time"] { padding: 0 4px; }
+}
 .calc-run { border-bottom: 1px solid var(--line); }
 .calc-run:last-child { border-bottom: 0; }
 .calc-run summary { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; cursor: pointer; list-style: none; }
@@ -315,6 +398,29 @@ main { padding-block: 18px 56px; min-width: 0; }
 .calc-part { display: grid; gap: 8px; min-width: 0; }
 .calc-part h3 { margin: 0; font: 600 11px/1.4 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .calc-part h3 .lnk { color: var(--fg); }
+/* Faults and points: a fold-out under the breakdown */
+.fx > summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; padding: 2px 0; }
+.fx > summary::-webkit-details-marker { display: none; }
+.fx > summary:hover h3 { color: var(--fg); }
+.fx-chev { width: 8px; height: 8px; margin-right: 4px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .15s; }
+.fx[open] .fx-chev { transform: rotate(-135deg); }
+.fx[open] { gap: 10px; }
+.fx-note { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.fx-wrap { position: relative; }
+.fx-svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.fx-svg text { font: 500 11px var(--font-data); fill: var(--muted); }
+.fx-svg .fx-lbl { font-family: var(--font-body); font-weight: 600; }
+.fx-grid line { stroke: var(--line); }
+.fx-band { fill: var(--accent); opacity: .09; }
+.fx-med { stroke: var(--muted); stroke-dasharray: 3 3; }
+.fx-line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.fx-cliff { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; opacity: .7; }
+.fx-zero { fill: var(--accent); }
+.fx-svg .fx-you-t { fill: var(--fg); }
+.fx-you { fill: var(--accent); stroke: var(--surface); stroke-width: 3; }
+.fx-hov line { stroke: var(--fg); opacity: .3; } .fx-hov circle { fill: var(--fg); }
+.fx-tip { position: absolute; transform: translate(-50%, calc(-100% - 10px)); padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); font: 500 12px var(--font-data); white-space: nowrap; pointer-events: none; }
+.fx-tip b { color: var(--accent); margin-right: 4px; }
 .calc-part .facts { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
 .calc-part .fact { align-content: start; }
 .calc-out .fact b:has(.rank) { display: flex; align-items: center; overflow: visible; font-family: var(--font-body); }   /* The rank as its pill, as on player pages */
@@ -329,10 +435,10 @@ main { padding-block: 18px 56px; min-width: 0; }
 .wf-h .legend { letter-spacing: 0; text-transform: none; font-weight: 500; }
 .sw.wf-add, .calc-line.add .step { --wf-c: var(--wf-add); } .sw.wf-off, .calc-line.off .step { --wf-c: var(--wf-off); }
 .sw:is(.wf-add, .wf-off), .calc-line:is(.add, .off) .step { box-sizing: border-box; border: 1px solid var(--wf-c); background: repeating-linear-gradient(-45deg, var(--wf-c) 0 2px, color-mix(in srgb, var(--wf-c) 22%, var(--surface)) 2px 6px); }
-.calc-line { display: grid; grid-template-columns: 158px minmax(0, 1fr) 84px; align-items: center; gap: 0 16px; height: 58px; }
+.calc-line { display: grid; grid-template-columns: 212px minmax(0, 1fr) 84px; align-items: center; gap: 0 16px; height: 58px; }
 .calc-line.sum { border-top: 1px solid var(--line); }
 .calc-line span { min-width: 0; font-size: 14px; font-weight: 600; line-height: 1.35; }
-.calc-line small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; white-space: nowrap; }
+.calc-line small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* One line each */
 .calc-line b { font-family: var(--font-data); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .calc-line .calc-v { text-align: right; }
 .calc-line.add b { color: var(--wf-add); } .calc-line.off b { color: var(--wf-off); } .calc-line.same b { color: var(--muted); }
@@ -1152,25 +1258,42 @@ button.lv[aria-expanded="true"] .lv-hint, button.lv:hover:not(:disabled) .lv-hin
     <h1>Ninja <span>Points</span></h1>
     <p class="sub" id="updated"></p>
   </div>
-  <div class="stats" id="stats"></div>
+  <div class="mast-r">
+    <div class="prefs">
+      <label class="me-pick">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+        <input id="me" data-combo="players" role="combobox" aria-autocomplete="list" aria-expanded="false" autocomplete="off" placeholder="Who are you?" data-i18n-ph="Who are you?" aria-label="Your player" data-i18n-al="Your player">
+        <a class="me-go" id="me-go" href="#" hidden aria-label="Your page" data-i18n-al="Your page"><svg viewBox="0 0 14 10" aria-hidden="true"><path d="M1 5h11M8 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </label>
+      <button class="pref-btn theme-btn" id="theme" type="button">
+        <svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+        <svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <div class="seg lang" role="group" aria-label="Language" data-i18n-al="Language">
+        <button type="button" data-lang="en" aria-pressed="true" aria-label="English" title="English"><svg viewBox="0 0 57 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h57v30H0z" fill="#fff"/><path d="M0 0.000h57v2.308H0z" fill="#b22234"/><path d="M0 4.615h57v2.308H0z" fill="#b22234"/><path d="M0 9.231h57v2.308H0z" fill="#b22234"/><path d="M0 13.846h57v2.308H0z" fill="#b22234"/><path d="M0 18.462h57v2.308H0z" fill="#b22234"/><path d="M0 23.077h57v2.308H0z" fill="#b22234"/><path d="M0 27.692h57v2.308H0z" fill="#b22234"/><path d="M0 0h22.8v16.15H0z" fill="#3c3b6e"/><g fill="#fff"><circle cx="2.3" cy="1.8" r=".8"/><circle cx="5.9" cy="1.8" r=".8"/><circle cx="9.5" cy="1.8" r=".8"/><circle cx="13.1" cy="1.8" r=".8"/><circle cx="16.7" cy="1.8" r=".8"/><circle cx="20.3" cy="1.8" r=".8"/><circle cx="4.1" cy="4.9" r=".8"/><circle cx="7.7" cy="4.9" r=".8"/><circle cx="11.3" cy="4.9" r=".8"/><circle cx="14.9" cy="4.9" r=".8"/><circle cx="18.5" cy="4.9" r=".8"/><circle cx="2.3" cy="8.0" r=".8"/><circle cx="5.9" cy="8.0" r=".8"/><circle cx="9.5" cy="8.0" r=".8"/><circle cx="13.1" cy="8.0" r=".8"/><circle cx="16.7" cy="8.0" r=".8"/><circle cx="20.3" cy="8.0" r=".8"/><circle cx="4.1" cy="11.1" r=".8"/><circle cx="7.7" cy="11.1" r=".8"/><circle cx="11.3" cy="11.1" r=".8"/><circle cx="14.9" cy="11.1" r=".8"/><circle cx="18.5" cy="11.1" r=".8"/><circle cx="2.3" cy="14.2" r=".8"/><circle cx="5.9" cy="14.2" r=".8"/><circle cx="9.5" cy="14.2" r=".8"/><circle cx="13.1" cy="14.2" r=".8"/><circle cx="16.7" cy="14.2" r=".8"/><circle cx="20.3" cy="14.2" r=".8"/></g></svg></button>
+        <button type="button" data-lang="fr" aria-pressed="false" aria-label="Français" title="Français"><svg viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true"><path fill="#002654" d="M0 0h1v2H0z"/><path fill="#fff" d="M1 0h1v2H1z"/><path fill="#ce1126" d="M2 0h1v2H2z"/></svg></button>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
 </header>
 
 <div class="bar">
   <div class="wrap">
-    <nav class="seg" aria-label="View">
-      <a href="#players" data-view="players">Players</a>
-      <a href="#runs" data-view="runs">Top Runs</a>
-      <a href="#tracks" data-view="tracks">Tracks</a>
-      <a href="#legendary" data-view="legendary">Challenge Runs</a>
-      <a href="#vs" data-view="vs">Compare</a>
-      <a href="#calc" data-view="calc">Calculator</a>
+    <nav class="seg" aria-label="View" data-i18n-al="View">
+      <a href="#players" data-view="players" data-i18n="Players">Players</a>
+      <a href="#runs" data-view="runs" data-i18n="Top Runs">Top Runs</a>
+      <a href="#tracks" data-view="tracks" data-i18n="Tracks">Tracks</a>
+      <a href="#legendary" data-view="legendary" data-i18n="Challenge Runs">Challenge Runs</a>
+      <a href="#vs" data-view="vs" data-i18n="Compare">Compare</a>
+      <a href="#calc" data-view="calc" data-i18n="Calculator">Calculator</a>
     </nav>
     <div class="search-box">
       <label class="search" for="q">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Search players or tracks" autocomplete="off" aria-controls="q-pop" aria-expanded="false">
+      <input id="q" type="search" placeholder="Search players or tracks" data-i18n-ph="Search players or tracks" autocomplete="off" aria-controls="q-pop" aria-expanded="false">
       </label>
-      <div class="q-pop" id="q-pop" role="listbox" aria-label="Search results" hidden></div>
+      <div class="q-pop" id="q-pop" role="listbox" aria-label="Search results" data-i18n-al="Search results" hidden></div>
     </div>
   </div>
 </div>
@@ -1179,7 +1302,7 @@ button.lv[aria-expanded="true"] .lv-hint, button.lv:hover:not(:disabled) .lv-hin
   <main id="app"></main>
 </div>
 
-<footer class="wrap foot">Data provided by LivingLegend3D | <a class="lnk" href="https://zerofault.ninja" target="_blank" rel="noopener">Zero Fault Ninja</a></footer>
+<footer class="wrap foot"><span data-i18n="Data provided by">Data provided by</span> LivingLegend3D | <a class="lnk" href="https://zerofault.ninja" target="_blank" rel="noopener">Zero Fault Ninja</a></footer>
 
 
 <script id="data" type="application/octet-stream">__DATA__</script>
@@ -1322,7 +1445,115 @@ var NinjaScore = (() => {
   try { localStorage.removeItem("np-settings"); } catch (e) {}   // Scoring changes from the old settings panel
   const $ = (s, el = document) => el.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const fmtInt = n => n.toLocaleString("en-US");
+  // Saved settings (read in the page's head): PREFS.player is you, PREFS.theme "light" or "dark", PREFS.lang "en" or "fr"
+  const PREFS = window.NP_PREFS || {};
+  const savePrefs = () => { try { localStorage.setItem("np-prefs", JSON.stringify(PREFS)); } catch (e) {} };
+  const isFr = () => PREFS.lang === "fr";
+  // TRANSLATION. The page is written in English, and tx() swaps in the French when French is picked. Only the page's own words change:
+  // player and track names, rank and gem names, Elo and 0f stay as they are. A {name} in a string is filled in from vars. A string
+  // missing from FR shows in English, so a new one can't break anything, but add it here when you add it to the page
+  const FR = {
+    // The header and tabs
+    "Players": "Joueurs", "Top Runs": "Meilleurs runs", "Tracks": "Pistes", "Challenge Runs": "Défis", "Compare": "Comparer", "Calculator": "Calculateur",
+    "View": "Vue", "Search players or tracks": "Rechercher joueurs ou pistes", "Search results": "Résultats de recherche", "Data provided by": "Données fournies par",
+    "Who are you?": "Qui êtes-vous ?", "Your player": "Votre joueur", "Your page": "Votre page", "Language": "Langue",
+    "Switch to dark theme": "Passer au thème sombre", "Switch to light theme": "Passer au thème clair",
+    "Updated {date}": "Mis à jour le {date}", "runs": "runs", "tracks": "pistes",
+    // Words used everywhere
+    "Player": "Joueur", "Track": "Piste", "Faults": "Fautes", "Time": "Temps", "Points": "Points", "Rank": "Rang", "Level": "Niveau", "Runs": "Runs",
+    "Rating": "Note", "Passes": "Réussites", "Pass": "Réussite", "Place": "Place", "Median": "Médiane", "Close": "Fermer",
+    "Level {l}": "Niveau {l}", "Level {l}s": "Niveaux {l}", "Unranked": "Non classé", "unranked": "non classé", "Zero faults": "Zéro faute",
+    "Total points": "Points totaux", "Points rank": "Rang de points", "Track records": "Records de piste", "0f runs": "Runs en 0f", "0f only": "0f seulement",
+    "{ord} of {n}": "{ord} sur {n}", "{n} player": "{n} joueur", "{n} players": "{n} joueurs",
+    "Show {n} more": "Afficher {n} de plus", "of {n}": "sur {n}", "Show all": "Tout afficher", "Show all {n}": "Afficher les {n}", "Show fewer": "Afficher moins",
+    "&larr; Back to {page}": "&larr; Retour : {page}",
+    "top runs": "meilleurs runs", "total points": "points totaux", "pass grid": "grille des réussites", "calculator": "calculateur", "compare": "comparaison",
+    "players": "joueurs",
+    // Players boards
+    "Elo spread": "Répartition Elo", "Points spread": "Répartition des points", "{n} players with {m} or more runs": "{n} joueurs avec {m} runs ou plus",
+    "Leaderboard": "Classement", "Player Elo": "Elo des joueurs",
+    "No players match &ldquo;{q}&rdquo;.": "Aucun joueur ne correspond à &ldquo;{q}&rdquo;.",
+    "No runs at these levels.": "Aucun run à ces niveaux.", "No 0f runs at these levels.": "Aucun run en 0f à ces niveaux.",
+    "No runs match &ldquo;{q}&rdquo;.": "Aucun run ne correspond à &ldquo;{q}&rdquo;.", "No 0f runs match &ldquo;{q}&rdquo;.": "Aucun run en 0f ne correspond à &ldquo;{q}&rdquo;.",
+    // Tracks and the pass grid
+    "Record holder": "Détenteur du record", "No tracks match.": "Aucune piste ne correspond.", "Track view": "Vue des pistes", "List": "Liste", "Pass grid": "Grille des réussites",
+    "Sort by {what}, highest first": "Trier par {what}, du plus haut au plus bas", "Sort by {what}, lowest first": "Trier par {what}, du plus bas au plus haut",
+    "rating": "note", "passes": "réussites",
+    "Move along the players": "Parcourir les joueurs", "Back one player": "Joueur précédent", "Next player": "Joueur suivant", "Next &rarr;": "Suivant &rarr;",
+    "Level {l} &middot; track &ndash; rating": "Niveau {l} &middot; piste &ndash; note",
+    "{name}: {n} of {of} level {l}s passed": "{name} : {n} sur {of} niveaux {l} réussis", "{p} on {t}": "{p} sur {t}", "Everyone's passes": "Réussites de tous",
+    "Players {a}&ndash;{b} of {n}": "Joueurs {a}&ndash;{b} sur {n}", " (the top {k} of {n}; search to find anyone else)": " (les {k} premiers sur {n} ; cherchez pour trouver les autres)",
+    "Under the track's median faults": "Sous la médiane de fautes de la piste", "No players or tracks match &ldquo;{q}&rdquo;.": "Aucun joueur ni piste ne correspond à &ldquo;{q}&rdquo;.",
+    // A track
+    "All runs": "Tous les runs", "Low-fault runs": "Runs à peu de fautes",
+    "Every run on {t} by time and faults. The median is {f} faults in {time}. The Leaderboard view lists every run.": "Tous les runs sur {t} par temps et fautes. La médiane est de {f} fautes en {time}. La vue Classement liste tous les runs.",
+    "Ninja level {l} track": "Piste ninja niveau {l}", "Median faults": "Fautes médianes", "Fastest": "Plus rapide", "Record": "Record", "Scatter plot": "Nuage de points",
+    "Run level": "Niveau du run", "No runs by &ldquo;{q}&rdquo; on this track.": "Aucun run de &ldquo;{q}&rdquo; sur cette piste.", "No runs yet.": "Aucun run pour l'instant.",
+    "Score a run on this track &rarr;": "Calculer un run sur cette piste &rarr;", "Level {l} pass grid &rarr;": "Grille des réussites niveau {l} &rarr;",
+    // The calculator
+    "For {p}": "Pour {p}", " &middot; Replaces their {f}f run": " &middot; Remplace son run à {f}f",
+    "Their own runs on these tracks are better, so these wouldn't change anything.": "Ses propres runs sur ces pistes sont meilleurs, donc ceux-ci ne changeraient rien.",
+    "Their own run here ({f}f, {t}) is better, so this wouldn't change anything.": "Son propre run ici ({f}f, {t}) est meilleur, donc celui-ci ne changerait rien.",
+    "No change": "Aucun changement", "From {x}": "Avant : {x}", "Breakdown": "Détail", "Added": "Ajouté", "Removed": "Retiré",
+    "Legendary 0f": "0f légendaire", "Set points for a 0f": "Points fixes pour un 0f", "{d} levels": "{d} niveaux",
+    "Track rating": "Note de la piste", "Median rating, level {r}": "Note médiane, niveau {r}", "0f bonus": "Bonus 0f", "{f}f, median {m}f": "{f}f, médiane {m}f",
+    "{a}, median {b}": "{a}, médiane {b}", "No runs yet to compare": "Pas encore de runs pour comparer", "Effective level {x}": "Niveau effectif {x}",
+    "Pick a track or a ninja level to start.": "Choisissez une piste ou un niveau ninja pour commencer.", "No track by that name. Pick one from the list.": "Aucune piste de ce nom. Choisissez-en une dans la liste.",
+    "Times are minutes and seconds, like 1 and 23.456": "Les temps sont en minutes et secondes, comme 1 et 23.456",
+    "Times are over 0 and under 30 minutes": "Les temps sont au-dessus de 0 et sous 30 minutes", "Faults are whole numbers from 0 to 499.": "Les fautes sont des nombres entiers de 0 à 499.",
+    "No player by that name. Pick one from the list.": "Aucun joueur de ce nom. Choisissez-en un dans la liste.", " &middot; As {p}'s run": " &middot; Comme run de {p}",
+    " in {t}": " en {t}", "On this track": "Sur cette piste", "Of {n} run": "Sur {n} run", "Of {n} runs": "Sur {n} runs", "Overall": "Général",
+    "Their own run is better": "Son propre run est meilleur", "Another run here is better": "Un autre run ici est meilleur",
+    "Added together": "Additionnés", "{n} not counted": "{n} non comptés", "All counted": "Tous comptés",
+    "Median {what}": "Médiane : {what}", "{share} of the median {what}": "{share} de la médiane : {what}", "faults": "fautes", "time": "temps", "0 faults": "0 faute",
+    "Run {n}": "Run {n}", "Remove run {n}": "Retirer le run {n}", "Remove": "Retirer", "Type a track name": "Tapez un nom de piste",
+    "Minutes": "Minutes", "Seconds": "Secondes", "sec": "s", "Points calculator": "Calculateur de points", "Add another run": "Ajouter un autre run", "Optional": "Facultatif",
+    "Whose Elo they would change": "Dont ils changeraient l'Elo", "Whose Elo it would change": "Dont il changerait l'Elo",
+    // A player
+    "Elo by level": "Elo par niveau", "{what}: {pct} of Elo from {k} run": "{what} : {pct} de l'Elo sur {k} run", "{what}: {pct} of Elo from {k} runs": "{what} : {pct} de l'Elo sur {k} runs",
+    "{what}: {pct} of Elo": "{what} : {pct} de l'Elo", "All passed": "Tous réussis", "{n} missing": "{n} manquants", "{n} Missing, None Passed": "{n} manquants, aucun réussi",
+    "Missing level {l}s": "Niveaux {l} manquants", "Under 1 Elo": "Moins de 1 Elo", "Your new place on the Elo board": "Votre nouvelle place au classement Elo",
+    "Open this run in the calculator": "Ouvrir ce run dans le calculateur", "Pass a level {n} to reach {rank}": "Réussissez un niveau {n} pour atteindre {rank}",
+    "{n} Elo to {rank}": "{n} Elo avant {rank}", "{n} points to {rank}": "{n} points avant {rank}", "Suggested tracks": "Pistes suggérées", "Next steps": "Prochaines étapes",
+    "The track's median faults": "Fautes médianes de la piste", "No new passes near your level would add Elo.": "Aucune nouvelle réussite proche de votre niveau n'ajouterait d'Elo.",
+    "Level progress": "Progression par niveau", "{ord} place": "Place : {ord}", "Unranked &middot; needs {n} runs": "Non classé &middot; {n} runs requis",
+    "Hardest pass": "Réussite la plus dure", "Total time": "Temps total", "Every logged pass added up": "Toutes les réussites additionnées", "Score a run": "Calculer un run",
+    "No 0f runs yet.": "Aucun run en 0f pour l'instant.",
+    // Challenge runs
+    "First 0f": "Premier 0f", "Completed": "Terminé", "Closest": "Le plus proche", "No passes yet": "Aucune réussite pour l'instant", "Legendary 0fs": "0f légendaires",
+    "{a} of {b} completed": "{a} sur {b} terminés", "No Legendary 0fs match &ldquo;{q}&rdquo;.": "Aucun 0f légendaire ne correspond à &ldquo;{q}&rdquo;.",
+    // Compare
+    "Against": "Contre", "Type a player name": "Tapez un nom de joueur", "Compare players": "Comparer des joueurs", "Nearby on the board": "Proches au classement",
+    "Pick someone to compare against.": "Choisissez un joueur à comparer.", "Pick two players to compare.": "Choisissez deux joueurs à comparer.",
+    "{a} ahead on {wa}, {b} ahead on {wb}": "{a} devant sur {wa}, {b} devant sur {wb}", ", {n} tied": ", {n} à égalité", "{p} ahead": "{p} devant",
+    "{p}'s faults": "Fautes de {p}", "No tracks match &ldquo;{q}&rdquo;.": "Aucune piste ne correspond à &ldquo;{q}&rdquo;.",
+    "Neither has passed a track yet.": "Aucun des deux n'a encore réussi de piste.",
+    // Rank guide and search
+    "About points ranks": "À propos des rangs de points", "About Elo ranks": "À propos des rangs Elo", "About ranks": "À propos des rangs",
+    "Elo ranks": "Rangs Elo", "Points ranks": "Rangs de points", "Elo each division starts at": "Elo de départ de chaque division",
+    "Points each division starts at": "Points de départ de chaque division", "Must pass": "Doit réussir",
+    "No players or tracks match": "Aucun joueur ni piste ne correspond", "Nothing matches": "Aucun résultat",
+    // The calculator's custom ninja level
+    "Custom Level {l}": "Niveau personnalisé {l}", "or a ninja level": "ou un niveau ninja", "Ninja level": "Niveau ninja",
+    "Search a track, or type a level &rarr;": "Cherchez une piste, ou un niveau &rarr;", "ex. 8.5": "ex. 8.5", "ex. 107": "ex. 107", "Track or level": "Piste ou niveau", "Input a track name, or a level like 8.5": "Nom de piste, ou un niveau comme 8.5", "Add a run": "Ajouter un run", "Leave faults or time blank for the track's median": "Laissez fautes ou temps vides pour la médiane de la piste", "Search a track": "Cherchez une piste", "Track or a ninja level": "Piste ou niveau ninja", "minutes": "minutes", "seconds": "secondes",
+    "Ninja levels go from 1.0 to 11.0, with up to 2 decimals.": "Les niveaux ninja vont de 1.0 à 11.0, avec 2 décimales au plus.",
+    "{f}f, assumed median {m}f": "{f}f, médiane supposée {m}f", "Current run": "Run actuel", "{f}f, was {m}f": "{f}f, avant {m}f", "{a}, was {b}": "{a}, avant {b}", "Copy link": "Copier le lien", "Link copied": "Lien copié", "{a}, assumed median {b}": "{a}, médiane supposée {b}",
+    "Faults and points": "Fautes et points", "this run": "ce run", "median": "médiane", "low-fault bonus": "bonus peu de fautes",
+    "The low-fault bonus starts at {r}% of the track's median faults and grows with every fault fewer: a 1f keeps {s}% of the 0f bonus, a 0f gets all of it.": "Le bonus peu de fautes commence à {r}% de la médiane des fautes de la piste et grandit à chaque faute en moins : un 1f garde {s}% du bonus 0f, un 0f l'a en entier.",
+    "Median {m}f": "Médiane {m}f",
+    // Rank names (Elo) and gem names (points). The I, II, III after them stay as they are
+    "Iron": "Fer", "Bronze": "Bronze", "Silver": "Argent", "Gold": "Or", "Platinum": "Platine", "Diamond": "Diamant", "Champ": "Champion",
+    "Grand Champ": "Grand Champion", "Mythic": "Mythique", "Divine": "Divin",
+    "Quartz": "Quartz", "Amber": "Ambre", "Topaz": "Topaze", "Aquamarine": "Aigue-marine", "Amethyst": "Améthyste", "Sapphire": "Saphir",
+    "Emerald": "Émeraude", "Ruby": "Rubis", "Pearl": "Perle", "Obsidian": "Obsidienne",
+  };
+  const tx = (s, vars) => {
+    let out = isFr() && FR[s] != null ? FR[s] : s;
+    if (vars) out = out.replace(/\{(\w+)\}/g, (m, k) => k in vars ? vars[k] : m);
+    return out;
+  };
+  const numFmt = new Intl.NumberFormat("en-US");   // 12,345 in every language
+  const fmtInt = n => numFmt.format(n);
   const fmtTime = ms => {
     const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60, r = ms % 1000;
     return `${m}:${String(s).padStart(2, "0")}.${String(r).padStart(3, "0")}`;
@@ -1330,9 +1561,10 @@ var NinjaScore = (() => {
   // A long stretch of time, like 3d 5hr 33min 17sec (units that are zero at the front are left off)
   const fmtSpan = ms => {
     let s = Math.floor(ms / 1000);
-    const parts = [[Math.floor(s / 86400), "d"], [Math.floor(s / 3600) % 24, "hr"], [Math.floor(s / 60) % 60, "min"], [s % 60, "sec"]];
+    const U = ["d", "hr", "min", "sec"];   // Stat formats (play time, Lvl, 1st, 12,345) stay in English in every language
+    const parts = [[Math.floor(s / 86400), U[0]], [Math.floor(s / 3600) % 24, U[1]], [Math.floor(s / 60) % 60, U[2]], [s % 60, U[3]]];
     const first = parts.findIndex(([v]) => v > 0);
-    return first < 0 ? "0sec" : parts.slice(first).map(([v, u]) => v + u).join(" ");
+    return first < 0 ? "0" + U[3] : parts.slice(first).map(([v, u]) => v + u).join(" ");
   };
   const ord = n => { const v = n % 100; return n + (["th", "st", "nd", "rd"][(v - 20) % 10] || ["th", "st", "nd", "rd"][v] || "th"); };
   const posClass = n => n <= 3 ? ` top${n}` : "";
@@ -1393,10 +1625,10 @@ var NinjaScore = (() => {
     maxElo = NinjaScore.roundEven(NinjaScore.interp(S.ranks.at(-1)[1], S.elo_curve));   // Elo bars fill up at Divine, the top rank
   }
 
-  $("#updated").textContent = "Updated " + new Date(D.generated + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const renderUpdated = () => { $("#updated").textContent = tx("Updated {date}", { date: new Date(D.generated + "T12:00:00").toLocaleDateString(isFr() ? "fr-FR" : "en-GB", { day: "numeric", month: "short", year: "numeric" }) }); };
   const renderStats = () => {
     $("#stats").innerHTML = [
-      [allRuns.length, "runs"], [trackList.length, "tracks"]
+      [allRuns.length, tx("runs")], [trackList.length, tx("tracks")]
     ].map(([n, l]) => `<div class="stat"><b data-count="${n}">${fmtInt(n)}</b><small>${l}</small></div>`).join("");
   };
 
@@ -1412,11 +1644,13 @@ var NinjaScore = (() => {
     const base = r.replace(/ (I|II|III)$/, ""), div = r === base ? 0 : r.length - base.length - 1;
     return `<svg class="sh-f ${rankClass(r)}" viewBox="0 0 96 100" aria-hidden="true"><use href="#shf-${base.replace(/ /g, "-")}" width="96" height="100"/>${div ? `<use class="sh-p" href="#shp-${div}" y="${SHIELD_DY[base] || 0}" width="96" height="100"/>` : ""}</svg>`;
   };
+  // A rank or gem name as shown, like "Mythic III" or in French "Mythique III". Only for display: everything else keeps the English name
+  const rankName = r => { const m = r.match(/^(.*?)( (?:I|II|III))?$/); return tx(m[1]) + (m[2] || ""); };
   const rankChip = r => {
-    if (r === "Divine") return `<span class="rank r-Divine"><i class="sky"></i><span class="dv">Divine</span>${'<i class="sp"></i>'.repeat(5)}</span>`;
+    if (r === "Divine") return `<span class="rank r-Divine"><i class="sky"></i><span class="dv">${tx("Divine")}</span>${'<i class="sp"></i>'.repeat(5)}</span>`;
     const base = r.replace(/ (I|II|III)$/, "");
     const ring = RINGED.has(base) ? '<i class="ring"></i><i class="plate"></i>' : "";
-    const label = base === "Mythic" ? `<span class="mt">${esc(r)}</span>` : esc(r);
+    const label = base === "Mythic" ? `<span class="mt">${esc(rankName(r))}</span>` : esc(rankName(r));
     const tw = Array.from({ length: TWINKLES[base] || 0 }, (_, i) => `<i class="tw tw${i + 1}"></i>`).join("");
     return `<span class="rank ${rankClass(r)}">${ring}${label}${tw}</span>`;
   };
@@ -1428,22 +1662,25 @@ var NinjaScore = (() => {
   const GEM_RINGED = new Set(["Ruby", "Pearl"]);
   const gemChip = g => {
     const base = g.replace(/ (I|II|III)$/, "");
-    if (base === "Obsidian") return `<span class="rank gem r-Obsidian"><i class="sky"></i><span class="dv">Obsidian</span>${'<i class="sp"></i>'.repeat(5)}<svg class="obs-ic" viewBox="0 0 12 12" aria-hidden="true"><polygon points="4,0.8 11.2,4 8.6,11.2 0.8,8.4" fill="#0b0812" stroke="#b18cff" stroke-width="1.1" stroke-linejoin="round"/><polyline points="4,0.8 5.4,5.6 11.2,4" fill="none" stroke="#6d5a9a" stroke-width=".7"/><line x1="5.4" y1="5.6" x2="8.6" y2="11.2" stroke="#3a2d5c" stroke-width=".6"/></svg></span>`;
+    if (base === "Obsidian") return `<span class="rank gem r-Obsidian"><i class="sky"></i><span class="dv">${tx("Obsidian")}</span>${'<i class="sp"></i>'.repeat(5)}<svg class="obs-ic" viewBox="0 0 12 12" aria-hidden="true"><polygon points="4,0.8 11.2,4 8.6,11.2 0.8,8.4" fill="#0b0812" stroke="#b18cff" stroke-width="1.1" stroke-linejoin="round"/><polyline points="4,0.8 5.4,5.6 11.2,4" fill="none" stroke="#6d5a9a" stroke-width=".7"/><line x1="5.4" y1="5.6" x2="8.6" y2="11.2" stroke="#3a2d5c" stroke-width=".6"/></svg></span>`;
     const ring = GEM_RINGED.has(base) ? '<i class="ring"></i><i class="plate"></i>' : "";
-    const label = base === "Pearl" ? `<span class="mt">${esc(g)}</span>` : esc(g);
+    const label = base === "Pearl" ? `<span class="mt">${esc(rankName(g))}</span>` : esc(rankName(g));
     const tw = Array.from({ length: GEM_TWINKLES[base] || 0 }, (_, i) => `<i class="tw tw${i + 1}"></i>`).join("");
     return `<span class="rank gem ${rankClass(g)}">${ring}${label}${tw}</span>`;
   };
+  const meP = () => playerByName.get(PREFS.player) || null;   // You, as picked in the header
+  const meRow = p => p && p.Player === PREFS.player ? " me" : "";   // Marks your own rows in the tables
   const pLink = p => p ? `<a class="lnk" href="#${p.slug}">${esc(p.Player)}</a>` : "";
   // A track's rating for labels: Lvl 8.75, 8.8, or 8.0 for a flat rating. Only the rated levels (5, and 7 up) keep the .0; the others show Lvl 6
   const fmtRating = t => Number.isInteger(+t.Rating.toFixed(2)) ? t.Rating.toFixed(1) : String(+t.Rating.toFixed(2));
-  const tLink = t => `<a class="lnk trk" href="#${t.slug}">${esc(t.Track)}<span class="lvl">Lvl ${fmtRating(t)}</span></a>`;
-  const faults = f => `<span class="flt${f === 0 ? " zero" : ""}"${f === 0 ? ' title="Zero faults"' : ""}>${f}</span>`;
+  const tLink = t => `<a class="lnk trk" href="#${t.slug}">${esc(t.Track)}<span class="lvl">${tx("Lvl")} ${fmtRating(t)}</span></a>`;
+  const faults = f => `<span class="flt${f === 0 ? " zero" : ""}"${f === 0 ? ` title="${tx("Zero faults")}"` : ""}>${f}</span>`;
 
   // What the page currently has switched on: the search text, which levels are filtered, the sort order, "0f only", and so on.
   // Every redraw reads from here. A few choices (like Level progress) are remembered by your browser for next time
   const PAGE = 100;   // Rows per page in long tables; "Show more" adds another page
-  const newCalcRun = () => ({ track: null, trackText: "", faults: "", min: "", sec: "", autoF: 1, autoT: 1 });
+  const newCalcRun = () => ({ track: null, trackText: "", level: "", faults: "", min: "", sec: "", autoF: null, autoT: null });
+  const calcMode = x => x.mode || (x.track?.custom ? "level" : "track");   // The run's switch: a real track, or a made-up ninja level
   const state = { q: "", totalLevels: new Set(), totalSort: { key: "points", dir: -1 }, zeroOnly: false, shown: PAGE, levels: new Set(), sorts: {}, trackTab: "board", eloBar: null, missing: null, gridLevel: 8, gridSort: { key: "rating", dir: -1 }, ptab: "runs", rideAll: false, runLevels: new Set(), calc: { runs: [newCalcRun()], player: null, playerText: "" } };
   const match = (...fields) => !state.q || fields.some(f => f.toLowerCase().includes(state.q));
   let lastList = "players";
@@ -1464,15 +1701,15 @@ var NinjaScore = (() => {
   const pageName = hash => {
     const c = current(hash.slice(1));
     return c.view === "player" ? c.p.Player : c.view === "track" ? c.t.Track
-      : { runs: "top runs", points: "total points", grid: "pass grid", calc: "calculator", vs: "compare", legendary: "Challenge Runs" }[c.view] || c.view;
+      : tx({ runs: "top runs", points: "total points", grid: "pass grid", calc: "calculator", vs: "compare", legendary: "Challenge Runs" }[c.view] || c.view);
   };
   const backLink = () => {
     const prev = visits[at - 1];
-    return `<a class="back"${prev ? " data-back" : ""} href="${prev ? esc(prev.hash || "#players") : `#${lastList}`}">&larr; Back to ${esc(prev ? pageName(prev.hash) : pageName("#" + lastList))}</a>`;
+    return `<a class="back"${prev ? " data-back" : ""} href="${prev ? esc(prev.hash || "#players") : `#${lastList}`}">${tx("&larr; Back to {page}", { page: esc(prev ? pageName(prev.hash) : pageName("#" + lastList)) })}</a>`;
   };
 
   // Long tables show 100 rows at a time. This is the "Show more" button under them (plus "Show all" once what's left isn't too many)
-  const moreRow = left => left > 0 ? `<div class="more"><button class="btn" id="more">Show ${fmtInt(Math.min(left, PAGE))} more <span style="color:var(--muted);font-weight:500">of ${fmtInt(left)}</span></button>${left <= 2000 ? '<button class="btn" id="all" style="margin-left:8px">Show all</button>' : ""}</div>` : "";
+  const moreRow = left => left > 0 ? `<div class="more"><button class="btn" id="more">${tx("Show {n} more", { n: fmtInt(Math.min(left, PAGE)) })} <span style="color:var(--muted);font-weight:500">${tx("of {n}", { n: fmtInt(left) })}</span></button>${left <= 2000 ? `<button class="btn" id="all" style="margin-left:8px">${tx("Show all")}</button>` : ""}</div>` : "";
 
   // THE PAGES. Each function below draws one page: the boards, top runs, tracks, a track, a player, the calculator
   // Elo spread: ranked players by rank division (Iron I up), each bar in its rank's colour and labelled by rank underneath.
@@ -1481,7 +1718,7 @@ var NinjaScore = (() => {
     const R = S.ranks, T = S.rank_tiers;
     const groups = R.map(([r], i) => ({ r, divs: i === R.length - 1 ? [r] : T.map(t => `${r} ${t}`) }));
     const ranked = players.filter(p => p.Ranked);
-    return spreadChart("Elo spread", `${fmtInt(ranked.length)} players with ${S.min_runs} or more runs`, groups, ranked.map(p => p.Rank));
+    return spreadChart(tx("Elo spread"), tx("{n} players with {m} or more runs", { n: fmtInt(ranked.length), m: S.min_runs }), groups, ranked.map(p => p.Rank));
   }
   // The same chart for the total points board: how many players hold each gem division
   function pointsSpread() {
@@ -1492,7 +1729,7 @@ var NinjaScore = (() => {
       groups.at(-1).divs.push(d);
     });
     const ranked = players.filter(p => p.Ranked);
-    return spreadChart("Points spread", `${fmtInt(ranked.length)} players with ${S.min_runs} or more runs`, groups, ranked.map(gemOf));
+    return spreadChart(tx("Points spread"), tx("{n} players with {m} or more runs", { n: fmtInt(ranked.length), m: S.min_runs }), groups, ranked.map(gemOf));
   }
   // One bar per division, in rank order. Empty ranks at the top are left off. held is every player's division
   function spreadChart(title, note, groups, held) {
@@ -1506,8 +1743,8 @@ var NinjaScore = (() => {
     return `
       <div class="card chart">
         <div class="chart-head"><h3>${title}</h3><span>${note}</span></div>
-        <div class="hist" style="${cols}">${divs.map(d => { const c = count.get(d) || 0; return `<span class="hb ${rankClass(d)}" tabindex="0" data-tip="${esc(d)}: ${fmtInt(c)} player${c === 1 ? "" : "s"}" aria-label="${esc(d)}: ${c} players, ${share(c)}"><b>${share(c)}</b><i style="--h:${(c / max).toFixed(4)}"></i></span>`; }).join("")}</div>
-        <div class="hist-r" style="${cols}" aria-hidden="true">${groups.map(g => `<span class="${rankClass(g.r)}" style="grid-column: span ${g.divs.length}" title="${esc(g.r)}">${esc(g.r)}</span>`).join("")}</div>
+        <div class="hist" style="${cols}">${divs.map(d => { const c = count.get(d) || 0; return `<span class="hb ${rankClass(d)}" tabindex="0" data-tip="${esc(rankName(d))}: ${tx(c === 1 ? "{n} player" : "{n} players", { n: fmtInt(c) })}" aria-label="${esc(rankName(d))}: ${tx("{n} players", { n: c })}, ${share(c)}"><b>${share(c)}</b><i style="--h:${(c / max).toFixed(4)}"></i></span>`; }).join("")}</div>
+        <div class="hist-r" style="${cols}" aria-hidden="true">${groups.map(g => `<span class="${rankClass(g.r)}" style="grid-column: span ${g.divs.length}" title="${esc(rankName(g.r))}">${esc(rankName(g.r))}</span>`).join("")}</div>
       </div>`;
   }
 
@@ -1544,9 +1781,9 @@ var NinjaScore = (() => {
       const rc = rankClass(total ? gemOf(p) : p.Rank), ri = seen.get(rc) || 0;
       seen.set(rc, ri + 1);
       return `
-      <tr class="${rc}${placed ? "" : " dim"}${placed && place <= 3 ? ` med med${place}` : ""}" style="--ri:${ri}">
+      <tr class="${rc}${placed ? "" : " dim"}${placed && place <= 3 ? ` med med${place}` : ""}${meRow(p)}" style="--ri:${ri}">
         <td class="pos${placed ? posClass(place) : ""}">${placed ? place : "&ndash;"}</td>
-        <td class="name">${placed && place <= 3 ? `<span class="med-n">${pLink(p)}${"<i></i>".repeat([11, 8, 5][place - 1])}</span>` : pLink(p)}${total || p.Ranked ? "" : '<span class="prov">unranked</span>'}</td>
+        <td class="name">${placed && place <= 3 ? `<span class="med-n">${pLink(p)}${"<i></i>".repeat([11, 8, 5][place - 1])}</span>` : pLink(p)}${total || p.Ranked ? "" : `<span class="prov">${tx("unranked")}</span>`}</td>
         <td>${total ? gemChip(gemOf(p)) : `<span class="rk">${shieldFull(p.Rank)}${rankChip(p.Rank)}</span>`}</td>
         <td class="num"><div class="elo ${rc}"><span class="meter"><i style="width:${(w * 100).toFixed(1)}%"></i></span><b style="min-width:${numW}ch">${v}</b></div></td>
         <td class="num hide-sm">${total ? fmtInt(p.CountedRuns) : p.Level.toFixed(2)}</td>
@@ -1554,24 +1791,25 @@ var NinjaScore = (() => {
     }).join("");
     // Total board headers sort: first click on a column sorts it highest first, a second click flips it
     const th = (key, label, cls) => {
+      label = tx(label);
       if (!total) return `<th class="${cls}">${label}</th>`;
       const on = sort.key === key, dir = on ? (sort.dir < 0 ? "descending" : "ascending") : "none";
       return `<th class="${cls}" aria-sort="${dir}"><button class="sort${on ? " on" : ""}" data-sort="${key}">${label}<span aria-hidden="true">${on ? (sort.dir < 0 ? " &#9662;" : " &#9652;") : ""}</span></button></th>`;
     };
-    const boards = `<nav class="seg board-seg" aria-label="Leaderboard">
-          <a href="#players" aria-current="${total ? "false" : "page"}">Elo</a><a href="#points" aria-current="${total ? "page" : "false"}">Total points</a></nav>`;
+    const boards = `<nav class="seg board-seg" aria-label="${tx("Leaderboard")}">
+          <a href="#players" aria-current="${total ? "false" : "page"}">Elo</a><a href="#points" aria-current="${total ? "page" : "false"}">${tx("Total points")}</a></nav>`;
     return `
       <div class="head">
-        <div><h2>${total ? "Total points" : "Player Elo"}</h2></div>
+        <div><h2>${tx(total ? "Total points" : "Player Elo")}</h2></div>
         <div class="toggles">
           ${boards}
         </div>
       </div>
-      ${total ? `<div class="toggles lv-filter">${levelsDesc.map(l => `<button class="chipbtn" data-tlevel="${l}" aria-pressed="${lv.has(l)}">Level ${l}</button>`).join("")}</div>` : ""}
+      ${total ? `<div class="toggles lv-filter">${levelsDesc.map(l => `<button class="chipbtn" data-tlevel="${l}" aria-pressed="${lv.has(l)}">${tx("Level {l}", { l })}</button>`).join("")}</div>` : ""}
       ${state.q || (total && lv.size) ? "" : total ? pointsSpread() : eloSpread()}
       <div class="card"><div class="scroll"><table class="t-players">
-        <thead><tr><th>#</th><th>Player</th><th><span class="th-i">Rank${infoBtn(total ? "gems" : "elo")}</span></th>${th("points", total ? "Points" : "Elo", "num")}${th("runs", total ? "Runs" : "Level", "num hide-sm")}</tr></thead>
-        <tbody>${body || `<tr><td colspan="5" class="empty">${state.q ? `No players match &ldquo;${esc(state.q)}&rdquo;.` : "No runs at these levels."}</td></tr>`}</tbody>
+        <thead><tr><th>#</th><th>${tx("Player")}</th><th><span class="th-i">${tx("Rank")}${infoBtn(total ? "gems" : "elo")}</span></th>${th("points", total ? "Points" : "Elo", "num")}${th("runs", total ? "Runs" : "Level", "num hide-sm")}</tr></thead>
+        <tbody>${body || `<tr><td colspan="5" class="empty">${state.q ? tx("No players match &ldquo;{q}&rdquo;.", { q: esc(state.q) }) : tx("No runs at these levels.")}</td></tr>`}</tbody>
       </table></div>
       ${moreRow(all.length - list.length)}
       </div>`;
@@ -1583,7 +1821,7 @@ var NinjaScore = (() => {
     const list = sortRows("runs", allRuns.filter(r => (!zero || r.Faults === 0) && (!lv.size || lv.has(r.Level)) && match(r.Player, r.Track)));
     const shown = list.slice(0, state.shown);
     const body = shown.map(r => `
-      <tr>
+      <tr class="${meRow(r.p)}">
         <td class="pos${posClass(r.overall)}">${r.overall}</td>
         <td class="name">${pLink(r.p) || esc(r.Player)}</td>
         <td>${tLink(r.t)}</td>
@@ -1594,12 +1832,12 @@ var NinjaScore = (() => {
     const left = list.length - shown.length;
     return `
       <div class="head">
-        <div><h2>Top Runs</h2></div>
+        <div><h2>${tx("Top Runs")}</h2></div>
       </div>
-      <div class="toggles lv-filter">${levelsDesc.map(l => `<button class="chipbtn" data-rlevel="${l}" aria-pressed="${lv.has(l)}">Level ${l}</button>`).join("")}<button class="chipbtn zero-end" id="tg-zero" aria-pressed="${zero}">0f only</button></div>
+      <div class="toggles lv-filter">${levelsDesc.map(l => `<button class="chipbtn" data-rlevel="${l}" aria-pressed="${lv.has(l)}">${tx("Level {l}", { l })}</button>`).join("")}<button class="chipbtn zero-end" id="tg-zero" aria-pressed="${zero}">${tx("0f only")}</button></div>
       <div class="card"><div class="scroll"><table class="t-runs">
-        <thead><tr><th>#</th><th>Player</th><th>Track</th>${sortTh("runs", "num", [["faults", "Faults"]])}${sortTh("runs", "num hide-sm", [["time", "Time"]])}${sortTh("runs", "num", [["points", "Points"]])}</tr></thead>
-        <tbody>${body || `<tr><td colspan="6" class="empty">${state.q ? `No ${zero ? "0f " : ""}runs match &ldquo;${esc(state.q)}&rdquo;.` : `No ${zero ? "0f " : ""}runs at these levels.`}</td></tr>`}</tbody>
+        <thead><tr><th>#</th><th>${tx("Player")}</th><th>${tx("Track")}</th>${sortTh("runs", "num", [["faults", "Faults"]])}${sortTh("runs", "num hide-sm", [["time", "Time"]])}${sortTh("runs", "num", [["points", "Points"]])}</tr></thead>
+        <tbody>${body || `<tr><td colspan="6" class="empty">${state.q ? tx(zero ? "No 0f runs match &ldquo;{q}&rdquo;." : "No runs match &ldquo;{q}&rdquo;.", { q: esc(state.q) }) : tx(zero ? "No 0f runs at these levels." : "No runs at these levels.")}</td></tr>`}</tbody>
       </table></div>
       ${moreRow(left)}
       </div>`;
@@ -1639,8 +1877,8 @@ var NinjaScore = (() => {
   // A header with one or more sort buttons, each [key, label]
   const sortTh = (name, cls, cols, title) => {
     const s = sortOf(name), dir = s.dir < 0 ? "descending" : "ascending", arrow = s.dir < 0 ? " &#9662;" : " &#9652;";
-    return `<th class="${cls}"${title ? ` title="${title}"` : ""} aria-sort="${cols.some(([key]) => key === s.key) ? dir : "none"}">${cols.map(([key, label]) =>
-      `<button class="sort${s.key === key ? " on" : ""}" data-tsort="${name}:${key}">${label}<span aria-hidden="true">${s.key === key ? arrow : ""}</span></button>`).join("")}</th>`;
+    return `<th class="${cls}"${title ? ` title="${title}"` : ""} aria-sort="${cols.some(([key]) => key === s.key) ? dir : "none"}">${cols.map(([key, label, raw]) =>
+      `<button class="sort${s.key === key ? " on" : ""}" data-tsort="${name}:${key}">${raw ? label : tx(label)}<span aria-hidden="true">${s.key === key ? arrow : ""}</span></button>`).join("")}</th>`;
   };
 
   function viewTracks() {
@@ -1660,12 +1898,12 @@ var NinjaScore = (() => {
     }).join("");
     return `
       <div class="head">
-        <div><h2>Tracks</h2></div>
+        <div><h2>${tx("Tracks")}</h2></div>
       </div>
-      <div class="toggles lv-filter">${lv.map(l => `<button class="chipbtn" data-level="${l}" aria-pressed="${state.levels.has(l)}">Level ${l}</button>`).join("")}${tracksSeg(false)}</div>
+      <div class="toggles lv-filter">${lv.map(l => `<button class="chipbtn" data-level="${l}" aria-pressed="${state.levels.has(l)}">${tx("Level {l}", { l })}</button>`).join("")}${tracksSeg(false)}</div>
       <div class="card"><div class="scroll"><table class="t-tracks">
-        <thead><tr><th>Track</th>${th("num", ["rating", "Rating"])}${th("num", ["passes", "Passes"])}<th class="hide-sm">Record holder</th>${th("num", ["faults", "Faults"])}${th("num hide-sm", ["time", "Time"])}</tr></thead>
-        <tbody>${body || `<tr><td colspan="6" class="empty">No tracks match.</td></tr>`}</tbody>
+        <thead><tr><th>${tx("Track")}</th>${th("num", ["rating", "Rating"])}${th("num", ["passes", "Passes"])}<th class="hide-sm">${tx("Record holder")}</th>${th("num", ["faults", "Faults"])}${th("num hide-sm", ["time", "Time"])}</tr></thead>
+        <tbody>${body || `<tr><td colspan="6" class="empty">${tx("No tracks match.")}</td></tr>`}</tbody>
       </table></div></div>`;
   }
 
@@ -1680,8 +1918,8 @@ var NinjaScore = (() => {
     const card = Math.max(Math.min(vw, 1240) - 32, vw * 0.8) - 2;
     return Math.max(1, Math.floor((card - (narrow ? 170 : 260)) / (narrow ? 96 : 112)) - 1);   // Less one column for Passes
   };
-  const tracksSeg = grid => `<nav class="seg board-seg chip-seg zero-end" aria-label="Track view">
-          <a href="#tracks" aria-current="${grid ? "false" : "page"}">List</a><a href="#grid" aria-current="${grid ? "page" : "false"}">Pass grid</a></nav>`;
+  const tracksSeg = grid => `<nav class="seg board-seg chip-seg zero-end" aria-label="${tx("Track view")}">
+          <a href="#tracks" aria-current="${grid ? "false" : "page"}">${tx("List")}</a><a href="#grid" aria-current="${grid ? "page" : "false"}">${tx("Pass grid")}</a></nav>`;
   function viewGrid(lvl) {
     if (lvl && levelTotals[lvl]) state.gridLevel = lvl;
     const L = state.gridLevel;
@@ -1691,7 +1929,7 @@ var NinjaScore = (() => {
     // One button per header: first click sorts by it highest first, the next flips it. The lit arrow shows the current direction
     const sorter = (key, what) => {
       const on = gs.key === key, next = on ? -gs.dir : -1;
-      return `<button class="g-sortbtn${on ? " on" : ""}" data-gsort="${key}:${next}" title="Sort by ${what}, ${next < 0 ? "highest" : "lowest"} first"><i class="${on && gs.dir < 0 ? "lit" : ""}">&darr;</i><i class="${on && gs.dir > 0 ? "lit" : ""}">&uarr;</i></button>`;
+      return `<button class="g-sortbtn${on ? " on" : ""}" data-gsort="${key}:${next}" title="${tx(next < 0 ? "Sort by {what}, highest first" : "Sort by {what}, lowest first", { what: tx(what) })}"><i class="${on && gs.dir < 0 ? "lit" : ""}">&darr;</i><i class="${on && gs.dir > 0 ? "lit" : ""}">&uarr;</i></button>`;
     };
     const ariaSort = key => gs.key === key ? ` aria-sort="${gs.dir < 0 ? "descending" : "ascending"}"` : "";
     const count = new Map();
@@ -1711,40 +1949,40 @@ var NinjaScore = (() => {
     if (state.gridKey !== key) { state.gridKey = key; state.gridOff = 0; }
     const fit = gridFit(), off = Math.min(state.gridOff, Math.max(0, cols.length - fit));
     state.gridOff = off;
-    const nav = `<div class="seg chip-seg g-nav" role="group" aria-label="Move along the players"><button data-gnav="-1" aria-label="Back one player" title="Back one player"${off > 0 ? "" : " disabled"}>&larr;</button><button class="on" data-gnav="1" aria-label="Next player" title="Next player"${off + fit >= cols.length ? " disabled" : ""}>Next &rarr;</button></div>`;
+    const nav = `<div class="seg chip-seg g-nav" role="group" aria-label="${tx("Move along the players")}"><button data-gnav="-1" aria-label="${tx("Back one player")}" title="${tx("Back one player")}"${off > 0 ? "" : " disabled"}>&larr;</button><button class="on" data-gnav="1" aria-label="${tx("Next player")}" title="${tx("Next player")}"${off + fit >= cols.length ? " disabled" : ""}>${tx("Next &rarr;")}</button></div>`;
     const shownFrom = off + 1, shownTo = Math.min(off + fit, cols.length);
     cols = cols.slice(off, off + fit);
     const runOf = new Map();
     cols.forEach(p => p.runs.forEach(r => { if (r.Level === L) runOf.set(r.t.slug + "|" + p.slug, r); }));
     const rowSet = new Set(rows), of = rows.length;
     const passed = p => rows.length === levelTotals[L] ? count.get(p) : p.runs.filter(r => rowSet.has(r.t)).length;
-    const head = `<tr><th class="g-t"${ariaSort("rating")}><div class="g-th"><span>Level ${L} &middot; track &ndash; rating</span>${sorter("rating", "rating")}</div></th>${cols.map(p => {
+    const head = `<tr><th class="g-t"${ariaSort("rating")}><div class="g-th"><span>${tx("Level {l} &middot; track &ndash; rating", { l: L })}</span>${sorter("rating", "rating")}</div></th>${cols.map(p => {
       const n = passed(p);
-      return `<th class="g-p"><a href="#${p.slug}" title="${esc(p.Player)}: ${n} of ${of} level ${L}s passed">${esc(p.Player)}</a><small>${n}/${of}</small></th>`;
-    }).join("")}<th class="g-n"${ariaSort("passes")}><div class="g-th g-th-c"><span>Passes</span>${sorter("passes", "passes")}</div></th></tr>`;
+      return `<th class="g-p"><a href="#${p.slug}" title="${tx("{name}: {n} of {of} level {l}s passed", { name: esc(p.Player), n, of, l: L })}">${esc(p.Player)}</a><small>${n}/${of}</small></th>`;
+    }).join("")}<th class="g-n"${ariaSort("passes")}><div class="g-th g-th-c"><span>${tx("Passes")}</span>${sorter("passes", "passes")}</div></th></tr>`;
     const body = rows.map(t => {
       const cells = cols.map(p => {
         const r = runOf.get(t.slug + "|" + p.slug);
         if (!r) return `<td class="g"></td>`;
         const cls = r.Faults === 0 ? "zero" : r.Faults < t.median ? "good" : "pass";
-        const tipText = `<b>${esc(p.Player)}</b> on ${esc(t.Track)}<br>${r.Faults}f &middot; ${fmtTime(r.Time)} &middot; ${ord(r.trackPos)} of ${t.runs.length}`;
+        const tipText = `${tx("{p} on {t}", { p: `<b>${esc(p.Player)}</b>`, t: esc(t.Track) })}<br>${r.Faults}f &middot; ${fmtTime(r.Time)} &middot; ${tx("{ord} of {n}", { ord: ord(r.trackPos), n: t.runs.length })}`;
         return `<td class="g ${cls}" tabindex="0" data-tip="${esc(tipText)}">${r.Faults}</td>`;
       }).join("");
-      return `<tr><th class="g-t" scope="row"><a class="lnk" href="#${t.slug}" title="${esc(t.Track)}">${esc(t.Track)}</a> <span class="g-rt">&ndash; ${t.Rating.toFixed(2)}</span></th>${cells}<td class="num g-n" title="Everyone's passes">${t.runs.length}</td></tr>`;
+      return `<tr><th class="g-t" scope="row"><a class="lnk" href="#${t.slug}" title="${esc(t.Track)}">${esc(t.Track)}</a> <span class="g-rt">&ndash; ${t.Rating.toFixed(2)}</span></th>${cells}<td class="num g-n" title="${tx("Everyone's passes")}">${t.runs.length}</td></tr>`;
     }).join("");
-    const picker = `<div class="toggles g-levels">${levelsDesc.map(l => `<a class="chipbtn" href="#grid:${l}" aria-pressed="${l === L}">Level ${l}</a>`).join("")}${tracksSeg(true)}</div>`;
-    const more = `<div class="g-more"><span>Players ${shownFrom}&ndash;${shownTo} of ${fmtInt(searching ? all : Math.min(all, GRID_COLS))}${!searching && total > GRID_COLS ? ` (the top ${GRID_COLS} of ${fmtInt(total)}; search to find anyone else)` : ""}</span></div>`;
-    const legend = `<div class="legend g-legend"><span><i class="sw g-zero"></i>0f</span><span><i class="sw g-good"></i>Under the track's median faults</span><span><i class="sw g-pass"></i>Pass</span></div>`;
+    const picker = `<div class="toggles g-levels">${levelsDesc.map(l => `<a class="chipbtn" href="#grid:${l}" aria-pressed="${l === L}">${tx("Level {l}", { l })}</a>`).join("")}${tracksSeg(true)}</div>`;
+    const more = `<div class="g-more"><span>${tx("Players {a}&ndash;{b} of {n}", { a: shownFrom, b: shownTo, n: fmtInt(searching ? all : Math.min(all, GRID_COLS)) })}${!searching && total > GRID_COLS ? tx(" (the top {k} of {n}; search to find anyone else)", { k: GRID_COLS, n: fmtInt(total) }) : ""}</span></div>`;
+    const legend = `<div class="legend g-legend"><span><i class="sw g-zero"></i>0f</span><span><i class="sw g-good"></i>${tx("Under the track's median faults")}</span><span><i class="sw g-pass"></i>${tx("Pass")}</span></div>`;
     return `<div class="g-full">
       <div class="head">
-        <div><h2>Pass grid</h2></div>
+        <div><h2>${tx("Pass grid")}</h2></div>
       </div>
       ${picker}
       <div class="g-bar">${legend}${cols.length ? more + nav : ""}</div>
       ${rows.length && cols.length ? `<div class="card"><div class="g-wrap"><table class="t-grid">
         <thead>${head}</thead>
         <tbody>${body}</tbody>
-      </table></div></div>` : `<div class="card"><p class="empty">No players or tracks match &ldquo;${esc(state.q)}&rdquo;.</p></div>`}
+      </table></div></div>` : `<div class="card"><p class="empty">${tx("No players or tracks match &ldquo;{q}&rdquo;.", { q: esc(state.q) })}</p></div>`}
       </div>`;
   }
 
@@ -1770,7 +2008,7 @@ var NinjaScore = (() => {
     const xt = ax.ticks, yt = ay.ticks, mx = X(mt), my = Y(t.median);
     const catOf = x => x.Faults === 0 ? 2 : scoreOne(t.ti, x.Faults, x.Time).bonus > 0 ? 1 : 0;
     const hit = x => !state.q || match(x.Player);
-    const dots = t.runs.slice().reverse().sort((a, b) => hit(a) - hit(b)).map(x => `<a href="#${x.p.slug}" tabindex="-1" class="sc${catOf(x)}${hit(x) ? "" : " sc-off"}" data-tip="${esc(`<b>${esc(x.Player)}</b><br>${x.Faults}f &middot; ${fmtTime(x.Time)} &middot; ${ord(x.trackPos)} of ${t.runs.length}<br>${fmtInt(x.Points)} points`)}"><circle cx="${X(x.Time).toFixed(1)}" cy="${Y(x.Faults).toFixed(1)}" r="${r}"/></a>`).join("");
+    const dots = t.runs.slice().reverse().sort((a, b) => hit(a) - hit(b)).map(x => `<a href="#${x.p.slug}" tabindex="-1" class="sc${catOf(x)}${hit(x) ? "" : " sc-off"}" data-tip="${esc(`<b>${esc(x.Player)}</b><br>${x.Faults}f &middot; ${fmtTime(x.Time)} &middot; ${tx("{ord} of {n}", { ord: ord(x.trackPos), n: t.runs.length })}<br>${fmtInt(x.Points)} points`)}"><circle cx="${X(x.Time).toFixed(1)}" cy="${Y(x.Faults).toFixed(1)}" r="${r}"/></a>`).join("");
     // Names: each tries spots round its dot, then further out with a line back to it, and takes the first that covers no dot, name or line. At most 50
     const rec = t.runs[0], pen = document.createElement("canvas").getContext("2d"), family = getComputedStyle(document.body).fontFamily;
     const taken = t.runs.map(x => [X(x.Time) - r, Y(x.Faults) - r, X(x.Time) + r, Y(x.Faults) + r]).concat([[L, 0, L + 80, top - 4]]), labels = [], leads = [];   // Names keep off the median key
@@ -1799,12 +2037,12 @@ var NinjaScore = (() => {
     const cats = [0, 1, 2].filter(c => t.runs.some(x => catOf(x) === c));
     return `
       <div class="card chart">
-        <div class="chart-head"><h3>All runs</h3><div class="legend sc-key">${cats.length > 1 ? cats.map(c => `<span><i class="sw c${c}"></i>${CATS[c]}</span>`).join("") : ""}</div></div>
-        <svg class="scat" viewBox="0 0 ${W} ${H}" role="img" aria-label="Every run on ${esc(t.Track)} by time and faults. The median is ${Math.round(t.median)} faults in ${fmtTime(Math.round(mt))}. The Leaderboard view lists every run.">
+        <div class="chart-head"><h3>${tx("All runs")}</h3><div class="legend sc-key">${cats.length > 1 ? cats.map(c => `<span><i class="sw c${c}"></i>${tx(CATS[c])}</span>`).join("") : ""}</div></div>
+        <svg class="scat" viewBox="0 0 ${W} ${H}" role="img" aria-label="${tx("Every run on {t} by time and faults. The median is {f} faults in {time}. The Leaderboard view lists every run.", { t: esc(t.Track), f: Math.round(t.median), time: fmtTime(Math.round(mt)) })}">
           ${yt.map(f => `<line class="sc-grid" x1="${L}" x2="${W - R}" y1="${Y(f).toFixed(1)}" y2="${Y(f).toFixed(1)}"/><text${f === t.median ? ' class="sc-on"' : ""} x="${L - 10}" y="${(Y(f) + 4).toFixed(1)}" text-anchor="end">${Math.round(f)}</text>`).join("")}
           ${xt.map(v => `<line class="sc-grid" x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${top}" y2="${H - B}"/><text${v === mt ? ' class="sc-on"' : ""} x="${X(v).toFixed(1)}" y="${H - B + 18}" text-anchor="middle">${clock(v)}</text>`).join("")}
-          <text class="sc-ax" x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">Time</text><text class="sc-ax" transform="translate(10 ${(top + H - B) / 2}) rotate(-90)" text-anchor="middle">Faults</text>
-          <g class="sc-mkey"><line class="sc-med" x1="${L}" x2="${L + 18}" y1="${top - 12}" y2="${top - 12}"/><text x="${L + 24}" y="${top - 8}">Median</text></g>
+          <text class="sc-ax" x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">${tx("Time")}</text><text class="sc-ax" transform="translate(10 ${(top + H - B) / 2}) rotate(-90)" text-anchor="middle">${tx("Faults")}</text>
+          <g class="sc-mkey"><line class="sc-med" x1="${L}" x2="${L + 18}" y1="${top - 12}" y2="${top - 12}"/><text x="${L + 24}" y="${top - 8}">${tx("Median")}</text></g>
           <line class="sc-med" x1="${mx.toFixed(1)}" x2="${mx.toFixed(1)}" y1="${top}" y2="${H - B}"/><line class="sc-med" x1="${L}" x2="${W - R}" y1="${my.toFixed(1)}" y2="${my.toFixed(1)}"/>
           ${dots}
           <g class="sc-lab">${leads.join("")}${labels.join("")}</g>
@@ -1815,7 +2053,7 @@ var NinjaScore = (() => {
     const all = sortRows("track", t.runs.filter(r => match(r.Player)));
     const list = all.slice(0, state.shown);
     const body = list.map(r => `
-      <tr>
+      <tr class="${meRow(r.p)}">
         <td class="pos${posClass(r.trackPos)}">${r.trackPos}</td>
         <td class="name">${pLink(r.p) || esc(r.Player)}</td>
         <td class="num">${faults(r.Faults)}</td>
@@ -1829,23 +2067,23 @@ var NinjaScore = (() => {
     return `
       ${backLink()}
       <section class="hero">
-        <div><div class="eyebrow">Ninja level ${t.Level} track</div><h2>${esc(t.Track)}</h2></div>
+        <div><div class="eyebrow">${tx("Ninja level {l} track", { l: t.Level })}</div><h2>${esc(t.Track)}</h2></div>
         <div class="facts">
-          <div class="fact"><small>Rating</small><b>${t.Rating.toFixed(2)}</b></div>
-          <div class="fact"><small>Passes</small><b>${t.runs.length}</b></div>
-          <div class="fact"><small>Median faults</small><b>${t.median == null ? "&ndash;" : Math.round(t.median)}</b></div>
-          <div class="fact"><small>Fastest</small><b>${rec ? fmtTime(fastest.Time) : "&ndash;"}</b></div>
-          <div class="fact"><small>Record</small><b class="txt">${rec ? esc(rec.Player) : "&ndash;"}</b></div>
+          <div class="fact"><small>${tx("Rating")}</small><b>${t.Rating.toFixed(2)}</b></div>
+          <div class="fact"><small>${tx("Passes")}</small><b>${t.runs.length}</b></div>
+          <div class="fact"><small>${tx("Median faults")}</small><b>${t.median == null ? "&ndash;" : Math.round(t.median)}</b></div>
+          <div class="fact"><small>${tx("Fastest")}</small><b>${rec ? fmtTime(fastest.Time) : "&ndash;"}</b></div>
+          <div class="fact"><small>${tx("Record")}</small><b class="txt">${rec ? esc(rec.Player) : "&ndash;"}</b></div>
         </div>
       </section>
-      ${t.runs.length >= 3 ? `<div class="toggles tk-tools"><div class="seg chip-seg tk-seg" role="group" aria-label="Track view">${[["board", "Leaderboard"], ["scatter", "Scatter plot"]].map(([k, label]) => `<button data-ttab="${k}" class="${tab === k ? "on" : ""}" aria-pressed="${tab === k}">${label}</button>`).join("")}</div></div>` : ""}
+      ${t.runs.length >= 3 ? `<div class="toggles tk-tools"><div class="seg chip-seg tk-seg" role="group" aria-label="${tx("Track view")}">${[["board", "Leaderboard"], ["scatter", "Scatter plot"]].map(([k, label]) => `<button data-ttab="${k}" class="${tab === k ? "on" : ""}" aria-pressed="${tab === k}">${tx(label)}</button>`).join("")}</div></div>` : ""}
       <div class="pane">${tab === "scatter" ? trackScatter(t) : `<div class="card"><div class="scroll"><table class="t-track">
-        <thead><tr><th>#</th><th>Player</th>${sortTh("track", "num", [["faults", "Faults"]])}${sortTh("track", "num", [["time", "Time"]])}${sortTh("track", "num hide-sm", [["level", "Run level"]])}${sortTh("track", "num", [["points", "Points"]])}</tr></thead>
-        <tbody>${body || `<tr><td colspan="6" class="empty">${state.q ? `No runs by &ldquo;${esc(state.q)}&rdquo; on this track.` : "No runs yet."}</td></tr>`}</tbody>
+        <thead><tr><th>#</th><th>${tx("Player")}</th>${sortTh("track", "num", [["faults", "Faults"]])}${sortTh("track", "num", [["time", "Time"]])}${sortTh("track", "num hide-sm", [["level", "Run level"]])}${sortTh("track", "num", [["points", "Points"]])}</tr></thead>
+        <tbody>${body || `<tr><td colspan="6" class="empty">${state.q ? tx("No runs by &ldquo;{q}&rdquo; on this track.", { q: esc(state.q) }) : tx("No runs yet.")}</td></tr>`}</tbody>
       </table></div>
       ${moreRow(all.length - list.length)}
       </div>`}</div>
-      <p class="note"><a class="lnk" href="#calc:${t.slug}" style="color:var(--accent)">Score a run on this track &rarr;</a> &nbsp;&middot;&nbsp; <a class="lnk" href="#grid:${t.Level}" style="color:var(--accent)">Level ${t.Level} pass grid &rarr;</a></p>`;
+      <p class="note"><a class="lnk" href="#calc:${t.slug}" style="color:var(--accent)">${tx("Score a run on this track &rarr;")}</a> &nbsp;&middot;&nbsp; <a class="lnk" href="#grid:${t.Level}" style="color:var(--accent)">${tx("Level {l} pass grid &rarr;", { l: t.Level })}</a></p>`;
   }
 
   // Points calculator: scores a made-up run (any faults and time on any track) exactly like a real one, and shows where it would place
@@ -1861,6 +2099,56 @@ var NinjaScore = (() => {
   };
   const playerByLower = new Map(players.map(p => [p.Player.toLowerCase(), p]));
   const findPlayer = s => playerByLower.get(s.trim().toLowerCase()) || null;
+
+  // CUSTOM LEVELS. A level typed in the box beside the track (1.0 to 11.0, up to 2 decimals) scores the run on a made-up track
+  // rated exactly that, with no runs on it. Having no runs of its own, it's scored against assumed medians: its level's (the whole
+  // number) median faults and median time across every run at that level, or for levels above the hardest there is (9), the ones the
+  // trend gives (levelPast, below). The run itself never moves them, and the breakdown calls them assumed.
+  // Each made-up track is added to the end of the scoring's track list (never shown anywhere else), one for each level and calculator
+  // row, so two runs at the same level both count
+  const parseLevel = s => {
+    const m = s.trim().replace(",", ".").match(/^(\d{1,2})(?:\.(\d{0,2}))?$/);
+    const v = m && Number(`${m[1]}.${m[2] || 0}`);
+    return m && v >= 1 && v <= 11 ? v : null;
+  };
+  const fmtLevel = v => Math.round(v * 100) % 10 ? v.toFixed(2) : v.toFixed(1);   // 9.0, 9.5, 9.23
+  const customLabel = v => tx("Custom Level {l}", { l: fmtLevel(v) });
+  const calcName = t => t.custom ? customLabel(t.Rating) : t.Track;   // A track's name in the calculator
+
+  // Typical faults and time past the hardest level, from the trends over the top four levels (6 to 9). Median faults are median time times
+  // faults per minute, and each is carried on from the hardest level's own:
+  //  - Time: tracks get longer, but a run can't pass the game's 30 minute limit, so the median time closes in on 30:00 without
+  //    reaching it: the gap left to 30:00 shrinks by the same share each level (about x0.69: 27.1 min at level 10, 28.0 at 11).
+  //  - Faults per minute fall by about the same share each level (about x0.90).
+  // Worked out from the runs, so it follows the data
+  const topLevel = Math.max(...levelsDesc), TIME_LIMIT = 1800000;   // The game's time limit: 30 minutes
+  const levelMid = {};   // Each level's median faults and time, across every run at that level
+  const levelPast = (() => {
+    const mid = a => { const b = a.slice().sort((x, y) => x - y), n = b.length; return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; };
+    const by = {};
+    D.runs.forEach(([, ti, f, tm]) => { const L = D.tracks[ti].Level; (by[L] ||= { f: [], t: [] }); by[L].f.push(f); by[L].t.push(tm); });
+    for (const L in by) levelMid[L] = { faults: mid(by[L].f), time: mid(by[L].t) };
+    const ls = levelsDesc.filter(L => by[L]).slice(0, 4);
+    const time = ls.map(L => mid(by[L].t)), perMin = ls.map((L, i) => mid(by[L].f) / time[i]), gap = time.map(t => Math.max(1000, TIME_LIMIT - t));
+    const growth = ys => {   // The steady share per level that fits best (a straight line through the logs)
+      const mx = ls.reduce((s, x) => s + x, 0) / ls.length, ly = ys.map(Math.log), my = ly.reduce((s, y) => s + y, 0) / ly.length;
+      return Math.exp(ls.reduce((s, x, i) => s + (x - mx) * (ly[i] - my), 0) / ls.reduce((s, x) => s + (x - mx) ** 2, 0));
+    };
+    const gGap = growth(gap), gPerMin = growth(perMin), top = ls.indexOf(topLevel);
+    return L => { const time = TIME_LIMIT - gap[top] * gGap ** (L - topLevel); return { time, faults: time * perMin[top] * gPerMin ** (L - topLevel) }; };
+  })();
+  const customs = new Map();
+  function customTrack(v, i) {
+    const k = `${v.toFixed(2)}|${i}`;
+    if (!customs.has(k)) {
+      const Level = Math.max(Math.min(...levelsDesc), Math.floor(v + 1e-9)), ti = D.tracks.length;
+      D.tracks.push({ Track: "", Level, Rating: v, VoteCount: 0 });
+      const m = Level > topLevel ? levelPast(Level) : levelMid[Level];
+      prep.push({ runs: 0, rawMedianFaults: 0, medianTime: Math.round(m.time), levelMedianFaults: m.faults });   // No runs: the level's medians, as they are
+      customs.set(k, { Track: "", Level, Rating: v, ti, runs: [], median: null, custom: true });
+    }
+    return customs.get(k);
+  }
 
   // With a player picked, the made-up runs are scored as if they were theirs: added to a throwaway copy of the data (nothing is
   // saved), replacing their own runs on those tracks, and everything rescored. The runs then count towards the tracks' medians, so
@@ -1882,31 +2170,32 @@ var NinjaScore = (() => {
     live.forEach((r, k) => { r.idx = kept.length + k; });
     const D2 = { ...D, runs: kept.concat(live.map(r => [p.pi, r.t.ti, r.f, r.tm])) };
     const prep2 = NinjaScore.prepare(D2);
+    live.forEach(r => { if (r.t.custom) prep2[r.t.ti] = prep[r.t.ti]; });   // A custom level keeps its assumed medians
     return { p, live, D2, prep2, res: NinjaScore.score(D2, S, prep2) };
   }
   // What the runs would do to the player: their Elo, place, rank and total points
   function eloImpact({ p, live, res }, runs) {
     if (!live.length) {
       const own = runs[0].own;
-      return part(`For ${pLink(p)}`, `<p class="calc-empty">${runs.length > 1 ? "Their own runs on these tracks are better, so these" : `Their own run here (${own.Faults}f, ${fmtTime(own.Time)}) is better, so this`} wouldn't change anything.</p>`);
+      return part(tx("For {p}", { p: pLink(p) }), `<p class="calc-empty">${runs.length > 1 ? tx("Their own runs on these tracks are better, so these wouldn't change anything.") : tx("Their own run here ({f}f, {t}) is better, so this wouldn't change anything.", { f: own.Faults, t: fmtTime(own.Time) })}</p>`);
     }
     const after = res.players[p.pi];
     const order = res.players.map((s, i) => i).filter(i => res.players[i].Ranked)
       .sort((a, b) => res.players[b].Elo - res.players[a].Elo || res.players[b].PlayerScore - res.players[a].PlayerScore);
-    const place = after.Ranked ? ord(order.indexOf(p.pi) + 1) : "Unranked", was = p.Place ? ord(p.Place) : "Unranked";
+    const place = after.Ranked ? ord(order.indexOf(p.pi) + 1) : tx("Unranked"), was = p.Place ? ord(p.Place) : tx("Unranked");
     const own = runs.length === 1 ? runs[0].own : null;
-    const change = (k, a, b) => fact(k, fmtChange(b - a), `${fmtInt(a)} &rarr; ${fmtInt(b)}`, b > a ? "up" : "");
-    return part(`For ${pLink(p)}${own ? ` &middot; Replaces their ${own.Faults}f run` : ""}`, `<div class="facts">
+    const change = (k, a, b) => fact(tx(k), fmtChange(b - a), `${fmtInt(a)} &rarr; ${fmtInt(b)}`, b > a ? "up" : "");
+    return part(`${tx("For {p}", { p: pLink(p) })}${own ? tx(" &middot; Replaces their {f}f run", { f: own.Faults }) : ""}`, `<div class="facts">
           ${change("Elo", p.Elo, after.Elo)}
           ${change("Total points", Math.round(p.TotalPoints), Math.round(after.TotalPoints))}
-          ${fact("Place", place, place === was ? "No change" : `From ${was}`)}
-          ${fact("Rank", rankChip(after.Rank), after.Rank === p.Rank ? "No change" : `From ${esc(p.Rank)}`)}
+          ${fact(tx("Place"), place, place === was ? tx("No change") : tx("From {x}", { x: was }))}
+          ${fact(tx("Rank"), rankChip(after.Rank), after.Rank === p.Rank ? tx("No change") : tx("From {x}", { x: esc(rankName(p.Rank)) }))}
         </div>`);
   }
   // The result box is made of these: a titled part, a fact in a row of facts, and a line of the breakdown
   const fmtChange = v => (v > 0 ? "+" : v < 0 ? "−" : "") + fmtInt(Math.abs(v));
   const part = (title, html) => `<section class="calc-part"><h3>${title}</h3>${html}</section>`;
-  const breakdown = html => `<section class="calc-part"><h3 class="wf-h">Breakdown<span class="legend"><span><i class="sw wf-add"></i>Added</span><span><i class="sw wf-off"></i>Removed</span></span></h3>${html}</section>`;
+  const breakdown = html => `<section class="calc-part"><h3 class="wf-h">${tx("Breakdown")}<span class="legend"><span><i class="sw wf-add"></i>${tx("Added")}</span><span><i class="sw wf-off"></i>${tx("Removed")}</span></span></h3>${html}</section>`;
   const fact = (k, v, note, cls = "") => `<div class="fact ${cls}"><small>${k}</small><b>${v}</b><i>${note}</i></div>`;
   const line = (k, v, note, cls, bar, sub = "", i = 0) => `<div class="calc-line ${cls}" style="--i:${i}"><span>${k}<small>${note}</small></span><div class="wf">${bar}</div><span class="calc-v"><b>${v}</b>${sub && `<small>${sub}</small>`}</span></div>`;
 
@@ -1925,6 +2214,7 @@ var NinjaScore = (() => {
   const midOf = a => { const n = a.length; return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; };
   // The track medians with one new run added by nobody in particular (no player picked)
   function prepWith(t, f, tm) {
+    if (t.custom) return prep;   // A custom level keeps its assumed medians
     const p2 = prep.slice(), by = (a, b) => a - b;
     p2[t.ti] = { ...prep[t.ti], runs: t.runs.length + 1, rawMedianFaults: midOf([...t.runs.map(r => r.Faults), f].sort(by)), medianTime: midOf([...t.runs.map(r => r.Time), tm].sort(by)) };
     return p2;
@@ -1934,6 +2224,10 @@ var NinjaScore = (() => {
   const setTime = (x, ms) => { [x.min, x.sec] = ms ? fmtTime(ms).split(":") : ["", ""]; };
   const noTime = x => !x.min.trim() && !x.sec.trim();   // Both boxes blank: the median
   const runTime = x => parseTime(`${x.min.trim() || 0}:${x.sec.trim()}`);
+  const timeText = x => noTime(x) ? "" : x.min.trim() ? `${x.min}:${x.sec}` : x.sec;   // The time box: 24:29.934
+  const calcPh = x => { const m = x.track ? calcMedians(x.track, state.calc.player) : null; return { f: m ? m.faults : "ex. 107", t: m ? fmtTime(m.time) : "ex. 24:29.771" }; };   // Faded: the median a blank box counts as
+  // A ninja level typed in the track box (8.5, or the "Custom Level 8.5" it turns into)
+  const levelIn = s => { s = s.trim(); const pre = customLabel(1).replace(/\s*1\.0$/, "").toLowerCase(); if (s.toLowerCase().startsWith(pre)) s = s.slice(pre.length).trim(); return /^\d{1,2}([.,]\d{0,2})?$/.test(s) ? parseLevel(s.replace(",", ".")) : null; };
   const calcOn = (x, k, v) => k === "zero" ? x.faults.trim() === "0" : x[k] === v;
   // Refills the boxes that follow the median (after the track or player changes), and marks the buttons in use
   function calcRefill() {
@@ -1944,21 +2238,28 @@ var NinjaScore = (() => {
         if (x.autoT) setTime(x, Math.round(m.time * x.autoT));
       }
       ["faults", "min", "sec"].forEach(k => { const el = $(`[data-calc="${k}"][data-i="${i}"]`); if (el && el.value !== x[k]) el.value = x[k]; });
+      const ph = calcPh(x), fb = $(`[data-calc="faults"][data-i="${i}"]`), tb = $(`[data-calc="time"][data-i="${i}"]`);
+      if (fb) fb.placeholder = ph.f; if (tb) { tb.placeholder = ph.t; if (document.activeElement !== tb && tb.value !== timeText(x)) tb.value = timeText(x); }
       document.querySelectorAll(`[data-calc-set][data-i="${i}"]`).forEach(b => b.setAttribute("aria-pressed", calcOn(x, b.dataset.calcSet, +b.dataset.v)));
     });
   }
   // One made-up run's points, step by step: what each step adds. Each is the change between two rounded totals, so they always add up
-  function calcLines({ r, f, tm, points, scorer, t }) {
-    if (r.legend) return line("Legendary 0f", fmtInt(points), "Set points for a 0f", "sum", `<i style="width:100%"></i>`);
+  function calcLines({ r, f, tm, points, scorer, t, own }) {
+    if (r.legend) return line(tx("Legendary 0f"), fmtInt(points), tx("Set points for a 0f"), "sum", `<i style="width:100%"></i>`);
     // It starts from what a run at the track's median faults and time scores (the same medians the Median buttons fill in), so a run
     // at the medians shows 0 for both. The faults step is everything they do: the 0f bonus (what's left of it, when it isn't a 0f) and the fault multiplier.
-    // Then time. Each step is scored for real, so they add up to the points
+    // Then time. Each step is scored for real, so they add up to the points.
+    // With a player picked who already has a run here, it starts from that run instead (scored the same way), and the faults and time
+    // steps are what this run's faults and time gain or lose against theirs
     const levelOf = NinjaScore.levelFn(S), med = calcMedians(t, state.calc.player), mt = med.time || tm;
-    const base = scorer(t.ti, med.faults, mt).points, timeless = scorer(t.ti, f, mt).points;   // Before time counts
+    const f0 = own ? own.Faults : med.faults, t0 = own ? own.Time : mt;
+    // Their run starts at what it scores now. Swapping it for this one also moves the track's medians a little: that's counted in
+    // the faults step, since the faults are what move them
+    const base = (own ? NinjaScore.runScorer(D, S, prep) : scorer)(t.ti, f0, t0).points, timeless = scorer(t.ti, f, t0).points;   // Before time counts
     const at = [base, timeless].map(v => NinjaScore.roundEven(v)).concat(points);
     // The same steps in levels: how far each moves the run's effective level (the level whose median pass is worth as much)
     const lv = [base, timeless, r.points].map(v => Math.round(levelOf(v) * 100));
-    const shift = i => { const d = lv[i] - lv[i - 1]; return `${d > 0 ? "+" : d < 0 ? "−" : ""}${(Math.abs(d) / 100).toFixed(2)} levels`; };
+    const shift = i => { const d = lv[i] - lv[i - 1]; return tx("{d} levels", { d: `${d > 0 ? "+" : d < 0 ? "−" : ""}${(Math.abs(d) / 100).toFixed(2)}` }); };
     // Where each total is drawn: a step too small to see is drawn a little wider, and everything after it moves along, so the rows line up
     // The bars start at 75% of the lowest total (and fade in there, to show they're cut), so the steps are big enough to compare
     const from = Math.min(...at) * .75, least = (Math.max(...at) - from) * .012, x = [at[0]];
@@ -1969,24 +2270,56 @@ var NinjaScore = (() => {
       return line(k, fmtChange(d), note, d > 0 ? "add" : d < 0 ? "off" : "same", `<i class="step" style="left:${pos(lo)};width:calc(${wide(Math.abs(x[i] - x[i - 1]))} + 1px)"></i>${drop(i)}`, shift(i), i);
     };
     return `
-        ${line("Track rating", fmtInt(at[0]), `Median pass, level ${r.rating.toFixed(2)}`, "", `<i class="cut" style="width:${pos(x[0])}"></i>${drop(0)}`)}
-        ${step(1, f === 0 ? "0f bonus" : "Faults", `${f}f, median ${med.faults}f`)}
-        ${step(2, "Time", r.medianTime > 0 ? `${fmtTime(tm)}, median ${fmtTime(mt)}` : "No runs yet to compare")}
-        ${line("Points", fmtInt(points), `Effective level ${(lv[2] / 100).toFixed(2)}`, "sum", `<i class="cut" style="width:${pos(x[2])}"></i>`, "", 3)}`;
+        ${own ? line(tx("Current run"), fmtInt(at[0]), `${own.Faults}f, ${fmtTime(own.Time)}`, "", `<i class="cut" style="width:${pos(x[0])}"></i>${drop(0)}`)
+          : line(tx("Track rating"), fmtInt(at[0]), tx("Median rating, level {r}", { r: r.rating.toFixed(2) }), "", `<i class="cut" style="width:${pos(x[0])}"></i>${drop(0)}`)}
+        ${step(1, tx(f === 0 && f0 > 0 ? "0f bonus" : "Faults"), own ? tx("{f}f, was {m}f", { f, m: f0 }) : tx(t.custom ? "{f}f, assumed median {m}f" : "{f}f, median {m}f", { f, m: med.faults }))}
+        ${step(2, tx("Time"), own ? tx("{a}, was {b}", { a: fmtTime(tm), b: fmtTime(t0) }) : r.medianTime > 0 ? tx(t.custom ? "{a}, assumed median {b}" : "{a}, median {b}", { a: fmtTime(tm), b: fmtTime(mt) }) : tx("No runs yet to compare"))}
+        ${line(tx("Points"), fmtInt(points), tx("Effective level {x}", { x: (lv[2] / 100).toFixed(2) }), "sum", `<i class="cut" style="width:${pos(x[2])}"></i>`, own ? fmtChange(points - at[0]) : "", 3)}`;
+  }
+  // FAULTS AND POINTS: what the same run would score with each number of faults (same track, same time), as a line, with the
+  // faults counting down to 0f at the right so the points climb, and the line runs right up to the 0f (the jump there is the 0f cliff).
+  // The shaded strip is where the low-fault bonus pays. Folds open; hover reads it
+  function faultCurve({ r, f, tm, scorer, t }) {
+    if (r.legend) return "";
+    const medF = r.medianFaults, end = Math.max(S.low_fault_reach * medF, 2), first = Math.ceil(end) - 1;   // Bonus while faults < end
+    const xmax = Math.min(499, Math.max(Math.round(first * 1.4), 8));   // Zoomed on the bonus, with a short stretch before it (a run with more faults is off to the left)
+    const pts = []; for (let k = 0; k <= xmax; k++) pts.push(NinjaScore.roundEven(scorer(t.ti, k, tm).points));
+    const W = 600, H = 200, L = 54, R = 8, T = 8, B = 26, lo0 = Math.min(...pts), hi0 = Math.max(...pts), pad = (hi0 - lo0) * .08 || 1;
+    const lo = Math.max(0, lo0 - pad), hi = hi0;   // The top of the chart is the 0f, its right end the 0f too
+    const X = k => L + (1 - k / xmax) * (W - L - R), Y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B), n1 = v => v.toFixed(1);
+    const raw = (hi - lo) / 3, mag = 10 ** Math.floor(Math.log10(raw)), stepY = [1, 2, 2.5, 5, 10].map(m => m * mag).find(st => st >= raw);
+    const yt = []; for (let v = Math.ceil(lo / stepY) * stepY; v <= hi; v += stepY) yt.push(v);
+    const xt = []; [0, first, ...(f <= xmax ? [f] : []), xmax].forEach(k => { if (k >= 0 && k <= xmax && !xt.some(o => Math.abs(o - k) < xmax * .07)) xt.push(k); });
+    const line = pts.map((v, k) => `${k ? "L" : "M"}${n1(X(k))} ${n1(Y(v))}`).join("");   // One line, all the way to the 0f
+    const fx = Math.min(f, xmax), off = f > xmax;   // Off the chart: an arrow at the left edge says where it is
+    const svg = `<svg class="fx-svg" viewBox="0 0 ${W} ${H}" data-pts="${pts.join(",")}" data-geo="${[W, L, R, T, B, H, xmax, lo, hi].join(",")}" role="img" aria-label="${tx("Faults and points")}">
+          <rect class="fx-band" x="${n1(X(end))}" y="${T}" width="${n1(X(0) - X(end))}" height="${H - T - B}"/>
+          <text class="fx-lbl" x="${n1(X(end) + 7)}" y="${T + 15}">${tx("low-fault bonus")}</text>
+          <g class="fx-grid">${yt.map(v => `<line x1="${L}" x2="${W - R}" y1="${n1(Y(v))}" y2="${n1(Y(v))}"/><text x="${L - 8}" y="${n1(Y(v) + 4)}" text-anchor="end">${fmtInt(v)}</text>`).join("")}</g>
+          ${xt.map(k => `<text x="${n1(X(k))}" y="${H - 8}" text-anchor="middle">${k}f</text>`).join("")}
+          <path class="fx-line" d="${line}"/>
+          ${off ? `<text class="fx-lbl fx-you-t" x="${L + 4}" y="${n1(Y(pts[xmax]) - 10)}">&larr; ${tx("this run")} (${f}f)</text>` : `<circle class="fx-you" cx="${n1(X(fx))}" cy="${n1(Y(pts[fx]))}" r="6"/><text class="fx-lbl fx-you-t" x="${n1(X(fx))}" y="${n1(Y(pts[fx]) - 12)}" text-anchor="middle">${tx("this run")}</text>`}
+          <g class="fx-hov" visibility="hidden"><line y1="${T}" y2="${H - B}"/><circle r="4"/></g>
+        </svg>`;
+    const note = tx("The low-fault bonus starts at {r}% of the track's median faults and grows with every fault fewer: a 1f keeps {s}% of the 0f bonus, a 0f gets all of it.", { r: Math.round(S.low_fault_reach * 100), s: Math.round(S.low_fault_share * 100) });
+    return `<details class="calc-part fx"${state.calc.fxOpen ? " open" : ""}><summary><h3>${tx("Faults and points")}</h3><i class="fx-chev" aria-hidden="true"></i></summary>
+        <p class="fx-note">${note}</p>
+        <div class="fx-wrap">${svg}<div class="fx-tip" hidden></div></div></details>`;
   }
   // The result box. One run shows its full breakdown; several show their total, and each run opens to its own breakdown
   function calcResult() {
-    const c = state.calc, filled = c.runs.filter(x => x.track || x.trackText.trim());
-    if (!filled.length) return `<p class="calc-empty">Pick a track to start.</p>`;
+    const c = state.calc, filled = c.runs.filter(x => x.track || x.trackText.trim() || x.level.trim());
+    if (!filled.length) return `<p class="calc-empty">${tx("Pick a track or a ninja level to start.")}</p>`;
     const scoreRun = NinjaScore.runScorer(D, S, prep), runs = [], bad = [];
     filled.forEach(x => {
       const t = x.track;
-      if (!t) { bad.push("No track by that name. Pick one from the list."); return; }
+      if (x.level.trim() && !t?.custom) { bad.push(tx("Ninja levels go from 1.0 to 11.0, with up to 2 decimals.")); return; }
+      if (!t) { bad.push(tx(/^\s*\d+([.,]\d*)?\s*$/.test(x.trackText) ? "Ninja levels go from 1.0 to 11.0, with up to 2 decimals." : "No track by that name. Pick one from the list.")); return; }
       const med = calcMedians(t, c.player);
       const f = x.faults.trim() === "" ? med.faults : Number(x.faults), tm = noTime(x) ? med.time : runTime(x);
-      const on = filled.length > 1 ? `${esc(t.Track)}: ` : "";
-      if (tm == null || (tm <= 0 && !(noTime(x) && !t.runs.length)) || tm >= 1800000) bad.push(`${on}${tm == null ? "Times are minutes and seconds, like 1 and 23.456" : "Times are over 0 and under 30 minutes"}.`);
-      else if (!(Number.isInteger(f) && f >= 0 && f <= 499)) bad.push(`${on}Faults are whole numbers from 0 to 499.`);
+      const on = filled.length > 1 ? `${esc(calcName(t))}: ` : "";
+      if (tm == null || (tm <= 0 && !(noTime(x) && !t.runs.length)) || tm >= TIME_LIMIT) bad.push(`${on}${tx(tm == null ? "Times are minutes and seconds, like 1 and 23.456" : "Times are over 0 and under 30 minutes")}.`);
+      else if (!(Number.isInteger(f) && f >= 0 && f <= 499)) bad.push(`${on}${tx("Faults are whole numbers from 0 to 499.")}`);
       else runs.push({ t, f, tm });
     });
     const errors = bad.map(m => `<p class="calc-empty">${m}</p>`).join("");
@@ -2005,32 +2338,51 @@ var NinjaScore = (() => {
       x.overall = x.live ? sim.res.runScore.filter((v, i) => i !== x.idx && v > x.r.points).length + 1 : allRuns.filter(y => y.score > x.r.points).length + 1;
       x.overallOf = x.live ? sim.D2.runs.length : allRuns.length + 1;
     });
-    const impact = sim ? eloImpact(sim, runs) : c.playerText.trim() ? `<p class="calc-empty">No player by that name. Pick one from the list.</p>` : "";
+    const impact = sim ? eloImpact(sim, runs) : c.playerText.trim() ? `<p class="calc-empty">${tx("No player by that name. Pick one from the list.")}</p>` : "";
     if (runs.length === 1) {
       const x = runs[0];
       return `${errors}
-      ${part(`${esc(x.t.Track)}${x.live ? ` &middot; As ${esc(p.Player)}'s run` : ""}`, `<div class="facts">
-          ${fact("Points", fmtInt(x.points), `${x.f}f${x.tm ? ` in ${fmtTime(x.tm)}` : ""}`, "up")}
-          ${fact("On this track", ord(x.place), `Of ${fmtInt(x.of)} run${x.of === 1 ? "" : "s"}`)}
-          ${fact("Overall", ord(x.overall), `Of ${fmtInt(x.overallOf)} runs`)}
+      ${part(`${esc(calcName(x.t))}${x.live ? tx(" &middot; As {p}'s run", { p: esc(p.Player) }) : ""}`, `<div class="facts">
+          ${fact(tx("Points"), fmtInt(x.points), `${x.f}f${x.tm ? tx(" in {t}", { t: fmtTime(x.tm) }) : ""}`, "up")}
+          ${x.t.custom ? "" : fact(tx("On this track"), ord(x.place), tx(x.of === 1 ? "Of {n} run" : "Of {n} runs", { n: fmtInt(x.of) }))}
+          ${fact(tx("Overall"), ord(x.overall), tx("Of {n} runs", { n: fmtInt(x.overallOf) }))}
         </div>`)}
       ${impact}
-      ${breakdown(`<div class="calc-lines">${calcLines(x)}</div>`)}`;
+      ${breakdown(`<div class="calc-lines">${calcLines(x)}</div>`)}
+      ${faultCurve(x)}`;
     }
-    const why = x => x.why === "own" ? "Their own run is better" : x.why === "other" ? "Another run here is better" : `${ord(x.place)} of ${fmtInt(x.of)}`;
+    const why = x => x.why === "own" ? tx("Their own run is better") : x.why === "other" ? tx("Another run here is better") : x.t.custom ? "" : tx("{ord} of {n}", { ord: ord(x.place), n: fmtInt(x.of) });
     const counted = runs.filter(x => !x.why);
     return `${errors}
-      ${part("All runs", `<div class="facts">
-          ${fact("Points", fmtInt(counted.reduce((s, x) => s + x.points, 0)), "Added together", "up")}
-          ${fact("Runs", counted.length, counted.length < runs.length ? `${runs.length - counted.length} not counted` : "All counted")}
+      ${part(tx("All runs"), `<div class="facts">
+          ${fact(tx("Points"), fmtInt(counted.reduce((s, x) => s + x.points, 0)), tx("Added together"), "up")}
+          ${fact(tx("Runs"), counted.length, counted.length < runs.length ? tx("{n} not counted", { n: runs.length - counted.length }) : tx("All counted"))}
         </div>`)}
       ${impact}
       ${breakdown(`<div>${runs.map(x => `
         <details class="calc-run${x.why ? " off" : ""}">
-          <summary><span class="calc-run-t">${esc(x.t.Track)} <small>${x.f}f &middot; ${x.tm ? `${fmtTime(x.tm)} &middot; ` : ""}${why(x)}</small></span><b>${fmtInt(x.points)}</b></summary>
-          <div class="calc-lines">${calcLines(x)}</div>
+          <summary><span class="calc-run-t">${esc(calcName(x.t))} <small>${[`${x.f}f`, x.tm ? fmtTime(x.tm) : "", why(x)].filter(Boolean).join(" &middot; ")}</small></span><b>${fmtInt(x.points)}</b></summary>
+          <div class="calc-lines">${calcLines(x)}</div>${faultCurve(x)}
         </details>`).join("")}</div>`)}`;
   }
+  document.addEventListener("toggle", e => { if (e.target.classList?.contains("fx")) state.calc.fxOpen = e.target.open; }, true);
+  function fxHover(e) {
+    const svg = e.target.closest?.(".fx-svg");
+    document.querySelectorAll(".fx-svg.hov").forEach(o => { if (o !== svg) { o.classList.remove("hov"); o.querySelector(".fx-hov").setAttribute("visibility", "hidden"); o.nextElementSibling.hidden = true; } });
+    if (!svg) return;
+    const [W, L, R, T, B, H, xmax, lo, hi] = svg.dataset.geo.split(",").map(Number), pts = svg.dataset.pts.split(",").map(Number);
+    const box = svg.getBoundingClientRect(), sx = (e.clientX - box.left) / box.width * W;
+    const k = Math.round(Math.min(Math.max((1 - (sx - L) / (W - L - R)) * xmax, 0), xmax));   // Faults run right to left
+    const x = L + (1 - k / xmax) * (W - L - R), y = T + (1 - (pts[k] - lo) / (hi - lo)) * (H - T - B);
+    const g = svg.querySelector(".fx-hov"), tip = svg.nextElementSibling;
+    g.setAttribute("visibility", "visible"); g.querySelector("line").setAttribute("x1", x); g.querySelector("line").setAttribute("x2", x);
+    g.querySelector("circle").setAttribute("cx", x); g.querySelector("circle").setAttribute("cy", y);
+    svg.classList.add("hov"); tip.hidden = false; tip.innerHTML = `<b>${k}f</b> ${fmtInt(pts[k])} ${tx("pts")}`;
+    tip.style.left = `${x / W * 100}%`; tip.style.top = `${y / H * box.height}px`;
+  }
+  document.addEventListener("pointermove", fxHover);
+  document.addEventListener("mousedown", e => { if (e.target.closest(".cr-quick")) e.preventDefault(); });   // The box keeps the cursor, so the strip stays
+  document.addEventListener("pointerdown", fxHover);
   // Redraws the result box. build: the breakdown builds itself again. Otherwise (while typing) its bars slide from where they were
   function showCalc(build) {
     const out = $("#calc-out"), bars = () => [...out.querySelectorAll(".calc-lines")].map(l => [...l.querySelectorAll(".wf i, .wf u")]);
@@ -2039,6 +2391,7 @@ var NinjaScore = (() => {
     const open = [...out.querySelectorAll(".calc-run")].map(d => d.open);
     out.classList.toggle("build", build);
     out.innerHTML = calcResult();
+    calcSync();
     const runs = out.querySelectorAll(".calc-run");
     if (runs.length === open.length) runs.forEach((d, i) => { d.open = open[i]; });   // Opened runs stay open
     if (was.length) bars().forEach((l, i) => {
@@ -2047,41 +2400,41 @@ var NinjaScore = (() => {
     });
   }
   const CALC_MAX = 10;   // Most runs the calculator takes at once
-  function viewCalc(fromTrack, fromPlayer, fromFaults) {
+  function viewCalc(fromRuns, fromPlayer, fromFaults) {
     const c = state.calc;
     if (location.hash !== prevKey && !restoring) {   // Only when the link is first opened, so a redraw doesn't undo what's been typed since
-      if (fromTrack) c.runs = [{ ...newCalcRun(), track: fromTrack, trackText: trackLabel(fromTrack), ...(fromFaults != null && { faults: fromFaults, autoF: null }) }];
+      if (fromRuns.length) {
+        c.runs = fromRuns.slice(0, CALC_MAX).map(calcRunFrom);
+        if (fromFaults != null) Object.assign(c.runs[0], { faults: fromFaults, autoF: null });
+      }
       if (fromPlayer) { c.player = fromPlayer; c.playerText = fromPlayer.Player; }
       calcRefill();
     }
     const many = c.runs.length > 1;
-    const chip = (x, i, k, v, text, name) => `<button type="button" class="chipbtn" data-calc-set="${k}" data-v="${v}" data-i="${i}" aria-pressed="${calcOn(x, k, v)}" aria-label="${name}">${text}</button>`;
-    // Faults get Median, ½ and 0f, time gets Median, ½ and ⅓, so the two rows of buttons line up
-    const chips = (x, i, k, what) => SHARES.filter(([v]) => k === "autoT" || v !== 1 / 3).map(([v, text]) => chip(x, i, k, v, text, `${v === 1 ? "Median" : `${text} of the median`} ${what}`)).join("");
-    const form = c.runs.map((x, i) => `
-          <div class="card calc-form calc-set">
-            ${many ? `<div class="calc-set-h"><span>Run ${i + 1}</span><button type="button" class="chipbtn" data-calc-del="${i}" aria-label="Remove run ${i + 1}">Remove</button></div>` : ""}
-            <label class="calc-field"><span>Track</span>
-              <input data-calc="track" data-i="${i}" data-combo="tracks" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="Type a track name" autocomplete="off" value="${esc(x.trackText)}"></label>
-            <div class="calc-field">
-              <span>Faults</span>
-              <div class="calc-in"><input data-calc="faults" data-i="${i}" inputmode="numeric" aria-label="Faults" placeholder="Median" autocomplete="off" value="${esc(x.faults)}"><span class="toggles">${chips(x, i, "autoF", "faults")}${chip(x, i, "zero", 0, "0f", "0 faults")}</span></div></div>
-            <div class="calc-field">
-              <span>Time</span>
-              <div class="calc-in"><input data-calc="min" data-i="${i}" inputmode="decimal" aria-label="Minutes" placeholder="Minutes" autocomplete="off" value="${esc(x.min)}"><span>:</span><input data-calc="sec" data-i="${i}" inputmode="decimal" aria-label="Seconds" placeholder="Seconds" autocomplete="off" value="${esc(x.sec)}"><span class="toggles">${chips(x, i, "autoT", "time")}</span></div></div>
-          </div>`).join("");
-    // Left: a box for each run, with Add another run under the last one. Right: the result, with the player as its first row. The
-    // player row sits outside #calc-out, which is redrawn as you type
+    // One row per run: the track (or a ninja level typed in its place), faults and time. Faults or time left blank count as the
+    // track's median, which shows faded in the box until something is typed
+    const quick = (x, i, k, v, text) => `<button type="button" data-calc-set="${k}" data-v="${v}" data-i="${i}" aria-pressed="${calcOn(x, k, v)}">${text}</button>`;
+    const form = `<div class="card calc-runs${many ? " cr-many" : ""}">
+            <label class="calc-player"><span>${tx("Player")} <em>${tx("Optional")}</em></span>
+            <input id="calc-player" data-combo="players" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="${tx(many ? "Whose Elo they would change" : "Whose Elo it would change")}" autocomplete="off" value="${esc(c.playerText)}"></label>
+            <div class="cr-row cr-head"><span>${tx("Track or level")}</span><span>${tx("Faults")}</span><span>${tx("Time")}</span>${many ? "<span></span>" : ""}</div>
+            ${c.runs.map((x, i) => `<div class="cr-run"><div class="cr-row">
+              <input data-calc="track" data-i="${i}" data-combo="tracks" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="${tx("Track or level")}" placeholder="${tx("Input a track name, or a level like 8.5")}" autocomplete="off" class="${x.track?.custom ? "is-custom" : ""}" value="${esc(x.track?.custom ? customLabel(x.track.Rating) : x.trackText)}">
+              <input data-calc="faults" data-i="${i}" inputmode="numeric" aria-label="${tx("Faults")}" placeholder="${calcPh(x).f}" autocomplete="off" value="${esc(x.faults)}">
+              <input data-calc="time" data-i="${i}" inputmode="decimal" aria-label="${tx("Time")}" placeholder="${calcPh(x).t}" autocomplete="off" value="${esc(timeText(x))}">
+              ${many ? `<button type="button" class="cr-del" data-calc-del="${i}" aria-label="${tx("Remove run {n}", { n: i + 1 })}" title="${tx("Remove")}">&times;</button>` : ""}
+            </div><div class="cr-row cr-quick"><div class="cr-q" role="group" aria-label="${tx("Faults")}">${quick(x, i, "zero", 0, "0f")}${quick(x, i, "autoF", 1 / 2, "½")}${quick(x, i, "autoF", 1, tx("Median"))}</div><div class="cr-q" role="group" aria-label="${tx("Time")}">${quick(x, i, "autoT", 1 / 3, "⅓")}${quick(x, i, "autoT", 1 / 2, "½")}${quick(x, i, "autoT", 1, tx("Median"))}</div></div></div>`).join("")}
+            <div class="cr-foot"><span class="cr-acts">${c.runs.length < CALC_MAX ? `<button type="button" class="chipbtn calc-add" id="calc-add">+ ${tx("Add a run")}</button>` : ""}<button type="button" class="chipbtn calc-add" id="calc-copy">${tx("Copy link")}</button></span><small>${tx("Leave faults or time blank for the track's median")}</small></div>
+          </div>`;
+    // Left: the player at the top, then a row for each run, with Add a run under the last one. Right: the result (#calc-out, redrawn as
+    // you type)
     return `
-      <div class="head"><div><h2>Points calculator</h2></div></div>
+      <div class="head"><div><h2>${tx("Points calculator")}</h2></div></div>
       <div class="calc">
         <div class="calc-col">
           ${form}
-          ${c.runs.length < CALC_MAX ? `<button type="button" class="chipbtn calc-add" id="calc-add">Add another run</button>` : ""}
         </div>
         <div class="card calc-side">
-          <label class="calc-player"><span>Player <em>Optional</em></span>
-            <input id="calc-player" data-combo="players" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="Whose Elo ${many ? "they" : "it"} would change" autocomplete="off" value="${esc(c.playerText)}"></label>
           <div class="calc-out build" id="calc-out" aria-live="polite">${calcResult()}</div>
         </div>
       </div>`;
@@ -2117,20 +2470,20 @@ var NinjaScore = (() => {
     const eloOf = w => w / tot * p.Elo, fmtElo = v => v < 0.5 ? "&lt;1" : fmtInt(Math.round(v));
     const list = !inBar.length ? "" : `
       <div class="card">
-        <div class="lvc-list-h"><h3>Level ${open.l}${open.cat === "all" ? "" : ` ${CATS[open.cat].toLowerCase()}`}</h3><button type="button" class="chipbtn" id="elobar-close">Close</button></div>
+        <div class="lvc-list-h"><h3>${tx("Level {l}", { l: open.l })}${open.cat === "all" ? "" : ` ${tx(CATS[open.cat]).toLowerCase()}`}</h3><button type="button" class="chipbtn" id="elobar-close">${tx("Close")}</button></div>
         <div class="scroll"><table class="t-elobar">
-          <thead><tr><th>Track</th><th class="num">Faults</th><th class="num hide-sm">Time</th><th class="num hide-sm">Points</th><th class="num">Elo</th></tr></thead>
+          <thead><tr><th>${tx("Track")}</th><th class="num">${tx("Faults")}</th><th class="num hide-sm">${tx("Time")}</th><th class="num hide-sm">${tx("Points")}</th><th class="num">Elo</th></tr></thead>
           <tbody>${inBar.map(({ r, w }) => `<tr><td>${tLink(r.t)}</td><td class="num">${faults(r.Faults)}</td><td class="num hide-sm">${fmtTime(r.Time)}</td><td class="num hide-sm">${fmtInt(r.Points)}</td><td class="num pts">${fmtElo(eloOf(w))}</td></tr>`).join("")}</tbody>
         </table></div>
       </div>`;
     return { list, chart: `
       <div class="card chart">
-        <div class="chart-head"><h3>Elo by level</h3><div class="legend">${CATS.map((c, i) => `<span><i class="sw c${i}"></i>${c}</span>`).join("")}</div></div>
+        <div class="chart-head"><h3>${tx("Elo by level")}</h3><div class="legend">${CATS.map((c, i) => `<span><i class="sw c${i}"></i>${tx(c)}</span>`).join("")}</div></div>
         <div class="lvc">${rows.map(({ l, c, share }) => `
           <div class="lvc-row">
-            ${btn(l, "all", "lvc-l", `Level ${l}`)}
+            ${btn(l, "all", "lvc-l", tx("Level {l}", { l }))}
             <span class="lvc-track"><span class="lvc-bar" style="width:${(share / max * 100).toFixed(1)}%">${c.map(([w, k], i) => w > 0
-              ? btn(l, String(i), `c${i}`, "", ` style="flex:${w}" data-tip="Level ${l} ${CATS[i].toLowerCase()}: ${pct(w / tot)} of Elo from ${k} run${k === 1 ? "" : "s"}" aria-label="Level ${l} ${CATS[i].toLowerCase()}: ${pct(w / tot)} of Elo"`) : "").join("")}</span></span>
+              ? btn(l, String(i), `c${i}`, "", ` style="flex:${w}" data-tip="${tx(k === 1 ? "{what}: {pct} of Elo from {k} run" : "{what}: {pct} of Elo from {k} runs", { what: `${tx("Level {l}", { l })} ${tx(CATS[i]).toLowerCase()}`, pct: pct(w / tot), k })}" aria-label="${tx("{what}: {pct} of Elo", { what: `${tx("Level {l}", { l })} ${tx(CATS[i]).toLowerCase()}`, pct: pct(w / tot) })}"`) : "").join("")}</span></span>
             ${btn(l, "all", "lvc-v", `${Math.round(share * 100)}%`)}
           </div>`).join("")}
         </div>
@@ -2144,9 +2497,9 @@ var NinjaScore = (() => {
     const boxes = levelsDesc.map(l => {
       const d = done(l), total = levelTotals[l], full = d === total, open = state.missing === l;
       return `<button class="lv${full ? " full" : ""}" data-missing="${l}" aria-expanded="${open}" ${full ? "disabled" : ""}>
-        <span class="lv-top"><span>Level ${l}s</span><b>${d}<span>/${total}</span></b></span>
+        <span class="lv-top"><span>${tx("Level {l}s", { l })}</span><b>${d}<span>/${total}</span></b></span>
         <span class="lv-bar"><i style="width:${(d / total * 100).toFixed(1)}%"></i></span>
-        <small class="lv-hint">${full ? "All passed" : `${total - d} ${d ? "missing" : "Missing, None Passed"} <span aria-hidden="true">${open ? "&#9652;" : "&#9662;"}</span>`}</small>
+        <small class="lv-hint">${full ? tx("All passed") : `${tx(d ? "{n} missing" : "{n} Missing, None Passed", { n: total - d })} <span aria-hidden="true">${open ? "&#9652;" : "&#9662;"}</span>`}</small>
       </button>`;
     }).join("");
     let miss = "";
@@ -2154,7 +2507,7 @@ var NinjaScore = (() => {
       const have = new Set(p.runs.map(r => r.t));
       const list = trackList.filter(t => t.Level === state.missing && !have.has(t));
       if (list.length) miss = `<div class="missing">
-        <div class="missing-head"><b>Missing level ${state.missing}s</b></div>
+        <div class="missing-head"><b>${tx("Missing level {l}s", { l: state.missing })}</b></div>
         <ul>${list.map(t => `<li><a class="lnk" href="#${t.slug}">${esc(t.Track)}</a><span>${t.Rating.toFixed(2)}</span></li>`).join("")}</ul>
       </div>`;
     }
@@ -2275,8 +2628,8 @@ var NinjaScore = (() => {
   function rideCard(p) {
     const R = rideNext(p), list = sortRows("ride", R.list), shown = state.rideAll ? list : list.slice(0, RIDE.shown);
     const elo = x => x.after.Elo - p.Elo;
-    const eloText = x => elo(x) > 0 ? `+${fmtInt(elo(x))}` : `<span class="ride-none" title="Under 1 Elo">&lt;1</span>`;
-    const placeText = x => x.place && p.Place && x.place < p.Place ? `<small title="Your new place on the Elo board">&uarr; ${ord(x.place)}</small>` : "";
+    const eloText = x => elo(x) > 0 ? `+${fmtInt(elo(x))}` : `<span class="ride-none" title="${tx("Under 1 Elo")}">&lt;1</span>`;
+    const placeText = x => x.place && p.Place && x.place < p.Place ? `<small title="${tx("Your new place on the Elo board")}">&uarr; ${ord(x.place)}</small>` : "";
     const rankUp = x => x.after.Rank !== p.Rank ? `<span class="ride-up">${rankChip(x.after.Rank)}</span>` : "";
     const body = shown.map(x => `
       <tr>
@@ -2284,20 +2637,20 @@ var NinjaScore = (() => {
         <td class="num">${Math.round(rideModel.medF[x.t.ti])}</td>
         <td class="num ride-elo">${eloText(x)}${placeText(x)}</td>
         <td class="num pts hide-sm">+${fmtInt(Math.round(x.after.TotalPoints - p.TotalPoints))}</td>
-        <td class="num"><a class="lnk ride-try" href="#calc:${x.t.slug}:${p.slug}:${x.f}" title="Open this run in the calculator">Calculator${ARROW}</a></td>
+        <td class="num"><a class="lnk ride-try" href="#calc:${x.t.slug}:${p.slug}:${x.f}" title="${tx("Open this run in the calculator")}">${tx("Calculator")}${ARROW}</a></td>
       </tr>`).join("");
-    const toRank = !R.next ? "" : R.gated ? `<span>Pass a level ${R.needLevel} to reach ${rankChip(R.next.name)}</span>` : `<span><b>${fmtInt(R.eloToNext)}</b> Elo to ${rankChip(R.next.name)}</span>`;
-    const gem = R.nextGem ? `<span><b>${fmtInt(Math.ceil(R.nextGem[1] - p.TotalPoints))}</b> points to ${gemChip(R.nextGem[0])}</span>` : "";
+    const toRank = !R.next ? "" : R.gated ? `<span>${tx("Pass a level {n} to reach {rank}", { n: R.needLevel, rank: rankChip(R.next.name) })}</span>` : `<span>${tx("{n} Elo to {rank}", { n: `<b>${fmtInt(R.eloToNext)}</b>`, rank: rankChip(R.next.name) })}</span>`;
+    const gem = R.nextGem ? `<span>${tx("{n} points to {rank}", { n: `<b>${fmtInt(Math.ceil(R.nextGem[1] - p.TotalPoints))}</b>`, rank: gemChip(R.nextGem[0]) })}</span>` : "";
     return `
       <div class="card ride">
-        <div class="chart-head"><h3>Suggested tracks</h3>${toRank || gem ? `<div class="ride-goals">${toRank}${gem}</div>` : ""}</div>
-        <h4 class="ride-sub">Next steps <span class="lv-of">${list.length}</span></h4>
+        <div class="chart-head"><h3>${tx("Suggested tracks")}</h3>${toRank || gem ? `<div class="ride-goals">${toRank}${gem}</div>` : ""}</div>
+        <h4 class="ride-sub">${tx("Next steps")} <span class="lv-of">${list.length}</span></h4>
         ${list.length ? `<div class="scroll"><table class="t-ride">
-          <thead><tr><th>Track</th>${sortTh("ride", "num", [["median", "Median"]], "The track's median faults")}${sortTh("ride", "num", [["elo", "Elo"]])}${sortTh("ride", "num hide-sm", [["points", "Points"]])}<th class="num"><span class="sr">Calculator</span></th></tr></thead>
+          <thead><tr><th>${tx("Track")}</th>${sortTh("ride", "num", [["median", "Median"]], tx("The track's median faults"))}${sortTh("ride", "num", [["elo", "Elo"]])}${sortTh("ride", "num hide-sm", [["points", "Points"]])}<th class="num"><span class="sr">${tx("Calculator")}</span></th></tr></thead>
           <tbody>${body}</tbody>
         </table></div>
-        ${list.length > RIDE.shown ? `<div class="more"><button class="btn" id="ride-all">${state.rideAll ? "Show fewer" : `Show all ${list.length}`}</button></div>` : ""}`
-        : `<p class="empty">No new passes near your level would add Elo.</p>`}
+        ${list.length > RIDE.shown ? `<div class="more"><button class="btn" id="ride-all">${state.rideAll ? tx("Show fewer") : tx("Show all {n}", { n: list.length })}</button></div>` : ""}`
+        : `<p class="empty">${tx("No new passes near your level would add Elo.")}</p>`}
       </div>`;
   }
 
@@ -2309,7 +2662,7 @@ var NinjaScore = (() => {
     const list = all.filter(t => match(t.Track)).sort((a, b) => b.Legend - a.Legend || b.Rating - a.Rating || a.Track.localeCompare(b.Track));
     const card = (t, j) => {
       const best = t.runs[0], done = isDone(t);
-      const [label, who, faults] = done ? [t.First ? "First 0f" : "Completed", t.First || best.Player, `<svg viewBox="0 0 16 16" role="img" aria-label="Completed"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`] : best ? ["Closest", best.Player, `${best.Faults}f`] : ["No passes yet", "", ""];
+      const [label, who, faults] = done ? [tx(t.First ? "First 0f" : "Completed"), t.First || best.Player, `<svg viewBox="0 0 16 16" role="img" aria-label="${tx("Completed")}"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`] : best ? [tx("Closest"), best.Player, `${best.Faults}f`] : [tx("No passes yet"), "", ""];
       return `<a class="lg-card ${colour(t)}${done ? " lg-done" : ""}" href="#${t.slug}" style="--i:${j}">
         <span class="lg-row"><span class="trk">${esc(t.Track)}</span><span class="lg-pts">${fmtInt(t.Legend)} <small>pts</small></span></span>
         <span class="lg-row lg-foot"><span class="lg-who"><small>${label}</small>${who ? `<b>${esc(who)}</b>` : ""}</span>${faults ? `<span class="lg-f">${faults}</span>` : ""}</span></a>`;
@@ -2318,8 +2671,8 @@ var NinjaScore = (() => {
     const rows = byColour(list), n = Math.max(4, ...byColour(all).map(row => row.length));   // The same card size while searching
     let j = 0;
     return `
-      <div class="head"><div><h2>Legendary 0fs</h2></div><p>${all.filter(isDone).length} of ${all.length} completed</p></div>
-      ${list.length ? rows.map(row => `<div class="lg" style="--n:${n}">${row.map(t => card(t, j++)).join("")}</div>`).join("") : `<p class="empty">No Legendary 0fs match &ldquo;${esc(state.q)}&rdquo;.</p>`}`;
+      <div class="head"><div><h2>${tx("Legendary 0fs")}</h2></div><p>${tx("{a} of {b} completed", { a: all.filter(isDone).length, b: all.length })}</p></div>
+      ${list.length ? rows.map(row => `<div class="lg" style="--n:${n}">${row.map(t => card(t, j++)).join("")}</div>`).join("") : `<p class="empty">${tx("No Legendary 0fs match &ldquo;{q}&rdquo;.", { q: esc(state.q) })}</p>`}`;
   }
 
   // Player badges only show when the page is opened on this computer (the file itself or a local preview), not on the published site
@@ -2377,44 +2730,47 @@ var NinjaScore = (() => {
     return `
       ${backLink()}
       <section class="hero">
-        <div><div class="eyebrow">${p.Ranked ? `${ord(p.Place)} place` : `Unranked &middot; needs ${S.min_runs} runs`}</div><div class="p-name">${shieldFull(p.Rank)}<h2>${esc(p.Player)}</h2>${playerBadges(p)}</div></div>
+        <div><div class="eyebrow">${p.Ranked ? tx("{ord} place", { ord: ord(p.Place) }) : tx("Unranked &middot; needs {n} runs", { n: S.min_runs })}</div><div class="p-name">${shieldFull(p.Rank)}<h2>${esc(p.Player)}</h2>${playerBadges(p)}</div></div>
         <div class="facts p-facts">
           <div class="fact"><small>Elo</small><b data-count="${p.Elo}">${fmtInt(p.Elo)}</b></div>
-          <div class="fact"><small>Rank ${infoBtn("elo")}</small><b class="txt">${rankChip(p.Rank)}</b></div>
-          <div class="fact"><small>Level</small><b>${p.Level.toFixed(2)}</b></div>
-          <div class="fact"><small>Points rank ${infoBtn("gems")}</small><b class="txt">${gemChip(gemOf(p))}</b></div>
-          <div class="fact"><small>Total points</small><b>${fmtInt(Math.round(p.TotalPoints))}</b></div>
-          <div class="fact"><small>Hardest pass</small><b class="txt hp"${hardest ? ` title="${esc(hardest.Track)}, Lvl ${fmtRating(hardest)}"` : ""}>${hardest ? `<a class="lnk" href="#${hardest.slug}">${esc(hardest.Track)} <span class="hp-r">(${fmtRating(hardest)})</span></a>` : "&ndash;"}</b></div>
-          <div class="fact"><small>Track records</small><b>${records}</b></div>
-          <div class="fact"><small>0f runs</small><b>${flawless}</b></div>
-          <div class="fact"><small>Total time</small><b class="span" title="Every logged pass added up">${fmtSpan(p.runs.reduce((s, r) => s + r.Time, 0))}</b></div>
-          <div class="fact"><small>Runs</small><b>${p.Runs}</b></div>
+          <div class="fact"><small>${tx("Rank")} ${infoBtn("elo")}</small><b class="txt">${rankChip(p.Rank)}</b></div>
+          <div class="fact"><small>${tx("Level")}</small><b>${p.Level.toFixed(2)}</b></div>
+          <div class="fact"><small>${tx("Points rank")} ${infoBtn("gems")}</small><b class="txt">${gemChip(gemOf(p))}</b></div>
+          <div class="fact"><small>${tx("Total points")}</small><b>${fmtInt(Math.round(p.TotalPoints))}</b></div>
+          <div class="fact"><small>${tx("Hardest pass")}</small><b class="txt hp"${hardest ? ` title="${esc(hardest.Track)}, ${tx("Lvl")} ${fmtRating(hardest)}"` : ""}>${hardest ? `<a class="lnk" href="#${hardest.slug}">${esc(hardest.Track)} <span class="hp-r">(${fmtRating(hardest)})</span></a>` : "&ndash;"}</b></div>
+          <div class="fact"><small>${tx("Track records")}</small><b>${records}</b></div>
+          <div class="fact"><small>${tx("0f runs")}</small><b>${flawless}</b></div>
+          <div class="fact"><small>${tx("Total time")}</small><b class="span" title="${tx("Every logged pass added up")}">${fmtSpan(p.runs.reduce((s, r) => s + r.Time, 0))}</b></div>
+          <div class="fact"><small>${tx("Runs")}</small><b>${p.Runs}</b></div>
         </div>
         ${elo.chart}
       </section>
       <div class="pane">${elo.list || `      <div class="toggles p-tools">
-        ${PTABS.map(([k, label]) => `<button class="chipbtn" data-ptab="${k}" aria-pressed="${state.ptab === k && !(k === "runs" && state.zeroOnly)}">${label}</button>`
-          + (k === "runs" && state.ptab === "runs" ? `<button class="chipbtn" id="tg-zero" aria-pressed="${state.zeroOnly}">0f only</button>` : "")).join("")}
-        <a class="chipbtn" href="#vs:${p.slug}">Compare</a>
-        <a class="chipbtn" href="#calc:${p.slug}">Score a run</a>
+        ${PTABS.map(([k, label]) => `<button class="chipbtn" data-ptab="${k}" aria-pressed="${state.ptab === k && !(k === "runs" && state.zeroOnly)}">${tx(label)}</button>`
+          + (k === "runs" && state.ptab === "runs" ? `<button class="chipbtn" id="tg-zero" aria-pressed="${state.zeroOnly}">${tx("0f only")}</button>` : "")).join("")}
+        <a class="chipbtn" href="${vsHref(p)}">${tx("Compare")}</a>
+        <a class="chipbtn" href="#calc:${p.slug}">${tx("Score a run")}</a>
       </div>
       ${state.ptab === "ride" ? rideCard(p) : state.ptab === "progress" ? levelProgress(p) : `<div class="card"><div class="scroll"><table class="t-player">
         <thead><tr>${th("", ["track", "Track"], ["level", "Level"])}${th("num", ["faults", "Faults"])}${th("num hide-sm", ["time", "Time"])}${th("num", ["place", "Place"])}${th("num", ["points", "Points"])}</tr></thead>
-        <tbody>${body || `<tr><td colspan="5" class="empty">${state.q ? `No ${state.zeroOnly ? "0f " : ""}runs match &ldquo;${esc(state.q)}&rdquo;.` : "No 0f runs yet."}</td></tr>`}</tbody>
+        <tbody>${body || `<tr><td colspan="5" class="empty">${state.q ? tx(state.zeroOnly ? "No 0f runs match &ldquo;{q}&rdquo;." : "No runs match &ldquo;{q}&rdquo;.", { q: esc(state.q) }) : tx("No 0f runs yet.")}</td></tr>`}</tbody>
       </table></div></div>`}`}</div>`;
   }
 
   // Compare: two players side by side. Their headline numbers (the better one lit), then every track either has passed, track by
   // track (on tracks both have passed, who's ahead by faults then time, the track leaderboard order, is lit)
+  // Compare from a player's page: you against them, once you've said who you are
+  const vsHref = p => { const me = meP(); return me && me !== p ? `#vs:${me.slug}:${p.slug}` : `#vs:${p.slug}`; };
   const ahead = (x, y) => x.Faults - y.Faults || x.Time - y.Time;   // Below 0: x is ahead
   function vsPicker(id, p, other) {
-    return `<label class="calc-field vs-field"><span>${id === "vs-a" ? "Player" : "Against"}</span>
-      <input id="${id}" data-combo="players" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="Type a player name" autocomplete="off" value="${p ? esc(p.Player) : ""}" data-other="${other ? other.slug : ""}"></label>`;
+    return `<label class="calc-field vs-field"><span>${tx(id === "vs-a" ? "Player" : "Against")}</span>
+      <input id="${id}" data-combo="players" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="${tx("Type a player name")}" autocomplete="off" value="${p ? esc(p.Player) : ""}" data-other="${other ? other.slug : ""}"></label>`;
   }
   function viewCompare(a, b) {
     const picks = `<div class="card calc-form vs-pick">${vsPicker("vs-a", a, b)}${vsPicker("vs-b", b, a)}</div>`;
-    const head = `<div class="head"><div><h2>Compare players</h2></div></div>`;
+    const head = `<div class="head"><div><h2>${tx("Compare players")}</h2></div></div>`;
     if (a && a === b) b = null;
+    if (!a && !b) a = meP();   // Nobody picked: start with you
     if (!a || !b) {
       // One player picked: suggest the players either side of them on the Elo board
       const p = a || b;
@@ -2422,13 +2778,13 @@ var NinjaScore = (() => {
       if (p) {
         const i = players.indexOf(p);
         const around = players.slice(Math.max(0, i - 3), i + 4).filter(x => x !== p);
-        near = `<div class="vs-near"><span>Nearby on the board</span>${around.map(x => `<a class="chipbtn" href="#vs:${p.slug}:${x.slug}">${esc(x.Player)} <span class="lv-of">${fmtInt(x.Elo)}</span></a>`).join("")}</div>`;
+        near = `<div class="vs-near"><span>${tx("Nearby on the board")}</span>${around.map(x => `<a class="chipbtn" href="#vs:${p.slug}:${x.slug}">${esc(x.Player)} <span class="lv-of">${fmtInt(x.Elo)}</span></a>`).join("")}</div>`;
       }
-      return `${head}${picks}${near}<p class="note">${p ? "Pick someone to compare against." : "Pick two players to compare."}</p>`;
+      return `${head}${picks}${near}<p class="note">${tx(p ? "Pick someone to compare against." : "Pick two players to compare.")}</p>`;
     }
     const recs = p => p.runs.filter(r => r.trackPos === 1).length, zeros = p => p.runs.filter(r => r.Faults === 0).length;
     const rows = [
-      ["Place", p => p.Place ?? Infinity, p => p.Place ? ord(p.Place) : "Unranked", -1],
+      ["Place", p => p.Place ?? Infinity, p => p.Place ? ord(p.Place) : tx("Unranked"), -1],
       ["Elo", p => p.Elo, p => fmtInt(p.Elo), 1],
       ["Rank", p => a.Rank === b.Rank ? 0 : p.Elo, p => rankChip(p.Rank), 1],
       ["Level", p => p.Level, p => p.Level.toFixed(2), 1],
@@ -2441,7 +2797,7 @@ var NinjaScore = (() => {
     const cell = (v, w) => `<td class="num${w ? " win" : ""}">${v}</td>`;
     const facts = rows.map(([k, val, show, dir]) => {
       const d = (val(a) - val(b)) * dir;
-      return `<tr><th scope="row">${k}</th>${cell(show(a), d > 0)}${cell(show(b), d < 0)}</tr>`;
+      return `<tr><th scope="row">${tx(k)}</th>${cell(show(a), d > 0)}${cell(show(b), d < 0)}</tr>`;
     }).join("");
 
     const bt = new Map(b.runs.map(r => [r.t, r]));
@@ -2451,10 +2807,10 @@ var NinjaScore = (() => {
     const winsA = shared.filter(s => ahead(s.x, s.y) < 0).length, winsB = shared.filter(s => ahead(s.x, s.y) > 0).length;
     const ties = shared.length - winsA - winsB;
     const split = shared.length ? `
-      <div class="vs-split" role="img" aria-label="${esc(a.Player)} ahead on ${winsA}, ${esc(b.Player)} ahead on ${winsB}${ties ? `, ${ties} tied` : ""}">
-        <div class="vs-split-l"><b>${winsA}</b><span>${esc(a.Player)} ahead</span></div>
+      <div class="vs-split" role="img" aria-label="${tx("{a} ahead on {wa}, {b} ahead on {wb}", { a: esc(a.Player), wa: winsA, b: esc(b.Player), wb: winsB })}${ties ? tx(", {n} tied", { n: ties }) : ""}">
+        <div class="vs-split-l"><b>${winsA}</b><span>${tx("{p} ahead", { p: esc(a.Player) })}</span></div>
         <div class="vs-bar"><i class="va" style="flex:${winsA}"></i>${ties ? `<i class="vt" style="flex:${ties}"></i>` : ""}<i class="vb" style="flex:${winsB}"></i></div>
-        <div class="vs-split-r"><b>${winsB}</b><span>${esc(b.Player)} ahead</span></div>
+        <div class="vs-split-r"><b>${winsB}</b><span>${tx("{p} ahead", { p: esc(b.Player) })}</span></div>
       </div>` : "";
 
     // One table: every track either of them has passed, hardest first. A dash where one of them hasn't passed it
@@ -2466,8 +2822,8 @@ var NinjaScore = (() => {
       : `<td class="num dash">&ndash;</td><td class="num hide-sm dash">&ndash;</td>`;
     const body = list.map(s => { const d = s.x && s.y ? ahead(s.x, s.y) : 0; return `<tr><td>${tLink(s.t)}</td><td class="num hide-sm">${s.t.Rating.toFixed(2)}</td>${side(s.x, d < 0)}${side(s.y, d > 0)}</tr>`; }).join("");
     const table = `<div class="card"><div class="scroll"><table class="t-vs">
-        <thead><tr><th>Track</th>${sortTh("vs", "num hide-sm", [["rating", "Rating"]])}${sortTh("vs", "num vs-who", [["fa", esc(a.Player)]], `${esc(a.Player)}'s faults`)}${sortTh("vs", "num hide-sm", [["ta", "Time"]])}${sortTh("vs", "num vs-who", [["fb", esc(b.Player)]], `${esc(b.Player)}'s faults`)}${sortTh("vs", "num hide-sm", [["tb", "Time"]])}</tr></thead>
-        <tbody>${body || `<tr><td colspan="6" class="empty">${state.q ? `No tracks match &ldquo;${esc(state.q)}&rdquo;.` : "Neither has passed a track yet."}</td></tr>`}</tbody>
+        <thead><tr><th>${tx("Track")}</th>${sortTh("vs", "num hide-sm", [["rating", "Rating"]])}${sortTh("vs", "num vs-who", [["fa", esc(a.Player), 1]], tx("{p}'s faults", { p: esc(a.Player) }))}${sortTh("vs", "num hide-sm", [["ta", "Time"]])}${sortTh("vs", "num vs-who", [["fb", esc(b.Player), 1]], tx("{p}'s faults", { p: esc(b.Player) }))}${sortTh("vs", "num hide-sm", [["tb", "Time"]])}</tr></thead>
+        <tbody>${body || `<tr><td colspan="6" class="empty">${state.q ? tx("No tracks match &ldquo;{q}&rdquo;.", { q: esc(state.q) }) : tx("Neither has passed a track yet.")}</td></tr>`}</tbody>
       </table></div>${moreRow(all.length - list.length)}</div>`;
     return `${head}${picks}
       <div class="card vs-facts"><div class="scroll"><table>
@@ -2480,7 +2836,7 @@ var NinjaScore = (() => {
 
   // Rank guide. Elo ranks: each division's starting Elo, the pass the rank needs (ranks are capped by the hardest level passed),
   // and how many ranked players hold it. Gem ranks: each division's starting points and how many players hold it
-  const infoBtn = kind => `<button class="info" data-ranks="${kind}" aria-label="About ${kind === "gems" ? "points" : "Elo"} ranks" title="About ranks"><svg viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="1.4" r="1.05"/><rect x="3.1" y="3.1" width="1.8" height="4.4" rx=".9"/></svg></button>`;
+  const infoBtn = kind => `<button class="info" data-ranks="${kind}" aria-label="${tx(kind === "gems" ? "About points ranks" : "About Elo ranks")}" title="${tx("About ranks")}"><svg viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="1.4" r="1.05"/><rect x="3.1" y="3.1" width="1.8" height="4.4" rx=".9"/></svg></button>`;
   function rankGuide(kind) {
     const T = S.rank_tiers, rows = [];
     if (kind === "elo") {
@@ -2490,7 +2846,7 @@ var NinjaScore = (() => {
       R.forEach(([r, start], i) => {
         const next = R[i + 1]?.[1];   // The top rank has no ceiling and no divisions
         const starts = next === undefined ? [elo(start), "&ndash;", "&ndash;"] : T.map((_, k) => elo(start + k * (next - start) / T.length));
-        rows.push({ chip: `<span class="g-rk">${shieldFull(r)}${rankChip(r)}</span>`, starts, need: next === undefined ? "&ndash;" : `Level ${Math.floor(start + 1e-9)}`, n: held.get(r) || 0 });
+        rows.push({ chip: `<span class="g-rk">${shieldFull(r)}${rankChip(r)}</span>`, starts, need: next === undefined ? "&ndash;" : tx("Level {l}", { l: Math.floor(start + 1e-9) }), n: held.get(r) || 0 });
       });
     } else {
       const groups = new Map();
@@ -2502,9 +2858,9 @@ var NinjaScore = (() => {
     rows.reverse();   // Top rank first
     const elo = kind === "elo";
     return `
-      <div class="guide-head"><div><h2 id="guide-title">${elo ? "Elo ranks" : "Points ranks"}</h2><span class="guide-sub">${elo ? "Elo" : "Points"} each division starts at</span></div><button class="btn" id="guide-close">Close</button></div>
+      <div class="guide-head"><div><h2 id="guide-title">${tx(elo ? "Elo ranks" : "Points ranks")}</h2><span class="guide-sub">${tx(elo ? "Elo each division starts at" : "Points each division starts at")}</span></div><button class="btn" id="guide-close">${tx("Close")}</button></div>
       <div class="scroll"><table class="guide">
-        <thead><tr><th>Rank</th>${T.map(t => `<th class="num">${t}</th>`).join("")}${elo ? '<th class="num hide-sm">Must pass</th>' : ""}<th class="num">Players</th></tr></thead>
+        <thead><tr><th>${tx("Rank")}</th>${T.map(t => `<th class="num">${t}</th>`).join("")}${elo ? `<th class="num hide-sm">${tx("Must pass")}</th>` : ""}<th class="num">${tx("Players")}</th></tr></thead>
         <tbody>${rows.map(r => `<tr><td>${r.chip}</td>${r.starts.map(v => `<td class="num">${v}</td>`).join("")}${elo ? `<td class="num hide-sm">${r.need}</td>` : ""}<td class="num">${fmtInt(r.n)}</td></tr>`).join("")}</tbody>
       </table></div>`;
   }
@@ -2565,9 +2921,20 @@ var NinjaScore = (() => {
   function current(h = location.hash.slice(1)) {
     if (["runs", "tracks", "players", "points", "grid"].includes(h)) return { view: h };
     if (h.startsWith("grid:")) return { view: "grid", l: +h.slice(5) };   // #grid:7 is the level 7 grid
-    if (h === "calc" || h.startsWith("calc:")) {   // #calc:<track>, #calc:<player> or #calc:<track>:<player>, then optionally :<faults>
-      const parts = h.split(":").slice(1);
-      return { view: "calc", t: parts.map(s => trackBySlug.get(s)).find(Boolean), p: parts.map(s => playerBySlug.get(s)).find(Boolean), f: parts.find(s => /^\d{1,3}$/.test(s)) };
+    // #calc:<player>:<run>:<run>, kept up to date as the calculator changes, so the address is a link to what's on screen. A run is
+    // <track>~<faults>~<time>: the track's name (t-...) or a ninja level (l9.5); faults a number, or m for the median, h for half of
+    // it; time like 24m29.771, or m, h or t (a third of the median). Faults or time left off: the median. The older links still
+    // work: #calc:<track>, #calc:<player>, and #calc:<track>:<player>:<faults>
+    if (h === "calc" || h.startsWith("calc:")) {
+      const runs = []; let p, f;
+      h.split(":").slice(1).forEach(s => {
+        try { s = decodeURIComponent(s); } catch (e) {}
+        if (playerBySlug.has(s)) { p = playerBySlug.get(s); return; }
+        if (/^\d{1,3}$/.test(s)) { f = s; return; }
+        const [tk, fv = "", tv = ""] = s.split("~"), t = trackBySlug.get(tk), lv = /^l\d/.test(tk) ? parseLevel(tk.slice(1)) : null;
+        if (t || lv != null) runs.push({ t, lv, f: fv, tm: tv });
+      });
+      return { view: "calc", runs, p, f };
     }
     if (h === "vs" || h.startsWith("vs:")) {   // #vs:<player>:<player>
       const [a, b] = h.split(":").slice(1).map(s => playerBySlug.get(s));
@@ -2579,6 +2946,32 @@ var NinjaScore = (() => {
     return { view: "players" };
   }
   let prevKey = null, prevLook = "";
+  // The calculator's address: rewritten in place as it changes (no new history entry), so copying it shares exactly what's on screen
+  const SHARE_KEYS = { m: 1, h: 1 / 2, t: 1 / 3 }, shareKey = v => Object.keys(SHARE_KEYS).find(k => SHARE_KEYS[k] === v);
+  function calcHash() {
+    const c = state.calc, runs = c.runs.filter(x => x.track).map(x => [
+      x.track.custom ? "l" + fmtLevel(x.track.Rating) : x.track.slug,
+      x.autoF ? shareKey(x.autoF) : encodeURIComponent(x.faults.trim()),
+      x.autoT ? shareKey(x.autoT) : noTime(x) ? "" : encodeURIComponent(timeText(x).replace(":", "m")),
+    ].join("~").replace(/~+$/, ""));
+    return "#calc" + [c.player?.slug, ...runs].filter(Boolean).map(s => ":" + s).join("");
+  }
+  function calcSync() {
+    if (!/^#calc(:|$)/.test(location.hash)) return;
+    const h = calcHash();
+    if (h === location.hash) return;
+    history.replaceState(history.state, "", h);
+    prevKey = h; if (visits[at]) visits[at].hash = h;
+  }
+  // A run from a link
+  const calcRunFrom = (d, i) => {
+    const x = newCalcRun(), t = d.lv != null ? customTrack(d.lv, i) : d.t;
+    Object.assign(x, { track: t, trackText: t.custom ? customLabel(t.Rating) : trackLabel(t) });
+    if (d.f === "m" || d.f === "h") x.autoF = SHARE_KEYS[d.f]; else if (/^\d{1,3}$/.test(d.f)) x.faults = d.f;
+    if (SHARE_KEYS[d.tm]) x.autoT = SHARE_KEYS[d.tm];
+    else if (d.tm) { const v = d.tm.replace("m", ":"), k = v.lastIndexOf(":"); [x.min, x.sec] = k < 0 ? ["", v] : [v.slice(0, k), v.slice(k + 1)]; }
+    return x;
+  };
   // What's switched on within the page (not the search text or how many rows show), to tell when part of it has been swapped
   const look = () => JSON.stringify([state.trackTab, state.ptab, state.eloBar, state.zeroOnly, [...state.levels], [...state.runLevels], [...state.totalLevels], state.sorts, state.totalSort, state.missing, state.rideAll, state.gridSort]);
   function easeIn(el) {
@@ -2591,9 +2984,10 @@ var NinjaScore = (() => {
     const c = current();
     const key = location.hash;
     if (["players", "points", "runs", "tracks", "grid"].includes(c.view)) lastList = c.view;
-    $('.seg a[data-view="vs"]').setAttribute("href", c.view === "player" ? `#vs:${c.p.slug}` : "#vs");   // From a player page, Compare starts with them
+    const me = meP();   // Compare starts with you, and from someone's page it's you against them
+    $('.seg a[data-view="vs"]').setAttribute("href", c.view === "player" ? vsHref(c.p) : me ? `#vs:${me.slug}` : "#vs");
     document.querySelectorAll(".seg a").forEach(a => a.setAttribute("aria-current", a.dataset.view === navOf(["track", "player"].includes(c.view) ? lastList : c.view) ? "page" : "false"));
-    const html = c.view === "runs" ? viewRuns() : c.view === "tracks" ? viewTracks() : c.view === "track" ? viewTrack(c.t) : c.view === "player" ? viewPlayer(c.p) : c.view === "calc" ? viewCalc(c.t, c.p, c.f) : c.view === "vs" ? viewCompare(c.a, c.b) : c.view === "grid" ? viewGrid(c.l) : c.view === "legendary" ? viewLegendary() : viewPlayers(c.view === "points");
+    const html = c.view === "runs" ? viewRuns() : c.view === "tracks" ? viewTracks() : c.view === "track" ? viewTrack(c.t) : c.view === "player" ? viewPlayer(c.p) : c.view === "calc" ? viewCalc(c.runs, c.p, c.f) : c.view === "vs" ? viewCompare(c.a, c.b) : c.view === "grid" ? viewGrid(c.l) : c.view === "legendary" ? viewLegendary() : viewPlayers(c.view === "points");
     const app = $("#app"), entering = key !== prevKey;
     app.innerHTML = html;
     skipOffscreen(app);
@@ -2603,6 +2997,7 @@ var NinjaScore = (() => {
     else if (look() !== prevLook) easeIn($(".pane") || $("#app > .card:has(tbody)") || $("#app .card:has(tbody)"));
     if (key !== prevKey && prevKey !== null && !restoring) window.scrollTo({ top: 0 });
     prevKey = key; prevLook = look();
+    if (c.view === "calc") calcSync();
   }
 
   // Search: filters the page as you type, and lists the players and tracks that match (names starting with it first) to jump to
@@ -2616,9 +3011,9 @@ var NinjaScore = (() => {
     qPop.hidden = !open; qBox.setAttribute("aria-expanded", open);
     if (!open) return;
     const ps = hits(players, p => p.Player), ts = hits(trackList, t => t.Track);
-    qPop.innerHTML = (ps.length ? `<div class="qp-h">Players</div>${ps.map(p => `<a role="option" href="#${p.slug}"><span>${esc(p.Player)}</span><small>${fmtInt(p.Elo)} Elo</small></a>`).join("")}` : "")
-      + (ts.length ? `<div class="qp-h">Tracks</div>${ts.map(t => `<a role="option" href="#${t.slug}"><span>${esc(t.Track)}</span><small>Level ${t.Level} &middot; ${t.Rating.toFixed(2)}</small></a>`).join("")}` : "")
-      || `<div class="qp-none">No players or tracks match</div>`;
+    qPop.innerHTML = (ps.length ? `<div class="qp-h">${tx("Players")}</div>${ps.map(p => `<a role="option" href="#${p.slug}"><span>${esc(p.Player)}</span><small>${fmtInt(p.Elo)} Elo</small></a>`).join("")}` : "")
+      + (ts.length ? `<div class="qp-h">${tx("Tracks")}</div>${ts.map(t => `<a role="option" href="#${t.slug}"><span>${esc(t.Track)}</span><small>${tx("Level {l}", { l: t.Level })} &middot; ${t.Rating.toFixed(2)}</small></a>`).join("")}` : "")
+      || `<div class="qp-none">${tx("No players or tracks match")}</div>`;
   }
   qBox.addEventListener("input", e => { state.q = e.target.value.trim().toLowerCase(); state.shown = PAGE; render(); searchPop(); });
   qBox.addEventListener("focus", searchPop);
@@ -2626,13 +3021,11 @@ var NinjaScore = (() => {
     const first = qPop.querySelector("a");
     if (e.key === "Enter" && first && !qPop.hidden) { e.preventDefault(); location.hash = first.getAttribute("href"); qBox.blur(); }
     else if (e.key === "ArrowDown" && first && !qPop.hidden) { e.preventDefault(); first.focus(); }
-    else if (e.key === "Escape") { qPop.hidden = true; qBox.setAttribute("aria-expanded", false); }
   });
   qPop.addEventListener("keydown", e => {
     const links = [...qPop.querySelectorAll("a")], i = links.indexOf(document.activeElement);
     if (e.key === "ArrowDown" && i < links.length - 1) { e.preventDefault(); links[i + 1].focus(); }
     else if (e.key === "ArrowUp") { e.preventDefault(); (i > 0 ? links[i - 1] : qBox).focus(); }
-    else if (e.key === "Escape") { qBox.focus(); qPop.hidden = true; }
   });
   document.addEventListener("focusin", e => { if (!e.target.closest(".search-box")) { qPop.hidden = true; qBox.setAttribute("aria-expanded", false); } });
   document.addEventListener("pointerdown", e => { if (!e.target.closest(".search-box")) { qPop.hidden = true; qBox.setAttribute("aria-expanded", false); } });
@@ -2653,8 +3046,8 @@ var NinjaScore = (() => {
   // its box and reaches down to about two thirds of the window. Picking a name fills the box and fires input and change, like typing
   const COMBO_MAX = 200;   // Most names listed at once; typing narrows it
   const comboOpts = {
-    tracks: () => trackList.map(t => ({ v: trackLabel(t), label: t.Track, note: `Lvl ${t.Rating.toFixed(2)}` })),
-    players: () => players.map(p => ({ v: p.Player, label: p.Player, note: p.Ranked ? `${fmtInt(p.Elo)} Elo` : "Unranked" })),
+    tracks: () => trackList.map(t => ({ v: trackLabel(t), label: t.Track, note: `${tx("Lvl")} ${t.Rating.toFixed(2)}` })),
+    players: () => players.map(p => ({ v: p.Player, label: p.Player, note: p.Ranked ? `${fmtInt(p.Elo)} Elo` : tx("Unranked") })),
   };
   const combo = document.createElement("div");
   combo.className = "q-pop combo-pop"; combo.id = "combo-pop"; combo.setAttribute("role", "listbox"); combo.hidden = true;
@@ -2663,18 +3056,19 @@ var NinjaScore = (() => {
   const comboClose = () => { combo.hidden = true; comboFor?.setAttribute("aria-expanded", false); comboFor = null; };
   const comboPlace = () => {
     if (!comboFor) return;
-    const r = comboFor.getBoundingClientRect();
-    combo.style.left = r.left + "px"; combo.style.top = r.bottom + 4 + "px"; combo.style.width = r.width + "px";
+    // The header's "who are you" list opens under its whole pill, as wide as it, kept on screen
+    const r = (comboFor.closest(".me-pick") || comboFor).getBoundingClientRect(), w = r.width;
+    combo.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + "px"; combo.style.top = r.bottom + 4 + "px"; combo.style.width = w + "px";
     combo.style.maxHeight = Math.max(160, innerHeight * 2 / 3 - r.bottom) + "px";
   };
   const comboOpen = (input, showAll = false) => {   // showAll: a box that already holds a pick lists everything, so it can be changed
     const q = showAll ? "" : input.value.trim().toLowerCase();
-    const all = comboOpts[input.dataset.combo]();
+    const all = comboOpts[input.dataset.combo]().map(o => input.id === "me" ? { ...o, note: "" } : o);   // Just names in the header's list
     const hits = q ? all.filter(o => o.v.toLowerCase().includes(q)).sort((a, b) => b.v.toLowerCase().startsWith(q) - a.v.toLowerCase().startsWith(q)) : all;
     if (hits.length === 1 && hits[0].v.toLowerCase() === q) { comboClose(); return; }   // Already picked
     comboFor = input; input.setAttribute("aria-expanded", true); input.setAttribute("aria-controls", "combo-pop");
     combo.innerHTML = hits.slice(0, COMBO_MAX).map(o => `<a role="option" href="#" tabindex="-1" data-v="${esc(o.v)}"><span>${esc(o.label)}</span><small>${o.note}</small></a>`).join("")
-      || `<div class="qp-none">Nothing matches</div>`;
+      || `<div class="qp-none">${tx("Nothing matches")}</div>`;
     combo.hidden = false; combo.scrollTop = 0; comboPlace();
   };
   const comboPick = a => {
@@ -2689,7 +3083,7 @@ var NinjaScore = (() => {
   };
   const comboPicked = input => { const v = input.value.trim().toLowerCase(); return !!v && comboOpts[input.dataset.combo]().some(o => o.v.toLowerCase() === v); };
   // Opening a box: one that already holds a pick lists everything with its text selected, so typing replaces it
-  const comboShow = el => { const picked = comboPicked(el); comboOpen(el, picked); if (picked) setTimeout(() => document.activeElement === el && el.select()); };
+  const comboShow = el => { const picked = comboPicked(el) || el.classList.contains("is-custom"); comboOpen(el, picked); if (picked) setTimeout(() => document.activeElement === el && el.select()); };
   document.addEventListener("click", e => { const el = e.target; if (el.dataset?.combo && combo.hidden) comboShow(el); });   // Clicked again while already in it
   document.addEventListener("focusin", e => {
     const el = e.target;
@@ -2700,8 +3094,31 @@ var NinjaScore = (() => {
   document.addEventListener("keydown", e => {
     if (!comboFor || e.target !== comboFor || combo.hidden) return;
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); comboMove(e.key === "ArrowDown" ? 1 : -1); }
-    else if (e.key === "Enter") { const a = combo.querySelector("a.on") || combo.querySelector("a"); if (a) { e.preventDefault(); comboPick(a); } }
-    else if (e.key === "Escape") comboClose();
+    // Enter picks the highlighted name, or the first one. A box that already holds a pick (its list shows everything) keeps it
+    else if (e.key === "Enter") { const a = combo.querySelector("a.on") || (!comboPicked(comboFor) && !comboFor.classList.contains("is-custom") && combo.querySelector("a")); if (a) { e.preventDefault(); comboPick(a); } }
+  });
+  // CALCULATOR KEYS. Enter moves on: player, then each run's track, faults and time, then the next run. Enter in the last time box
+  // adds a run (up to the most allowed). Registered after the pick lists, so an Enter that picked a name doesn't also move on
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Enter" || e.defaultPrevented || e.isComposing) return;
+    const el = e.target, k = el.dataset?.calc, R = state.calc.runs;
+    if (el.id !== "calc-player" && !["track", "faults", "time"].includes(k)) return;
+    e.preventDefault();
+    const go = sel => { const n = $(sel); n?.focus(); n?.select?.(); };
+    if (el.id === "calc-player") return go(`[data-calc="track"][data-i="0"]`);
+    const i = +el.dataset.i;
+    if (k === "track") return go(`[data-calc="faults"][data-i="${i}"]`);
+    if (k === "faults") return go(`[data-calc="time"][data-i="${i}"]`);
+    if (i < R.length - 1) return go(`[data-calc="track"][data-i="${i + 1}"]`);
+    if ($("#calc-add")) $("#calc-add").click(); else el.blur();
+  });
+  // ESCAPE closes whatever is open anywhere on the site, the same as clicking away: the pick lists, the search list, tooltips, the
+  // Elo bar and missing-tracks panels, and the box being typed in (which also folds the calculator's quick buttons away)
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    comboClose(); qPop.hidden = true; qBox.setAttribute("aria-expanded", false); tip.hidden = true; fxHover({ target: document.body });
+    if (state.missing != null) { const l = state.missing; state.missing = null; render(); $(`button[data-missing="${l}"]`)?.focus({ preventScroll: true }); }
+    const a = document.activeElement; if (a?.matches?.("input, textarea, select") || qPop.contains(a)) a.blur();
   });
   combo.addEventListener("pointerdown", e => e.preventDefault());   // Keep the focus in the box
   combo.addEventListener("click", e => { e.preventDefault(); const a = e.target.closest("a[data-v]"); if (a) comboPick(a); });
@@ -2745,7 +3162,24 @@ var NinjaScore = (() => {
   $("#app").addEventListener("input", e => {
     const c = state.calc, key = e.target.dataset.calc, x = key && c.runs[+e.target.dataset.i];
     let picked = false;   // A new track
-    if (x && key === "track") { x.trackText = e.target.value; const t = findTrack(e.target.value); picked = t && t !== x.track; x.track = t; }
+    const i = +e.target.dataset.i, trackBox = () => $(`[data-calc="track"][data-i="${i}"]`), levelBox = () => $(`[data-calc="level"][data-i="${i}"]`);
+    if (x && key === "track") {
+      x.trackText = e.target.value; const lv = findTrack(e.target.value) ? null : levelIn(e.target.value);
+      const t = lv != null ? customTrack(lv, i) : findTrack(e.target.value); picked = t && t !== x.track; x.track = t;
+      e.target.classList.toggle("is-custom", lv != null);
+    }
+    else if (x && key === "level") {
+      x.level = e.target.value;
+      const v = parseLevel(x.level), was = x.track;
+      x.track = v != null ? customTrack(v, i) : null;
+      picked = !!x.track && x.track !== was;
+      x.trackText = x.track ? customLabel(v) : was?.custom ? "" : x.trackText;   // Not a level (yet): the box empties
+      const box = trackBox(); box.value = x.trackText; box.classList.toggle("is-custom", !!x.track);
+    }
+    else if (x && key === "time") {   // One box: 24:29.934, or just seconds
+      const v = e.target.value.trim().replace(",", "."), k = v.lastIndexOf(":");
+      [x.min, x.sec] = k < 0 ? ["", v] : [v.slice(0, k), v.slice(k + 1)]; x.autoT = null;
+    }
     else if (x) {
       x[key] = e.target.value; x[key === "faults" ? "autoF" : "autoT"] = null;
       // A separator typed in the minutes box moves on to the seconds, and a whole time pasted there (1:23.456) is split
@@ -2761,6 +3195,7 @@ var NinjaScore = (() => {
   // Compare pickers: picking a name (from the list, or typing it and leaving the box) opens that pair
   $("#app").addEventListener("change", e => {
     const id = e.target.id;
+    if (e.target.dataset.calc === "track") { const x = state.calc.runs[+e.target.dataset.i]; if (x?.track?.custom) e.target.value = x.trackText = customLabel(x.track.Rating); return; }
     if (id !== "vs-a" && id !== "vs-b") return;
     const p = findPlayer(e.target.value), other = playerBySlug.get(e.target.dataset.other);
     if (e.target.value.trim() && !p) return;
@@ -2776,15 +3211,30 @@ var NinjaScore = (() => {
   $("#app").addEventListener("click", e => {
     const b = e.target.closest("button");
     if (!b) return;
+    if (b.dataset.calcMode) {   // Track | Level: a switch starts the run's track over, and the box that's now shown takes the typing
+      const i = +b.dataset.i, x = state.calc.runs[i], m = b.dataset.calcMode;
+      if (calcMode(x) !== m) { x.mode = m; x.track = null; x.trackText = ""; x.level = ""; render(); }
+      $(`[data-calc="${m}"][data-i="${i}"]`)?.focus();
+      return;
+    }
     if (b.dataset.calcSet) {
       const x = state.calc.runs[+b.dataset.i], k = b.dataset.calcSet;
       if (k === "zero") { x.faults = "0"; x.autoF = null; }
       else x[k] = +b.dataset.v;
       calcRefill();
+      const i = +b.dataset.i, fb = $(`[data-calc="faults"][data-i="${i}"]`), tb = $(`[data-calc="time"][data-i="${i}"]`);
+      if (fb) fb.value = x.faults; if (tb) tb.value = timeText(x);
       showCalc(true);
       return;
     }
-    if (b.id === "calc-add") { const R = state.calc.runs; R.push(newCalcRun()); render(); const el = $(`[data-calc="track"][data-i="${R.length - 1}"]`); el?.focus({ preventScroll: true }); el?.closest(".calc-set").scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
+    if (b.id === "calc-copy") {   // The address already holds the calculator's runs
+      calcSync();
+      const done = () => { b.textContent = tx("Link copied"); clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = tx("Copy link"); }, 1600); };
+      const fallback = () => { const ta = document.createElement("textarea"); ta.value = location.href; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) {} ta.remove(); };
+      navigator.clipboard?.writeText ? navigator.clipboard.writeText(location.href).then(done, fallback) : fallback();
+      return;
+    }
+    if (b.id === "calc-add") { const R = state.calc.runs; R.push(newCalcRun()); render(); const el = $(`[data-calc="track"][data-i="${R.length - 1}"]`); el?.focus({ preventScroll: true }); el?.closest(".cr-row").scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
     if (b.dataset.calcDel != null) { state.calc.runs.splice(+b.dataset.calcDel, 1); render(); $("#calc-add")?.focus(); return; }
     if (b.dataset.ptab) { state.ptab = b.dataset.ptab; if (state.ptab === "runs") state.zeroOnly = false; state.missing = null; state.rideAll = false; delete state.sorts.ride; render(); $(`[data-ptab="${b.dataset.ptab}"]`)?.focus(); return; }
     if (b.dataset.gsort) {
@@ -2829,6 +3279,48 @@ var NinjaScore = (() => {
     }
     else if (b.dataset.level) { const l = +b.dataset.level; state.levels.has(l) ? state.levels.delete(l) : state.levels.add(l); render(); }
   });
+
+  // THE HEADER SETTINGS, each saved in this browser as soon as it changes.
+  // You: pick yourself once and the calculator scores runs as yours, Compare starts with you, and your rows are marked in the tables
+  const meBox = $("#me"), meGo = $("#me-go");
+  const showMe = () => { const me = meP(); meBox.value = me ? me.Player : ""; meGo.hidden = !me; meGo.href = me ? "#" + me.slug : "#"; };
+  meBox.addEventListener("change", () => {
+    const v = meBox.value.trim(), p = findPlayer(v), was = meP(), c = state.calc;
+    if (v && !p) return;   // Not a player's name (yet)
+    if (p) PREFS.player = p.Player; else delete PREFS.player;
+    savePrefs(); showMe();
+    if (c.player === was && (was || !c.playerText.trim())) { c.player = p; c.playerText = p ? p.Player : ""; }   // Unless the calculator has someone else picked
+    render();
+  });
+  meBox.addEventListener("blur", () => { if (meBox.value.trim() && !findPlayer(meBox.value)) showMe(); });   // Half-typed: back to who you were
+  const me0 = meP();
+  if (me0) { state.calc.player = me0; state.calc.playerText = me0.Player; }
+  showMe();
+  // Light or dark: follows the device until the button is used, then stays as picked
+  const themeBtn = $("#theme"), darkMq = matchMedia("(prefers-color-scheme: dark)");
+  const isDark = () => (document.documentElement.dataset.theme || (darkMq.matches ? "dark" : "light")) === "dark";
+  const showTheme = () => {
+    const d = isDark(), label = tx(d ? "Switch to light theme" : "Switch to dark theme");
+    themeBtn.classList.toggle("is-dark", d); themeBtn.setAttribute("aria-label", label); themeBtn.title = label;
+  };
+  themeBtn.addEventListener("click", () => { PREFS.theme = isDark() ? "light" : "dark"; document.documentElement.dataset.theme = PREFS.theme; savePrefs(); showTheme(); });
+  darkMq.addEventListener("change", showTheme);
+  // Language: the flags. Swapping redraws the page in place
+  const langBtns = document.querySelectorAll("[data-lang]");
+  function applyLang() {
+    document.documentElement.lang = isFr() ? "fr" : "en";
+    langBtns.forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === (isFr() ? "fr" : "en")));
+    document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = tx(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = tx(el.dataset.i18nPh); });
+    document.querySelectorAll("[data-i18n-al]").forEach(el => el.setAttribute("aria-label", tx(el.dataset.i18nAl)));
+    renderUpdated(); showTheme();
+  }
+  langBtns.forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.lang === (isFr() ? "fr" : "en")) return;
+    PREFS.lang = b.dataset.lang; savePrefs();
+    applyLang(); renderStats(); render(); searchPop();
+  }));
+  applyLang();
 
   rescore();
   renderStats();
